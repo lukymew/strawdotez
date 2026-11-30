@@ -1,0 +1,3 @@
+{{- range $id, $a := .addons -}}
+{{ $id }}	{{ index $a $.lang | default $a.en }}	{{ index $a "icon" | default "📦" }}
+{{ end -}}

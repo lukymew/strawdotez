@@ -14,9 +14,9 @@ HISTCONTROL=ignoreboth
 {{ template "env_common" . }}
 {{ template "aliases_common" . }}
 {{ template "aliases_termux" . }}
-{{ template "functions_utils_termux" . }}
-{{ template "functions_net_termux" . }}
-{{ template "functions_ai_termux" . }}
+{{ if not (has "utils" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_utils_termux" . }}{{ end }}
+{{ if not (has "net" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_net_termux" . }}{{ end }}
+{{ if not (has "ai" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_ai_termux" . }}{{ end }}
 {{ template "shell_tools_termux" . }}
 
 # O script do straw usa o caminho do Termux no shebang; aqui ele roda pelo bash.
@@ -50,3 +50,5 @@ fi
 # Ajustes pessoais (fuso, aliases etc.): arquivo seu, que o projeto nunca sobrescreve
 # ex.: echo 'export TZ=America/Sao_Paulo' >> ~/.config/strawdotez/local.sh
 [ -r "$HOME/.config/strawdotez/local.sh" ] && . "$HOME/.config/strawdotez/local.sh"
+
+{{ template "addons_user" . }}

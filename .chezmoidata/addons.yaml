@@ -1,0 +1,17 @@
+# Addons do `straw store`: grupos de funções do shell que podem ser ligados e desligados.
+# Todos vêm ligados. O estado fica em `addons_off` no chezmoi.toml (lista dos desligados).
+# Para criar um addon novo: crie o template em .chezmoitemplates, inclua-o dentro de
+# {{ if not (has "id" (splitList " " (index . "addons_off" | default ""))) }} e liste o id aqui.
+addons:
+  utils:
+    icon: "🧰"
+    pt: "Utilitários (extract, genpasswd, mkcd, clone, jsv, trim-ws...)"
+    en: "Utilities (extract, genpasswd, mkcd, clone, jsv, trim-ws...)"
+  net:
+    icon: "📡"
+    pt: "Rede (@ip-locator, @ip-resolver, google)"
+    en: "Network (@ip-locator, @ip-resolver, google)"
+  ai:
+    icon: "🤖"
+    pt: "IA local (llm, ask, qwen, coder, tiny)"
+    en: "Local AI (llm, ask, qwen, coder, tiny)"

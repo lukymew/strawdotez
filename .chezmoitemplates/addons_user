@@ -1,0 +1,7 @@
+# Addons seus (straw store): ~/.config/strawdotez/addons/*.sh
+_straw_addons() {
+    [ -n "$ZSH_VERSION" ] && setopt local_options null_glob
+    local _f
+    for _f in "$HOME"/.config/strawdotez/addons/*.sh; do [ -r "$_f" ] && . "$_f"; done
+}
+_straw_addons; unset -f _straw_addons

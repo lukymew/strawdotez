@@ -1,5 +1,5 @@
 {{ template "aliases_termux" . }}
-{{ template "functions_utils_termux" . }}
-{{ template "functions_net_termux" . }}
+{{ if not (has "utils" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_utils_termux" . }}{{ end }}
+{{ if not (has "net" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_net_termux" . }}{{ end }}
 {{ template "functions_termux" . }}
-{{ template "functions_ai_termux" . }}
+{{ if not (has "ai" (splitList " " (index . "addons_off" | default ""))) }}{{ template "functions_ai_termux" . }}{{ end }}

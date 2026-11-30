@@ -5,6 +5,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
+### Added
+- `straw store`: addons for the shell (`utils`, `net`, `ai`) that you can turn on and off, plus your own addons (`~/.config/strawdotez/addons/*.sh`) and a create option.
+- `straw scripts`: ready-made project scripts (`sysinfo`, `ports`, `cleanup`, `backup-config`), your own scripts (`~/Scripts`) and a create option.
+- Both are in the `straw menu`.
+- Debian/Ubuntu: `~/.config/strawdotez/local.sh` for personal settings (for example `TZ`), never overwritten.
+
+### Fixed
+- Debian/Ubuntu in proot: `TMPDIR=/tmp` so chezmoi can write its scripts.
+- Tablet profile: 10 keys per row (`SHFT` instead of `SHIFT`) so labels no longer wrap.
+
 ## [1.5.1] - 2026-11-30
 
 ### Added

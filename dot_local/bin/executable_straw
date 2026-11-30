@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# straw: comando do strawdotez. Uso: straw menu | install | tools | doctor | config | update | version | help
+# straw: comando do strawdotez. Uso: straw menu | install | tools | doctor | config | store | scripts | update | version | help
 # shellcheck disable=SC2154  # as variáveis M_* vêm do messages.sh gerado pelo chezmoi
 set -u
 DATA="${STRAW_DIR:-$HOME/.local/share/strawdotez}"
@@ -171,14 +171,16 @@ cmd_menu() {
     local sel head
     head="${M_menu_header//%s/$ENVNAME}"
     while :; do
-        sel="$(printf 'tools\t%s%s\nprofiles\t%s%s\nbrowse\t%s%s\none\t%s%s\nconfig\t%s%s\nquit\t%s%s\n' \
+        sel="$(printf 'tools\t%s%s\nprofiles\t%s%s\nbrowse\t%s%s\none\t%s%s\nstore\t%s%s\nscripts\t%s%s\nconfig\t%s%s\nquit\t%s%s\n' \
             "$(ic 🧰)" "$M_menu_tools" "$(ic 🎭)" "$M_menu_profiles" "$(ic 🔎)" "$M_menu_browse" \
-            "$(ic 📦)" "$M_menu_one" "$(ic ⚙️)" "$M_menu_config" "$(ic 👋)" "$M_quit" | pick "$head")"
+            "$(ic 📦)" "$M_menu_one" "$(ic 🛍️)" "$M_menu_store" "$(ic 📜)" "$M_menu_scripts" "$(ic ⚙️)" "$M_menu_config" "$(ic 👋)" "$M_quit" | pick "$head")"
         case "$sel" in
             tools)    menu_tools ;;
             profiles) menu_profiles ;;
             browse)   cmd_tools; pause ;;
             one)      menu_one ;;
+            store)    store_menu ;;
+            scripts)  scripts_menu ;;
             config)   cfg_menu ;;
             *)        return 0 ;;
         esac
@@ -198,6 +200,8 @@ cmd_help() {
     say "$M_help_tools"
     say "$M_help_doctor"
     say "$M_help_config"
+    say "$M_help_store"
+    say "$M_help_scripts"
     say "$M_help_update"
     say "$M_help_version"
     say "$M_help_help"
@@ -221,8 +225,9 @@ cmd_tools() {
 # ---- config: lê e grava as opções do chezmoi ([data] em chezmoi.toml) e aplica
 CFG="${STRAW_CONFIG:-$HOME/.config/chezmoi/chezmoi.toml}"
 CFG_KEYS="lang shell font theme prompt device banner hushlogin name email"
+CFG_HIDDEN="addons_off"   # gravada pelo `straw store`, não aparece no menu de config
 
-cfg_has_key() { case " $CFG_KEYS " in *" $1 "*) return 0 ;; esac; return 1; }
+cfg_has_key() { case " $CFG_KEYS $CFG_HIDDEN " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # valores permitidos de uma opção, um por linha; vazio = texto livre
 cfg_opts() {
@@ -339,6 +344,242 @@ cmd_config() {
     esac
 }
 
+# ---- store: addons (grupos de funções do shell) que podem ser ligados e desligados
+# Do projeto: o estado fica em addons_off (chezmoi.toml). Seus: arquivos NOME.sh em ADDONS_DIR;
+# desligar = renomear para NOME.sh.off (o shell carrega os *.sh ao abrir, sem precisar do chezmoi).
+ADDONS_DIR="${STRAW_ADDONS:-$HOME/.config/strawdotez/addons}"
+
+valid_name() { case "$1" in ""|*[!a-z0-9_-]*|-*) return 1 ;; esac; [ "${#1}" -le 30 ]; }
+
+pick_editor() {
+    local e
+    for e in "${EDITOR:-}" micro nano vi; do
+        [ -n "$e" ] && command -v "$e" >/dev/null 2>&1 && { printf '%s\n' "$e"; return 0; }
+    done
+    return 1
+}
+
+open_editor() { local e; e="$(pick_editor)" || return 0; "$e" "$1"; }
+
+addon_ids() { cut -f1 "$DATA/addons.tsv" 2>/dev/null; }
+
+addon_is_on() { case " $(cfg_get addons_off) " in *" $1 "*) return 1 ;; esac; return 0; }
+
+mine_addons() { # nome<TAB>on|off
+    local f n
+    for f in "$ADDONS_DIR"/*.sh "$ADDONS_DIR"/*.sh.off; do
+        [ -f "$f" ] || continue
+        n="${f##*/}"; n="${n%.off}"; n="${n%.sh}"
+        case "$f" in *.off) printf '%s\toff\n' "$n" ;; *) printf '%s\ton\n' "$n" ;; esac
+    done
+}
+
+store_list() {
+    local id text icon st
+    if [ -r "$DATA/addons.tsv" ]; then
+        while IFS=$'\t' read -r id text icon; do
+            if addon_is_on "$id"; then st=on; else st=off; fi
+            printf '%s\t%s\t%s\n' "$id" "$st" "$text"
+        done < "$DATA/addons.tsv"
+    fi
+    while IFS=$'\t' read -r id st; do
+        printf '%s\t%s\t%s\n' "$id" "$st" "$M_store_mine_tag"
+    done < <(mine_addons)
+}
+
+# store_set <id> <on|off>: addon do projeto (atualiza a lista e aplica) ou seu (renomeia o arquivo)
+store_set() {
+    local id="$1" state="$2" id2 new="" f
+    if addon_ids | grep -qxF -- "$id"; then
+        for id2 in $(cfg_get addons_off); do
+            [ "$id2" = "$id" ] || new="${new:+$new }$id2"
+        done
+        [ "$state" = off ] && new="${new:+$new }$id"
+        cfg_change addons_off "$new"
+        return
+    fi
+    if [ -f "$ADDONS_DIR/$id.sh" ] || [ -f "$ADDONS_DIR/$id.sh.off" ]; then
+        if [ "$state" = off ]; then f="$ADDONS_DIR/$id.sh"; [ -f "$f" ] && mv -f "$f" "$f.off"
+        else f="$ADDONS_DIR/$id.sh.off"; [ -f "$f" ] && mv -f "$f" "${f%.off}"; fi
+        fmt "$M_store_saved" "$id=$state"
+        say "$M_cfg_restart"
+        return 0
+    fi
+    fmt "$M_store_unknown" "$id" >&2; return 2
+}
+
+store_new() { # nome
+    local n="${1:-}" f
+    if [ -z "$n" ]; then read -r -p "$M_store_new_ask " n || return 0; fi
+    [ -n "$n" ] || return 0
+    valid_name "$n" || { fmt "$M_name_invalid" "$n" >&2; return 2; }
+    if addon_ids | grep -qxF -- "$n" || [ -e "$ADDONS_DIR/$n.sh" ] || [ -e "$ADDONS_DIR/$n.sh.off" ]; then
+        fmt "$M_store_new_exists" "$n" >&2; return 2
+    fi
+    mkdir -p "$ADDONS_DIR"
+    f="$ADDONS_DIR/$n.sh"
+    printf '%s\n' "$M_store_new_header" 'alias oi="echo oi"' > "$f"
+    fmt "$M_store_new_done" "$f"
+    open_editor "$f"
+}
+
+store_sub() { # catalog|mine  -> alterna o addon escolhido
+    local lines id text icon st mark sel
+    while :; do
+        lines="back"$'\t'"$(ic ⬅️)$M_back"$'\n'
+        if [ "$1" = catalog ]; then
+            while IFS=$'\t' read -r id text icon; do
+                if addon_is_on "$id"; then mark="✔"; else mark="✘"; fi
+                lines+="$id"$'\t'"$mark $(ic "$icon")$text"$'\n'
+            done < "$DATA/addons.tsv"
+        else
+            while IFS=$'\t' read -r id st; do
+                if [ "$st" = on ]; then mark="✔"; else mark="✘"; fi
+                lines+="$id"$'\t'"$mark $id"$'\n'
+            done < <(mine_addons)
+            [ "$lines" = "back"$'\t'"$(ic ⬅️)$M_back"$'\n' ] && { fmt "$M_store_mine_empty" "$ADDONS_DIR" >&2; pause; return 0; }
+        fi
+        sel="$(printf '%s' "$lines" | pick "$M_store_header")"
+        case "$sel" in ""|back) return 0 ;; esac
+        if [ "$1" = catalog ]; then
+            if addon_is_on "$sel"; then store_set "$sel" off; else store_set "$sel" on; fi
+        else
+            if [ -f "$ADDONS_DIR/$sel.sh" ]; then store_set "$sel" off; else store_set "$sel" on; fi
+        fi
+        pause
+    done
+}
+
+store_menu() {
+    command -v fzf >/dev/null 2>&1 || { say "$M_need_fzf" >&2; return 1; }
+    [ -f "$CFG" ] || { say "$M_cfg_nofile" >&2; return 1; }
+    local sel
+    while :; do
+        sel="$(printf 'new\t%s%s\ncatalog\t%s%s\nmine\t%s%s\nback\t%s%s\n' \
+            "$(ic ➕)" "$M_store_new" "$(ic 📦)" "$M_store_catalog" "$(ic 🧑)" "$M_store_mine" "$(ic ⬅️)" "$M_back" | pick "$M_menu_store")"
+        case "$sel" in
+            new)     store_new; pause ;;
+            catalog) store_sub catalog ;;
+            mine)    store_sub mine ;;
+            *)       return 0 ;;
+        esac
+    done
+}
+
+cmd_store() {
+    case "${1:-}" in
+        "")      if [ -t 0 ] && [ -t 1 ]; then store_menu; else store_list; fi ;;
+        list)    store_list ;;
+        new)     store_new "${2:-}" ;;
+        on|off)  [ "$#" -ge 2 ] || { say "$M_store_usage" >&2; return 2; }; store_set "$2" "$1" ;;
+        *)       say "$M_store_usage" >&2; return 2 ;;
+    esac
+}
+
+# ---- scripts: do projeto (prontos, em $DATA/scripts) e seus (STRAW_SCRIPTS, padrão ~/Scripts)
+scripts_dir() { printf '%s\n' "${STRAW_SCRIPTS:-$HOME/Scripts}"; }
+proj_scripts_dir() { printf '%s\n' "${STRAW_PROJECT_SCRIPTS:-$DATA/scripts}"; }
+
+script_desc() { # arquivo -> descrição no idioma atual
+    local l d
+    l="$(cfg_get lang)"; [ "$l" = pt ] || l=en
+    d="$(sed -n "s/^# desc\.$l: //p" "$1" 2>/dev/null | head -n 1)"
+    printf '%s' "$d"
+}
+
+scripts_names() { # pasta -> nomes dos arquivos
+    local f
+    [ -d "$1" ] || return 1
+    for f in "$1"/*; do
+        [ -f "$f" ] && printf '%s\n' "${f##*/}"
+    done
+    return 0
+}
+
+scripts_list() {
+    local n d
+    d="$(proj_scripts_dir)"
+    while IFS= read -r n; do printf '%s\tproject\n' "$n"; done < <(scripts_names "$d")
+    d="$(scripts_dir)"
+    while IFS= read -r n; do printf '%s\tmine\n' "$n"; done < <(scripts_names "$d")
+}
+
+scripts_run() { # nome [argumentos]: os seus têm prioridade sobre os do projeto
+    local f="$1" d dir; shift
+    case "$f" in */*|"") fmt "$M_scripts_notfound" "$f" >&2; return 2 ;; esac
+    for dir in "$(scripts_dir)" "$(proj_scripts_dir)"; do
+        d="$dir"
+        [ -f "$d/$f" ] || continue
+        if [ -x "$d/$f" ]; then "$d/$f" "$@"; return $?; fi
+        case "$f" in
+            *.sh) bash "$d/$f" "$@"; return $? ;;
+            *.py) python3 "$d/$f" "$@"; return $? ;;
+            *)    fmt "$M_scripts_noexec" "$f" >&2; return 2 ;;
+        esac
+    done
+    fmt "$M_scripts_notfound" "$f" >&2; return 2
+}
+
+scripts_new() { # nome
+    local n="${1:-}" d f
+    d="$(scripts_dir)"
+    if [ -z "$n" ]; then read -r -p "$M_scripts_new_ask " n || return 0; fi
+    [ -n "$n" ] || return 0
+    case "$n" in */*|*[[:space:]]*|-*) fmt "$M_name_invalid" "$n" >&2; return 2 ;; esac
+    case "$n" in *.*) ;; *) n="$n.sh" ;; esac
+    f="$d/$n"
+    [ -e "$f" ] && { fmt "$M_scripts_new_exists" "$n" >&2; return 2; }
+    mkdir -p "$d"
+    printf '#!/usr/bin/env bash\n%s\nset -euo pipefail\n\n' "$M_scripts_new_header" > "$f"
+    chmod +x "$f"
+    fmt "$M_scripts_new_done" "$f"
+    open_editor "$f"
+}
+
+scripts_sub() { # project|mine
+    local d names lines n sel desc
+    if [ "$1" = project ]; then d="$(proj_scripts_dir)"; else d="$(scripts_dir)"; fi
+    while :; do
+        names="$(scripts_names "$d")" || { fmt "$M_scripts_nodir" "$d" >&2; pause; return 0; }
+        [ -n "$names" ] || { fmt "$M_scripts_empty" "$d" >&2; pause; return 0; }
+        lines="back"$'\t'"$(ic ⬅️)$M_back"$'\n'
+        while IFS= read -r n; do
+            desc="$(script_desc "$d/$n")"
+            lines+="$n"$'\t'"$n${desc:+  —  $desc}"$'\n'
+        done <<< "$names"
+        sel="$(printf '%s' "$lines" | fzf --delimiter=$'\t' --with-nth=2 --header="$M_scripts_header" --prompt="straw> " --layout=reverse --height=~50% \
+                  --preview="head -n 20 \"$d\"/{1}" | cut -f1)"
+        case "$sel" in ""|back) return 0 ;; esac
+        scripts_run "$sel"
+        pause
+    done
+}
+
+scripts_menu() {
+    command -v fzf >/dev/null 2>&1 || { say "$M_need_fzf" >&2; return 1; }
+    local sel
+    while :; do
+        sel="$(printf 'new\t%s%s\nproject\t%s%s\nmine\t%s%s\nback\t%s%s\n' \
+            "$(ic ➕)" "$M_scripts_new" "$(ic 📦)" "$M_scripts_project" "$(ic 🧑)" "$M_scripts_mine" "$(ic ⬅️)" "$M_back" | pick "$M_menu_scripts")"
+        case "$sel" in
+            new)     scripts_new; pause ;;
+            project) scripts_sub project ;;
+            mine)    scripts_sub mine ;;
+            *)       return 0 ;;
+        esac
+    done
+}
+
+cmd_scripts() {
+    case "${1:-}" in
+        "")   if [ -t 0 ] && [ -t 1 ]; then scripts_menu; else scripts_list; fi ;;
+        list) scripts_list ;;
+        new)  scripts_new "${2:-}" ;;
+        run)  [ "$#" -ge 2 ] || { say "$M_scripts_usage" >&2; return 2; }; shift; scripts_run "$@" ;;
+        *)    say "$M_scripts_usage" >&2; return 2 ;;
+    esac
+}
+
 # ---- update: atualiza os arquivos (chezmoi) e o binário straw-ui da última release
 UI_REPO="${STRAW_REPO:-lukymew/strawdotez}"
 
@@ -432,6 +673,8 @@ case "${1:-}" in
     tools)                shift; cmd_tools "$@" ;;
     doctor)               shift; cmd_doctor "$@" ;;
     config)               shift; cmd_config "$@" ;;
+    store)                shift; cmd_store "$@" ;;
+    scripts)              shift; cmd_scripts "$@" ;;
     update)               cmd_update; exit $? ;;
     version|-v|--version) cmd_version ;;
     help|-h|--help)       cmd_help ;;
