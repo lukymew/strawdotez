@@ -115,3 +115,13 @@ init_cfg() {  # init_cfg <alvo>  -> grava $T/c.toml
     run chezmoi execute-template --source "$REPO" --config "$T/c.toml" < "$REPO/.chezmoiscripts/run_onchange_after_set-default-shell.sh.tmpl"
     [ "${lines[0]}" = "#!/bin/bash" ]
 }
+
+@test "debian: bash e zsh carregam ~/.config/strawdotez/local.sh (ajustes pessoais)" {
+    init_cfg debian
+    mkdir -p "$T/home/.config/strawdotez"
+    echo 'export STRAW_LOCAL_OK=sim' > "$T/home/.config/strawdotez/local.sh"
+    chezmoi execute-template --source "$REPO" --config "$T/c.toml" < "$REPO/dot_bashrc.tmpl" > "$T/bashrc"
+    run env -i HOME="$T/home" PATH="$PATH" bash -c 'PS1=x; . "$1"; echo "$STRAW_LOCAL_OK"' _ "$T/bashrc"
+    [[ "$output" == *"sim"* ]]
+    grep -q 'strawdotez/local.sh' "$REPO/dot_zshrc.tmpl"
+}

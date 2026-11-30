@@ -5,6 +5,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-11-30
+
+### Added
+- Ubuntu/Debian now get the same aliases, functions, colored prompt and zsh (with plugins) as Termux; `straw config set shell zsh` works there too.
+- `~/.config/strawdotez/local.sh` is loaded by bash and zsh on Debian/Ubuntu for personal settings (for example `TZ`); it is never overwritten.
+
+### Fixed
+- Debian/Ubuntu in proot: the installer and `.bashrc` set `TMPDIR=/tmp` so chezmoi can write its scripts.
+- Tablet profile: 10 keys per row (`SHFT` instead of `SHIFT`) so labels no longer wrap.
+
 ## [1.5.0] - 2026-11-26
 
 ### Added

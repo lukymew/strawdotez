@@ -46,3 +46,7 @@ if command -v starship >/dev/null 2>&1; then
     eval "$(starship init bash)"
 fi
 {{ end -}}
+
+# Ajustes pessoais (fuso, aliases etc.): arquivo seu, que o projeto nunca sobrescreve
+# ex.: echo 'export TZ=America/Sao_Paulo' >> ~/.config/strawdotez/local.sh
+[ -r "$HOME/.config/strawdotez/local.sh" ] && . "$HOME/.config/strawdotez/local.sh"
