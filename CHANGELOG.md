@@ -5,6 +5,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-11-30
+
+### Added
+- `straw profiles`: your own package profiles (`~/.config/strawdotez/profiles/NAME.txt`, with `@module` to include project modules), with create, edit and install, also in the menu.
+- `~/.config/strawdotez/local.sh` is now loaded on Termux too (personal PATH, aliases, etc.).
+
 ## [1.6.0] - 2026-11-30
 
 ### Added

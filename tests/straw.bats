@@ -20,6 +20,7 @@ M_help_install="  straw install"
 M_help_tools="  straw tools"
 M_help_doctor="  straw doctor"
 M_help_config="  straw config"
+M_help_profiles="  straw profiles"
 M_help_store="  straw store"
 M_help_scripts="  straw scripts"
 M_help_update="  straw update"
@@ -66,7 +67,7 @@ S
 @test "help lista todos os comandos" {
     run bash "$STRAW" help
     [ "$status" -eq 0 ]
-    for w in menu install tools doctor config store scripts update version help; do
+    for w in menu install tools doctor config profiles store scripts update version help; do
         [[ "$output" == *"straw $w"* ]]
     done
 }

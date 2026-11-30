@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# straw: comando do strawdotez. Uso: straw menu | install | tools | doctor | config | store | scripts | update | version | help
+# straw: comando do strawdotez. Uso: straw menu | install | tools | doctor | config | profiles | store | scripts | update | version | help
 # shellcheck disable=SC2154  # as variáveis M_* vêm do messages.sh gerado pelo chezmoi
 set -u
 DATA="${STRAW_DIR:-$HOME/.local/share/strawdotez}"
@@ -135,7 +135,7 @@ menu_tools() {
     pause
 }
 
-menu_profiles() {
+profiles_project() {
     local lines id desc only sel m pkgs=() mp icon
     lines="back"$'\t'"$(ic ⬅️)$M_back"$'\n'
     while IFS=$'\t' read -r id desc _ only icon; do
@@ -154,6 +154,100 @@ menu_profiles() {
     if [ "${#pkgs[@]}" -eq 0 ]; then say "$M_nothing_to_install"; pause; return 0; fi
     install_pkgs "${pkgs[@]}"
     pause
+}
+
+# ---- perfis seus: arquivos NOME.txt em PROFILES_DIR (um pacote por linha; @modulo usa um módulo do projeto)
+PROFILES_DIR="${STRAW_PROFILES:-$HOME/.config/strawdotez/profiles}"
+
+profiles_mine() { # nomes
+    local f
+    for f in "$PROFILES_DIR"/*.txt; do
+        [ -f "$f" ] && { f="${f##*/}"; printf '%s\n' "${f%.txt}"; }
+    done
+    return 0
+}
+
+profile_pkgs() { # nome -> pacotes (resolve @modulo e ignora comentários)
+    local f="$PROFILES_DIR/$1.txt" w
+    [ -f "$f" ] || return 1
+    for w in $(sed 's/#.*//' "$f"); do
+        case "$w" in
+            @*) mod_pkgs "${w#@}" ; printf ' ' ;;
+            *)  printf '%s ' "$w" ;;
+        esac
+    done
+    printf '\n'
+}
+
+profile_new() { # nome
+    local n="${1:-}" f
+    if [ -z "$n" ]; then read -r -p "$M_profiles_new_ask " n || return 0; fi
+    [ -n "$n" ] || return 0
+    valid_name "$n" || { fmt "$M_name_invalid" "$n" >&2; return 2; }
+    f="$PROFILES_DIR/$n.txt"
+    [ -e "$f" ] && { fmt "$M_profiles_new_exists" "$n" >&2; return 2; }
+    mkdir -p "$PROFILES_DIR"
+    printf '%s\n%s\n' "$M_profiles_new_header1" "$M_profiles_new_header2" > "$f"
+    fmt "$M_profiles_new_done" "$f"
+    open_editor "$f"
+}
+
+profile_install() { # nome
+    local pk=()
+    [ -f "$PROFILES_DIR/$1.txt" ] || { fmt "$M_profiles_notfound" "$1" >&2; return 2; }
+    # shellcheck disable=SC2207
+    pk=($(profile_pkgs "$1"))
+    if [ "${#pk[@]}" -eq 0 ]; then say "$M_nothing_to_install"; return 0; fi
+    install_pkgs "${pk[@]}"
+}
+
+profile_edit() { # nome
+    [ -f "$PROFILES_DIR/$1.txt" ] || { fmt "$M_profiles_notfound" "$1" >&2; return 2; }
+    open_editor "$PROFILES_DIR/$1.txt"
+}
+
+profiles_mine_menu() {
+    local names lines n sel act
+    while :; do
+        names="$(profiles_mine)"
+        [ -n "$names" ] || { fmt "$M_profiles_mine_empty" "$PROFILES_DIR" >&2; pause; return 0; }
+        lines="back"$'\t'"$(ic ⬅️)$M_back"$'\n'
+        while IFS= read -r n; do lines+="$n"$'\t'"$(ic 🧑)$n"$'\n'; done <<< "$names"
+        sel="$(printf '%s' "$lines" | pick "$M_profiles_header")"
+        case "$sel" in ""|back) return 0 ;; esac
+        act="$(printf 'install\t%s%s\nedit\t%s%s\n' "$(ic 📥)" "$M_profiles_install" "$(ic ✏️)" "$M_profiles_edit" | pick "$sel")"
+        case "$act" in
+            install) profile_install "$sel"; pause ;;
+            edit)    profile_edit "$sel" ;;
+        esac
+    done
+}
+
+menu_profiles() {
+    local sel
+    while :; do
+        sel="$(printf 'new\t%s%s\nproject\t%s%s\nmine\t%s%s\nback\t%s%s\n' \
+            "$(ic ➕)" "$M_profiles_new" "$(ic 📦)" "$M_profiles_project" "$(ic 🧑)" "$M_profiles_mine" "$(ic ⬅️)" "$M_back" | pick "$M_menu_profiles")"
+        case "$sel" in
+            new)     profile_new; pause ;;
+            project) profiles_project ;;
+            mine)    profiles_mine_menu ;;
+            *)       return 0 ;;
+        esac
+    done
+}
+
+cmd_profiles() {
+    local n
+    case "${1:-}" in
+        "")      if [ -t 0 ] && [ -t 1 ]; then menu_profiles; else cmd_profiles list; fi ;;
+        list)    while IFS=$'\t' read -r n _; do [ -n "$n" ] && printf '%s\tproject\n' "$n"; done < "$DATA/profiles.tsv"
+                 while IFS= read -r n; do printf '%s\tmine\n' "$n"; done < <(profiles_mine) ;;
+        new)     profile_new "${2:-}" ;;
+        edit)    [ "$#" -ge 2 ] || { say "$M_profiles_usage" >&2; return 2; }; profile_edit "$2" ;;
+        install) [ "$#" -ge 2 ] || { say "$M_profiles_usage" >&2; return 2; }; profile_install "$2" ;;
+        *)       say "$M_profiles_usage" >&2; return 2 ;;
+    esac
 }
 
 menu_one() {
@@ -200,6 +294,7 @@ cmd_help() {
     say "$M_help_tools"
     say "$M_help_doctor"
     say "$M_help_config"
+    say "$M_help_profiles"
     say "$M_help_store"
     say "$M_help_scripts"
     say "$M_help_update"
@@ -673,6 +768,7 @@ case "${1:-}" in
     tools)                shift; cmd_tools "$@" ;;
     doctor)               shift; cmd_doctor "$@" ;;
     config)               shift; cmd_config "$@" ;;
+    profiles)             shift; cmd_profiles "$@" ;;
     store)                shift; cmd_store "$@" ;;
     scripts)              shift; cmd_scripts "$@" ;;
     update)               cmd_update; exit $? ;;
