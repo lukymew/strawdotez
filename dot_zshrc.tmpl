@@ -4,7 +4,6 @@
 {{ if ne (index . "target" | default "termux") "termux" -}}
 straw() { bash "$HOME/.local/bin/straw" "$@"; }
 { [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] && [ -w "$TMPDIR" ]; } || export TMPDIR=/tmp
-[ -r "$HOME/.config/strawdotez/local.sh" ] && . "$HOME/.config/strawdotez/local.sh"
 {{ end -}}
 {{ template "shell_common_termux" . }}
 {{ template "shell_tools_termux" . }}

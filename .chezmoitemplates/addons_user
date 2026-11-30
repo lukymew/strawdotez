@@ -5,3 +5,7 @@ _straw_addons() {
     for _f in "$HOME"/.config/strawdotez/addons/*.sh; do [ -r "$_f" ] && . "$_f"; done
 }
 _straw_addons; unset -f _straw_addons
+
+# Ajustes pessoais (PATH, fuso, aliases...): arquivo seu, que o projeto nunca sobrescreve
+# ex.: echo 'export PATH="$HOME/bin:$PATH"' >> ~/.config/strawdotez/local.sh
+[ -r "$HOME/.config/strawdotez/local.sh" ] && . "$HOME/.config/strawdotez/local.sh"
