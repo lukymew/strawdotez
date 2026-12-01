@@ -14,6 +14,7 @@ import (
 type Hooks struct {
 	Installed func(pkg string) bool
 	Install   func(pkgs []string) error
+	Search    func(query string) []tools.Entry // procura no repositório (nil desliga)
 }
 
 // Run abre a interface. Devolve o código de saída.
@@ -28,8 +29,13 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 		}
 		return m
 	}
+	newModel := func(w, rows int) *Model {
+		m := New(all, inst(), w, rows)
+		m.Search, m.IsInst = h.Search, h.Installed
+		return m
+	}
 	w, rows := Size(fd)
-	m := New(all, inst(), w, rows)
+	m := newModel(w, rows)
 	for {
 		act, err := screen(fd, m, d, th)
 		if err != nil {
@@ -51,7 +57,7 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 		syscall.Read(fd, b[:])
 		fmt.Println()
 		w, rows = Size(fd)
-		m = New(all, inst(), w, rows)
+		m = newModel(w, rows)
 	}
 }
 

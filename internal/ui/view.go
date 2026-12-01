@@ -131,7 +131,15 @@ func View(m *Model, d *data.Data, th Theme) string {
 		shown++
 	}
 	if len(vis) == 0 {
-		lines = append(lines, " "+th.c("2", d.M("tools_none")))
+		msg := d.M("tools_none")
+		if len(m.Query) > 0 && m.NameQuery() != "" {
+			if !m.SearchedRepo() && m.Search != nil {
+				msg = d.M("ui_nomatch_search")
+			} else {
+				msg = d.M("ui_nomatch_name", m.NameQuery())
+			}
+		}
+		lines = append(lines, " "+th.c("2", msg))
 	}
 	for len(lines) < rows+3 {
 		lines = append(lines, "")

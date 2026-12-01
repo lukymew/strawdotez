@@ -20,9 +20,9 @@ type HomeItem struct {
 var HomeItems = []HomeItem{
 	{"tools", "🧰", "menu_tools"},
 	{"profiles", "🎭", "menu_profiles"},
-	{"store", "🛍️", "menu_store"},
 	{"scripts", "📜", "menu_scripts"},
 	{"config", "⚙️", "menu_config"},
+	{"about", "ℹ️", "menu_about"},
 	{"quit", "👋", "quit"},
 }
 

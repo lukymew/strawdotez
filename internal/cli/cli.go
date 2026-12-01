@@ -78,6 +78,13 @@ func RunTools(prog string, args []string) int {
 		return ui.Run(d, all, th, ui.Hooks{
 			Installed: inst,
 			Install:   func(p []string) error { return pm.Install(env.Key, p) },
+			Search: func(q string) []tools.Entry {
+				var out []tools.Entry
+				for _, f := range pm.Search(env.Key, q) {
+					out = append(out, tools.Entry{Pkg: f.Pkg, Module: "repo", Group: "repo", Tool: f.Desc})
+				}
+				return out
+			},
 		})
 	}
 	show("")

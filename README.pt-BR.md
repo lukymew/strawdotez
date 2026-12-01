@@ -22,7 +22,7 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Bash e zsh** com os mesmos aliases e funções, escritos uma vez só.
 - **Perfis de tela** para celular e tablet, com troca por comando.
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
-- **Store, scripts e perfis:** ligue e desligue addons do shell, rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo `straw menu`.
+- **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo `straw menu`. Os addons do shell ficam no `straw store`.
 - **Debian e Ubuntu** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 

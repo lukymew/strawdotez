@@ -22,7 +22,7 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **bash and zsh** share the same aliases and functions, written once.
 - **Screen profiles** for phone and tablet, switched with a command.
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
-- **Store, scripts and profiles:** turn shell addons on and off, run ready-made or your own scripts, and keep your own package profiles, all from `straw menu`.
+- **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from `straw menu`. Shell addons are managed with `straw store`.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 

@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Store leaves the menus (Go home screen and `straw menu`). The `straw store` command and the addons keep working; the screen may be removed later.
+- Installing a package by name moved into Tools (Go): search in the catalog; when nothing matches, Enter searches the package manager (`apt-cache` or `apk`) and lists the results; with no result, Enter installs the typed name directly.
+
 ### Added
 - `cmd/straw`: skeleton of the single Go binary, with the home screen (Tools, Profiles, Store, Scripts, Settings). Screens not yet ported call the bash `straw`.
 - The release publishes `straw-linux-<arch>` (sha256 and provenance attestation). `install.sh` and `straw update` download it to `~/.local/share/strawdotez/bin/straw`, checking the checksum. A release without the binary is skipped silently, and a failed download only warns: bash keeps working. The bash script runs the binary when `~/.local/share/strawdotez/bin/straw` exists (`STRAW_NO_BIN=1` disables it).

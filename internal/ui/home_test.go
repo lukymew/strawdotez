@@ -10,7 +10,7 @@ import (
 func homeData() *data.Data {
 	return &data.Data{Msg: map[string]string{
 		"menu_header": "Ambiente: %s", "menu_tools": "Ferramentas", "menu_profiles": "Perfis",
-		"menu_store": "Store", "menu_scripts": "Scripts", "menu_config": "Config",
+		"menu_about": "Versão", "menu_scripts": "Scripts", "menu_config": "Config",
 		"quit": "Sair", "home_hint": "enter abre",
 	}}
 }
@@ -54,7 +54,7 @@ func TestHomeAcoes(t *testing.T) {
 func TestViewHome(t *testing.T) {
 	m := NewHome("Termux", 30, 20)
 	v := ViewHome(m, homeData(), Theme{Plain: true})
-	for _, want := range []string{"Ambiente: Termux", "Ferramentas", "Perfis", "Store", "Scripts", "Config", "Sair", "enter abre"} {
+	for _, want := range []string{"Ambiente: Termux", "Ferramentas", "Perfis", "Scripts", "Config", "Versão", "Sair", "enter abre"} {
 		if !strings.Contains(v, want) {
 			t.Errorf("faltou %q na tela:\n%s", want, v)
 		}

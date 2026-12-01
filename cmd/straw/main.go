@@ -40,12 +40,29 @@ func delegate(sub string) error {
 	return c.Run()
 }
 
-func open(item string) error {
-	if item == "tools" {
+// open abre o item escolhido na tela inicial.
+func open(d *data.Data, item string) error {
+	switch item {
+	case "tools":
 		cli.RunTools("straw", nil)
 		return nil
+	case "about":
+		return about(d)
 	}
 	return delegate(item)
+}
+
+// about mostra a versão (e o aviso de versão nova) e a ajuda, e espera Enter antes de voltar.
+func about(d *data.Data) error {
+	fmt.Println()
+	err := delegate("version")
+	fmt.Println()
+	if herr := delegate("help"); err == nil {
+		err = herr
+	}
+	fmt.Print("\n" + d.M("continue") + " ")
+	bufio.NewReader(os.Stdin).ReadString('\n')
+	return err
 }
 
 func home() int {
@@ -62,7 +79,7 @@ func home() int {
 		return simple(d, env.Name, true)
 	}
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: os.Getenv("STRAW_PLAIN") == "1"}
-	return ui.RunHome(d, env.Name, th, open)
+	return ui.RunHome(d, env.Name, th, func(id string) error { return open(d, id) })
 }
 
 // simple lista os itens numerados; só lê a escolha se interactive.
@@ -80,7 +97,7 @@ func simple(d *data.Data, env string, interactive bool) int {
 		if err != nil || n < 1 || n > len(ui.HomeItems) || ui.HomeItems[n-1].ID == "quit" {
 			return 0
 		}
-		if err := open(ui.HomeItems[n-1].ID); err != nil {
+		if err := open(d, ui.HomeItems[n-1].ID); err != nil {
 			fmt.Fprintln(os.Stderr, "straw:", err)
 		}
 	}

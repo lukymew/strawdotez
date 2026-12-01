@@ -250,30 +250,19 @@ cmd_profiles() {
     esac
 }
 
-menu_one() {
-    local names
-    read -r -p "$M_ask_pkgs " names || return 0
-    if [ -z "$names" ]; then say "$M_nothing"; return 0; fi
-    # shellcheck disable=SC2086
-    install_pkgs $names
-    pause
-}
-
 cmd_menu() {
     command -v fzf >/dev/null 2>&1 || { say "$M_need_fzf" >&2; return 1; }
     [ "$COL" -gt 0 ] || { say "$M_no_pm" >&2; return 1; }
     local sel head
     head="${M_menu_header//%s/$ENVNAME}"
     while :; do
-        sel="$(printf 'tools\t%s%s\nprofiles\t%s%s\nbrowse\t%s%s\none\t%s%s\nstore\t%s%s\nscripts\t%s%s\nconfig\t%s%s\nquit\t%s%s\n' \
+        sel="$(printf 'tools\t%s%s\nprofiles\t%s%s\nbrowse\t%s%s\nscripts\t%s%s\nconfig\t%s%s\nquit\t%s%s\n' \
             "$(ic 🧰)" "$M_menu_tools" "$(ic 🎭)" "$M_menu_profiles" "$(ic 🔎)" "$M_menu_browse" \
-            "$(ic 📦)" "$M_menu_one" "$(ic 🛍️)" "$M_menu_store" "$(ic 📜)" "$M_menu_scripts" "$(ic ⚙️)" "$M_menu_config" "$(ic 👋)" "$M_quit" | pick "$head")"
+            "$(ic 📜)" "$M_menu_scripts" "$(ic ⚙️)" "$M_menu_config" "$(ic 👋)" "$M_quit" | pick "$head")"
         case "$sel" in
             tools)    menu_tools ;;
             profiles) menu_profiles ;;
             browse)   cmd_tools; pause ;;
-            one)      menu_one ;;
-            store)    store_menu ;;
             scripts)  scripts_menu ;;
             config)   cfg_menu ;;
             *)        return 0 ;;

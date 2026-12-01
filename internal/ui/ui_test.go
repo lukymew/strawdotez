@@ -180,8 +180,109 @@ func TestViewWidthNeverExceeded(t *testing.T) {
 
 func TestViewEmpty(t *testing.T) {
 	m := sample()
-	typ(m, "zzzz")
+	typ(m, "z;z") // ";" não vale em nome de pacote: só avisa que não achou
 	if !strings.Contains(View(m, dat(), Theme{}), "none") {
 		t.Error("lista vazia deve avisar")
+	}
+}
+
+// ---- busca no repositório e instalação pelo nome
+
+func typeText(m *Model, s string) {
+	for _, r := range s {
+		m.Update(Key{Kind: KRune, R: r})
+	}
+}
+
+func repoModel(found []tools.Entry) (*Model, *int) {
+	calls := 0
+	m := New([]tools.Entry{{Pkg: "git", Module: "dev", Group: "dev"}}, map[string]bool{}, 60, 20)
+	m.Search = func(q string) []tools.Entry { calls++; return found }
+	return m, &calls
+}
+
+func TestEnterSemNadaNoCatalogoBuscaNoRepositorio(t *testing.T) {
+	m, calls := repoModel([]tools.Entry{{Pkg: "htop-vim", Module: "repo", Group: "repo", Tool: "x"}})
+	typeText(m, "htop")
+	if m.NoMatch() == false || len(m.Visible()) != 0 {
+		t.Fatal("deveria estar sem resultado antes da busca")
+	}
+	if a := m.Update(Key{Kind: KEnter}); a != ActNone || *calls != 1 {
+		t.Fatalf("1º Enter deve só buscar: ação %v, buscas %d", a, *calls)
+	}
+	if v := m.Visible(); len(v) != 1 || v[0].Pkg != "htop-vim" {
+		t.Fatalf("resultado do repositório: %+v", v)
+	}
+	// marcar e instalar o resultado
+	m.Update(Key{Kind: KSpace})
+	if a := m.Update(Key{Kind: KEnter}); a != ActInstall {
+		t.Fatalf("esperava ActInstall, veio %v", a)
+	}
+	if got := m.MarkedList(); len(got) != 1 || got[0] != "htop-vim" {
+		t.Errorf("marcados: %v", got)
+	}
+}
+
+func TestRepositorioSemResultadoInstalaONomeDigitado(t *testing.T) {
+	m, calls := repoModel(nil)
+	typeText(m, "MeuPkg")
+	m.Update(Key{Kind: KEnter}) // busca, nada
+	if *calls != 1 || !m.NoMatch() {
+		t.Fatalf("buscas %d, nomatch %v", *calls, m.NoMatch())
+	}
+	if a := m.Update(Key{Kind: KEnter}); a != ActInstall {
+		t.Fatalf("2º Enter deve instalar o nome: %v", a)
+	}
+	if got := m.MarkedList(); len(got) != 1 || got[0] != "meupkg" {
+		t.Errorf("deveria instalar meupkg (minúsculas): %v", got)
+	}
+	if *calls != 1 {
+		t.Errorf("não deve buscar de novo: %d", *calls)
+	}
+}
+
+func TestMudarAConsultaInvalidaAChecagem(t *testing.T) {
+	m, calls := repoModel(nil)
+	typeText(m, "foo")
+	m.Update(Key{Kind: KEnter})
+	m.Update(Key{Kind: KRune, R: 'x'}) // "foox": consulta nova, busca de novo
+	if a := m.Update(Key{Kind: KEnter}); a != ActNone || *calls != 2 {
+		t.Errorf("ação %v, buscas %d (esperava ActNone e 2)", a, *calls)
+	}
+}
+
+func TestNomeInvalidoNaoBuscaNemInstala(t *testing.T) {
+	m, calls := repoModel(nil)
+	typeText(m, "a;b")
+	for i := 0; i < 2; i++ {
+		if a := m.Update(Key{Kind: KEnter}); a != ActNone {
+			t.Fatalf("Enter %d: %v", i, a)
+		}
+	}
+	if *calls != 0 || m.Custom != "" {
+		t.Errorf("buscas %d, custom %q", *calls, m.Custom)
+	}
+}
+
+func TestSemHookDeBuscaInstalaDireto(t *testing.T) {
+	m := New(nil, map[string]bool{}, 60, 20)
+	typeText(m, "abc")
+	if a := m.Update(Key{Kind: KEnter}); a != ActInstall || m.MarkedList()[0] != "abc" {
+		t.Errorf("ação %v, marcados %v", a, m.MarkedList())
+	}
+}
+
+func TestViewMostraAvisosDeBuscaESemResultado(t *testing.T) {
+	d := &data.Data{Msg: map[string]string{
+		"ui_nomatch_search": "buscar no repo", "ui_nomatch_name": "instala %s direto", "group_repo": "Repo",
+	}}
+	m, _ := repoModel(nil)
+	typeText(m, "abc")
+	if v := View(m, d, Theme{Plain: true}); !strings.Contains(v, "buscar no repo") {
+		t.Errorf("antes da busca:\n%s", v)
+	}
+	m.Update(Key{Kind: KEnter})
+	if v := View(m, d, Theme{Plain: true}); !strings.Contains(v, "instala abc direto") {
+		t.Errorf("depois da busca:\n%s", v)
 	}
 }

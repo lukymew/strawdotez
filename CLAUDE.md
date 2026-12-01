@@ -132,6 +132,8 @@ Leia `docs/ARCHITECTURE.md` antes de mexer em pastas ou no `straw`. Decisões j�
 - Dados de temas, fontes e addons: embutidos no binário com `go:embed`, a origem continua em `.chezmoidata/`.
 - `install.sh` e os scripts do chezmoi ficam em bash para sempre.
 
-Etapa 2 feita: `cmd/straw` com a tela inicial; o bash sem argumentos, em terminal, chama o binário em `~/.local/share/strawdotez/bin/straw` se ele existir (`STRAW_BIN` troca o caminho, `STRAW_NO_BIN=1` desliga). A release publica `straw-linux-<arch>` e o `install.sh` e o `straw update` o baixam com checksum (opcional: sem ele o bash segue). Próximo passo: etapa 3, o `config` com prévia (medir o tempo contra o bash), depois Store, Scripts e Perfis, e por fim `update` e `doctor`.
+Etapa 2 feita: `cmd/straw` com a tela inicial; o bash sem argumentos, em terminal, chama o binário em `~/.local/share/strawdotez/bin/straw` se ele existir (`STRAW_BIN` troca o caminho, `STRAW_NO_BIN=1` desliga). A release publica `straw-linux-<arch>` e o `install.sh` e o `straw update` o baixam com checksum (opcional: sem ele o bash segue). Próximo passo: etapa 3, o `config` com prévia (medir o tempo contra o bash), depois Scripts e Perfis, e por fim `update` e `doctor`.
+
+Decisão (2026-12-01): a **Store saiu dos menus** (tela inicial em Go e `straw menu`); o comando `straw store`, os addons e o `addons_off` continuam funcionando, e o código só será apagado se ninguém sentir falta. Instalar pacote pelo nome agora é do **Tools** em Go: busca no catálogo; sem resultado, Enter procura no gerenciador (`pm.Search`: `apt-cache` ou `apk`); sem resultado, Enter instala o nome digitado (só `[a-z0-9+._-]`). O item "Instalar um" do menu bash fica como plano B congelado.
 
 Pendências menores: testar o instalador em contêineres Debian e Ubuntu no CI; suporte ao Alpine; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
