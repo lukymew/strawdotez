@@ -85,24 +85,25 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Agradecimentos e links atualizados para as fontes de cada trecho
 
 ## Fase 9: menu interativo e addons
-- [ ] Menu interativo no terminal (`strawdotez menu`), com fzf ou gum
-- [ ] Catálogo de ferramentas por categoria (dev, rede, mídia, IA local, segurança), com instalação em um toque
+- [x] Menu interativo no terminal (`strawdotez menu`), com fzf ou gum
+- [x] Catálogo de ferramentas por categoria (dev, rede, mídia, IA local, segurança), com instalação em um toque
 - [ ] Mostrar o que já está instalado e permitir remover
-- [ ] Addons: módulos do projeto que podem ser ligados e desligados depois da instalação
+- [x] Addons: módulos do projeto que podem ser ligados e desligados depois da instalação (`straw store`, com addons seus e criar)
 - [ ] Lista de ferramentas escolhidas guardada em um arquivo local, aplicada pelo `chezmoi apply`
-- [ ] Descrição curta de cada ferramenta e dos aliases que ela traz
-- [ ] Documentar como criar um addon novo
+- [x] Descrição curta de cada ferramenta e dos aliases que ela traz
+- [x] Documentar como criar um addon novo (README e comentário em `.chezmoidata/addons.yaml`)
 
 ## Fase 10: suporte a proot-distro (Debian, Ubuntu e Alpine)
-- [ ] Detectar o ambiente em `.chezmoi.toml.tmpl` e criar a variável `.target`
-- [ ] Trocar a trava "só Termux" por uma checagem dos alvos suportados
-- [ ] Pacotes por alvo no `packages.yaml` (pkg, apt e apk)
-- [ ] Instalação dos pacotes com `apt-get` e `apk`, sem `sudo` (no proot o usuário já é root)
-- [ ] Guardas nos trechos que dependem do Termux (`$PREFIX`, `termux-*`, `.termux/`)
+- [x] Detectar o ambiente em `.chezmoi.toml.tmpl` e criar a variável `.target`
+- [x] Trocar a trava "só Termux" por uma checagem dos alvos suportados
+- [x] Pacotes por alvo no `packages.yaml` (pkg e apt)
+- [ ] Pacotes do Alpine (apk) no `packages.yaml`
+- [x] Instalação dos pacotes com `apt-get`, sem `sudo` quando já é root (falta o `apk`)
+- [x] Guardas nos trechos que dependem do Termux (`$PREFIX`, `termux-*`, `.termux/`)
 - [ ] Alpine: instalar bash, zsh, git e curl primeiro e tratar as diferenças do BusyBox
-- [ ] Linha de instalação por distro (o chezmoi usa o instalador oficial no Debian e no Ubuntu)
+- [x] Linha de instalação para Debian e Ubuntu (o chezmoi usa o instalador oficial)
 - [ ] Testes em `proot-distro` e no CI com contêineres Debian, Ubuntu e Alpine
-- [ ] Documentar no README e na solução de problemas
+- [x] Documentar no README e na solução de problemas (Debian e Ubuntu)
 
 ## Fase 11: bash enxuto (shell principal em todos os alvos)
 - [x] Abertura sem processos extras para fzf e zoxide
@@ -114,8 +115,10 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Mesma configuração de bash no Debian, Ubuntu e Alpine (Fase 10)
 
 ## Ideias futuras
-- [ ] Perfil com `proot-distro` para quem precisa de Linux completo
+- [x] Perfil com `proot-distro` para quem precisa de Linux completo (Debian e Ubuntu)
 - [ ] Configuração pronta para usar o Claude Code no Termux
 - [ ] Sincronização entre vários dispositivos
 - [ ] Backup e restauração dos dados do Termux
 - [ ] Notificações de fim de comando longo
+- [ ] Migrar o `straw` (bash) para Go, por partes (`straw config` primeiro), para rodar também no Alpine sem bash
+- [ ] Teste do instalador em contêineres Debian e Ubuntu no CI

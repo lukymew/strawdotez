@@ -3,9 +3,9 @@
 # strawdotez
 
 **Seu Termux completo em um comando.**
-Shell, pacotes, tema, fonte e atalhos, para celular e tablet.
+Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona no Debian e no Ubuntu (proot-distro ou nativo).
 
-![Termux](https://img.shields.io/badge/plataforma-Termux-000000?logo=android&logoColor=white)
+![Termux](https://img.shields.io/badge/plataforma-Termux%20%7C%20Debian%20%7C%20Ubuntu-000000?logo=android&logoColor=white)
 ![Shell](https://img.shields.io/badge/shell-bash%20%7C%20zsh-4EAA25?logo=gnubash&logoColor=white)
 ![chezmoi](https://img.shields.io/badge/gerenciado%20com-chezmoi-3b82f6)
 
@@ -22,6 +22,8 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet.
 - **Bash e zsh** com os mesmos aliases e funções, escritos uma vez só.
 - **Perfis de tela** para celular e tablet, com troca por comando.
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
+- **Store, scripts e perfis:** ligue e desligue addons do shell, rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo `straw menu`.
+- **Debian e Ubuntu** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 
 ## Prévia
@@ -46,6 +48,17 @@ curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh 
 ```
 
 Coloque `-s -- --defaults` depois de `bash` para pular as perguntas e usar os padrões.
+
+### Debian e Ubuntu (proot-distro ou nativo)
+
+No Termux, crie a distro uma vez com `proot-distro install ubuntu` e entre com `proot-distro login ubuntu`. Depois, dentro do Debian ou do Ubuntu:
+
+```bash
+apt update && apt install -y curl git ca-certificates
+curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
+```
+
+O instalador reconhece o sistema, instala o chezmoi pelo instalador oficial e aplica a configuração enxuta: `.bashrc` e `.zshrc` (aliases, funções, prompt colorido, fzf, zoxide e os plugins do zsh) e o `straw`. As partes só do Termux (teclas extras, cores, fonte, `.termux/`) são puladas, e as perguntas do Termux não aparecem. O Alpine ainda não é suportado. Rode `exec bash` no fim. Veja a [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) se aparecer `/data/local/tmp`, cache velho ou relógio errado.
 
 Para instalar uma versão específica em vez do `main`, acrescente `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). Uma instalação fixada não muda com o `straw update`; rode o instalador de novo para trocar de versão.
 
@@ -82,7 +95,11 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `termux-modo-tablet` | ativa o perfil de tablet |
 | `termux-modo-celular` | ativa o perfil de celular |
 | `crb` | restaura o `bash.bashrc` do Termux se ele for corrompido |
-| `straw menu` | abre o menu: ferramentas (módulos de pacotes) e perfis |
+| `straw menu` | abre o menu: ferramentas, perfis, busca, store, scripts e configurações |
+| `straw profiles` | perfis de pacotes: do projeto, seus e criar |
+| `straw store` | addons do shell: ligar e desligar, seus e criar |
+| `straw scripts` | scripts prontos, seus (`~/Scripts`) e criar |
+| `straw config` | muda shell, fonte, tema, prompt, idioma e mais |
 | `straw install` | instala pacotes pelo nome |
 | `straw tools [busca]` | navegador interativo: busca ao vivo, marca várias e instala (Go); com um termo, só lista os resultados |
 | `straw doctor` | diagnostica o ambiente e as listas de pacotes (Go) |
@@ -97,17 +114,31 @@ go build -o ~/.local/bin/straw-ui ./cmd/straw-ui
 
 `STRAW_PLAIN=1` desliga os emojis do menu.
 
+## Store, scripts e perfis
+
+Os três têm as mesmas três partes: as do projeto, as **suas** e **criar**.
+
+| | Projeto | Seus | Criar |
+|---|---|---|---|
+| **Store** (`straw store`) | addons `utils`, `net` e `ai` (funções do shell) | `~/.config/strawdotez/addons/NOME.sh`, carregados pelo bash e pelo zsh | `straw store new NOME` |
+| **Scripts** (`straw scripts`) | `sysinfo`, `ports`, `cleanup`, `backup-config` | arquivos em `~/Scripts` (`.sh`, `.py` ou executável) | `straw scripts new NOME` |
+| **Perfis** (`straw profiles`) | mínimo, padrão, desenvolvedor e outros | `~/.config/strawdotez/profiles/NOME.txt`: um pacote por linha, `@modulo` inclui um módulo do projeto | `straw profiles new NOME` |
+
+Desligar um addon seu renomeia o arquivo para `NOME.sh.off`. Desligar um addon do projeto fica gravado em `addons_off` no `chezmoi.toml`. Os seus scripts têm prioridade sobre os do projeto com o mesmo nome.
+
 ## Estrutura
 
 ```text
 .chezmoi.toml.tmpl          perguntas da instalação
 .chezmoidata/packages.yaml  lista de pacotes
 .chezmoidata/straw.yaml     módulos e perfis do `straw menu`
-.chezmoiexternal.toml       plugins do zsh baixados do GitHub
+.chezmoidata/addons.yaml    addons do `straw store`
+.chezmoiexternal.toml.tmpl  plugins do zsh, fontes e temas baixados do GitHub (fixados)
 cmd/ e internal/            parte em Go do `straw` (doctor e tools)
 .chezmoiscripts/            instala pacotes, bash.bashrc e recarrega o Termux
 .chezmoitemplates/          peças reutilizáveis (aliases, funções, opções)
-dot_bashrc.tmpl             monta o ~/.bashrc
+dot_bashrc.tmpl             monta o ~/.bashrc (Termux ou Debian/Ubuntu)
+dot_local/share/strawdotez/ dados do `straw` e os scripts prontos
 dot_zshrc.tmpl              monta o ~/.zshrc
 private_dot_termux/         propriedades, cores e fonte do Termux
 ```
@@ -120,6 +151,7 @@ private_dot_termux/         propriedades, cores e fonte do Termux
 - **Trocar o título do cabeçalho:** edite `banner_title` em `.chezmoidata/ui.yaml` e rode `chezmoi init` e `chezmoi apply`.
 - **Trocar shell, fonte, tema de cores, prompt, idioma e mais:** rode `straw config` (menu) ou `straw config set theme dracula`.
 - **Trocar as cores ou a fonte:** edite os arquivos em `private_dot_termux/`.
+- **Ajustes pessoais que precisam sobreviver às atualizações** (seu `PATH`, aliases, `TZ`): coloque em `~/.config/strawdotez/local.sh`. O bash e o zsh carregam esse arquivo e o projeto nunca o sobrescreve.
 
 Veja [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) e [Contribuindo](CONTRIBUTING.md).
 

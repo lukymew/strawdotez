@@ -29,6 +29,7 @@ O projeto é **só Termux**: não há suporte a PC/Linux, e não deve voltar a h
 ### Peças em `.chezmoitemplates/`
 - Comuns a bash e zsh: `env_common`, `aliases_common`, `aliases_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_termux`, `functions_ai_termux`, `shell_tools_termux` (fzf e zoxide). `shell_common_termux` só agrega as funções e aliases.
 - Só bash: `bashrc_termux` e `bash.bashrc_termux` (logo e cabeçalho, copiado para `$PREFIX/etc/bash.bashrc`).
+- Só Debian/Ubuntu: `bashrc_linux` (bash enxuto, prompt colorido e `straw`). Comum a todos: `addons_user` (carrega `~/.config/strawdotez/addons/*.sh` e o `local.sh`).
 - Só zsh: `zsh_opts_termux`, `zsh_compat_termux`, `zsh_prompt_termux`, `zsh_plugins_termux`.
 
 ## Como o chezmoi funciona aqui
@@ -38,8 +39,9 @@ O projeto é **só Termux**: não há suporte a PC/Linux, e não deve voltar a h
 - Depois de mudar `.chezmoi.toml.tmpl`, rode `chezmoi init` para regenerar a configuração.
 
 ## Regras de edição
-- Nada de condicional de plataforma (`isTermux`, Linux, PC). O repo recusa instalar fora do Termux.
-  Planejado (ROADMAP, Fase 10): suporte a proot-distro (Debian, Ubuntu e Alpine). Quando começar, centralize a detecção em `.chezmoi.toml.tmpl` (variável `.target`) e não espalhe condicionais pelos templates. Até lá, não adicione condicionais.
+- Plataforma: a detecção fica só em `.chezmoi.toml.tmpl` (variável `.target`: `termux` ou `debian`). Nos templates use `index . "target" | default "termux"`, porque instalações antigas não têm a chave. O que só vale no Termux (`.termux/`, fonte, tema, scripts que usam `$PREFIX` ou `termux-*`) fica atrás desse teste, e o `.chezmoiignore` cobre os arquivos. Não crie outras condicionais de plataforma.
+- Alpine (Fase 10, segunda etapa): ainda recusado; precisa de `apk`, do BusyBox e de bash instalado antes.
+- Os scripts do `straw` usam o shebang do Termux; no Debian/Ubuntu o `.bashrc` define a função `straw` que chama `bash ~/.local/bin/straw`.
 - Pacotes só em `.chezmoidata/packages.yaml`, com o nome real do pacote do Termux (confira com `pkg search`).
 - Código das peças comuns deve funcionar em **bash e zsh**: evite `read -p` e `read -n`, e prefira `[ ]` e `command -v`. O zsh recebe `unsetopt EQUALS` em `zsh_compat_termux` para aceitar `[ "$1" == "-h" ]`.
 - Coisa específica de bash vai em `bashrc_termux`; de zsh, nas peças `zsh_*`.
@@ -98,12 +100,13 @@ Ver a seção "Inspirações" do README.
 - Texto de pergunta não pode ter vírgula nem `=` (as flags `--promptString` usam o texto como chave).
 - README.md é em inglês e README.pt-BR.md em português: ao mudar um, mude o outro.
 
-## Estado atual (2026-11-25)
+## Estado atual (2026-11-30)
 
-- v1.4.3 lançada (2026-11-26): `straw` com menu, módulos, perfis e `straw config` (shell, fonte, tema, prompt, idioma); parte em Go (`straw doctor`, `straw tools`); `straw update` também atualiza o `straw-ui`; release do binário por CI (arm64 e amd64, sha256 e atestação) e `install.sh` com fallback em bash.
-- Testes: 69 no bats (`~/bats-core/bin/bats tests/`). Falta testar Alpine e Debian em sistema real.
-- Nomes dos pacotes do Termux conferidos; no Alpine, `php` vira `php83`.
-- Repositório público, licença MIT. Bash abre em ~15 ms e zsh em ~30 ms no celular do dono.
+- v1.6.1 lançada: `straw` com menu (Tools, Perfis, Buscar, Instalar um, Store, Scripts e Configurações), `straw config` (shell, fonte, tema, prompt, idioma), `straw update` (atualiza também o `straw-ui`) e aviso diário de versão nova; parte em Go (`straw doctor`, `straw tools`); release do binário por CI (arm64 e amd64, sha256 e atestação) e `install.sh` com fallback em bash.
+- Alvos: Termux e Debian/Ubuntu (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). Alpine ainda é recusado. O Ubuntu foi testado à mão no proot-distro.
+- Store, Scripts e Perfis têm três partes: do projeto, seus e criar. Seus: `~/.config/strawdotez/{addons,profiles}` e `~/Scripts`. Ajustes pessoais: `~/.config/strawdotez/local.sh` (carregado no bash e no zsh; nunca sobrescrito).
+- Testes: 110 no bats (`~/bats-core/bin/bats tests/`). Falta testar o Alpine e rodar o instalador em contêineres no CI.
+- Repositório público, licença MIT. Bash abre em ~15 ms e zsh em ~30 ms no celular do dono (no proot, ~0,1 s).
 
 ## Como trabalhar neste projeto
 

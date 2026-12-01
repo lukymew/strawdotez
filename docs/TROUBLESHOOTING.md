@@ -52,5 +52,23 @@ The Termux mirror is out of sync or rate-limited. Run `termux-change-repo`, pick
 ## `straw-ui` dies with `bad system call`
 Older versions (before v1.4.1) crash on Android devices that block the `faccessat2` call. Install again to get the fixed binary: `curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash`.
 
+## Debian/Ubuntu: `open /data/local/tmp/...: no such file or directory`
+In proot the temporary folder inherited from Android does not exist. Versions from v1.5.1 set it for you. On an older install run `export TMPDIR=/tmp` and apply again (`chezmoi apply`).
+
+## The installer I ran is an old copy
+`raw.githubusercontent.com` caches files for a few minutes after a push. Add a throwaway parameter to bypass it: `curl -fsSL "https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh?$(date +%s)" | bash`.
+
+## Debian/Ubuntu: the clock in the prompt is 3 hours off
+proot does not know your time zone and uses UTC. Put it in your personal file so updates never overwrite it: `mkdir -p ~/.config/strawdotez && echo 'export TZ="<-03>3"' >> ~/.config/strawdotez/local.sh` (that is Brasília time; use a name like `America/Sao_Paulo` if `tzdata` is installed).
+
+## chezmoi asks `.zshrc has changed since chezmoi last wrote it`
+You edited a file the project manages. Choose `diff` to see your lines, then move them to `~/.config/strawdotez/local.sh` (bash and zsh load it and it is never overwritten) and answer `overwrite`.
+
+## `straw config` shows an old version of a profile or file
+`straw config` and `chezmoi update` use `~/.local/share/chezmoi`, not a clone such as `~/strawdotez` where you develop. Push your changes and run `chezmoi update`, or use `chezmoi apply -S ~/strawdotez`.
+
+## The extra keys appear at the top with a gap above the keyboard
+It can happen with `fullscreen = true` together with `use-fullscreen-workaround = true` in `termux.properties`. Try setting both to `false` and run `termux-reload-settings`.
+
 ## Still stuck?
 Open an issue with the output of `straw doctor` and `straw version`. Never paste tokens, keys or e-mails. See [SECURITY.md](../SECURITY.md).

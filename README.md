@@ -3,9 +3,9 @@
 # strawdotez
 
 **Your whole Termux setup in one command.**
-Shell, packages, theme, font and shortcuts, for phone and tablet.
+Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on Debian and Ubuntu (proot-distro or native).
 
-![Termux](https://img.shields.io/badge/platform-Termux-000000?logo=android&logoColor=white)
+![Termux](https://img.shields.io/badge/platform-Termux%20%7C%20Debian%20%7C%20Ubuntu-000000?logo=android&logoColor=white)
 ![Shell](https://img.shields.io/badge/shell-bash%20%7C%20zsh-4EAA25?logo=gnubash&logoColor=white)
 ![chezmoi](https://img.shields.io/badge/managed%20with-chezmoi-3b82f6)
 
@@ -22,6 +22,8 @@ Shell, packages, theme, font and shortcuts, for phone and tablet.
 - **bash and zsh** share the same aliases and functions, written once.
 - **Screen profiles** for phone and tablet, switched with a command.
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
+- **Store, scripts and profiles:** turn shell addons on and off, run ready-made or your own scripts, and keep your own package profiles, all from `straw menu`.
+- **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 
 ## Preview
@@ -46,6 +48,17 @@ curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh 
 ```
 
 Add `-s -- --defaults` after `bash` to skip the questions and use the defaults.
+
+### Debian and Ubuntu (proot-distro or native)
+
+In Termux, create the distro once with `proot-distro install ubuntu` and enter it with `proot-distro login ubuntu`. Then, inside Debian or Ubuntu:
+
+```bash
+apt update && apt install -y curl git ca-certificates
+curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
+```
+
+The installer detects the system, installs chezmoi with its official installer and applies the lean setup: `.bashrc` and `.zshrc` (aliases, functions, colored prompt, fzf, zoxide and the zsh plugins) and `straw`. The Termux-only parts (extra keys, colors, font, `.termux/`) are skipped, and the Termux questions are not asked. Alpine is not supported yet. Run `exec bash` afterwards. See [Troubleshooting](docs/TROUBLESHOOTING.md) if you run into `/data/local/tmp`, a stale cache or a wrong clock.
 
 To install a specific release instead of `main`, add `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). A pinned install does not move with `straw update`; run the installer again to change version.
 
@@ -82,7 +95,11 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw menu` | opens the menu: tools (package modules) and profiles |
+| `straw menu` | opens the menu: tools, profiles, search, store, scripts and settings |
+| `straw profiles` | package profiles: the project's, your own and create |
+| `straw store` | shell addons: turn on and off, your own and create |
+| `straw scripts` | ready-made scripts, your own (`~/Scripts`) and create |
+| `straw config` | changes shell, font, theme, prompt, language and more |
 | `straw install` | installs packages by name |
 | `straw tools [search]` | interactive tool browser: live search, mark several, install (Go); with a search term it just lists matches |
 | `straw doctor` | diagnoses the environment and package lists (Go) |
@@ -97,6 +114,18 @@ go build -o ~/.local/bin/straw-ui ./cmd/straw-ui
 
 `STRAW_PLAIN=1` turns the menu emojis off.
 
+## Store, scripts and profiles
+
+All three have the same three parts: the project's own, **yours**, and **create**.
+
+| | Project | Yours | Create |
+|---|---|---|---|
+| **Store** (`straw store`) | addons `utils`, `net` and `ai` (shell functions) | `~/.config/strawdotez/addons/NAME.sh`, loaded by bash and zsh | `straw store new NAME` |
+| **Scripts** (`straw scripts`) | `sysinfo`, `ports`, `cleanup`, `backup-config` | files in `~/Scripts` (`.sh`, `.py` or executable) | `straw scripts new NAME` |
+| **Profiles** (`straw profiles`) | minimal, standard, developer and more | `~/.config/strawdotez/profiles/NAME.txt`: one package per line, `@module` includes a project module | `straw profiles new NAME` |
+
+Turning one of your addons off renames it to `NAME.sh.off`. Turning a project addon off is saved in `addons_off` in `chezmoi.toml`. Your scripts win over project scripts with the same name.
+
 ## Layout
 
 ```text
@@ -104,11 +133,13 @@ go build -o ~/.local/bin/straw-ui ./cmd/straw-ui
 .chezmoidata/packages.yaml  package list
 .chezmoidata/i18n.yaml      messages in Portuguese and English
 .chezmoidata/straw.yaml     modules and profiles for `straw menu`
-.chezmoiexternal.toml       zsh plugins downloaded from GitHub
+.chezmoidata/addons.yaml    addons of `straw store`
+.chezmoiexternal.toml.tmpl  zsh plugins, fonts and themes downloaded from GitHub (pinned)
 cmd/ and internal/          Go part of `straw` (doctor and tools)
 .chezmoiscripts/            installs packages, bash.bashrc and reloads Termux
 .chezmoitemplates/          reusable pieces (aliases, functions, options)
-dot_bashrc.tmpl             builds ~/.bashrc
+dot_bashrc.tmpl             builds ~/.bashrc (Termux or Debian/Ubuntu)
+dot_local/share/strawdotez/ data for `straw` and the ready-made scripts
 dot_zshrc.tmpl              builds ~/.zshrc
 private_dot_termux/         Termux properties, colors and font
 ```
@@ -122,6 +153,7 @@ private_dot_termux/         Termux properties, colors and font
 - **Change the banner title:** edit `banner_title` in `.chezmoidata/ui.yaml`, then run `chezmoi init` and `chezmoi apply`.
 - **Change shell, font, color theme, prompt, language and more:** run `straw config` (menu) or `straw config set theme dracula`.
 - **Change colors or font:** edit the files in `private_dot_termux/`.
+- **Personal settings that must survive updates** (your `PATH`, aliases, `TZ`): put them in `~/.config/strawdotez/local.sh`. Bash and zsh load it and the project never overwrites it.
 
 See [Troubleshooting](docs/TROUBLESHOOTING.md) and [Contributing](CONTRIBUTING.md).
 
