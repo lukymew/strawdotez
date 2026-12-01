@@ -71,4 +71,4 @@ O `straw config` e o `chezmoi update` usam `~/.local/share/chezmoi`, e não um c
 Pode acontecer com `fullscreen = true` junto de `use-fullscreen-workaround = true` no `termux.properties`. Tente colocar os dois em `false` e rode `termux-reload-settings`.
 
 ## Ainda travado?
-Abra uma issue com a saída de `straw doctor` e `straw version`. Nunca cole tokens, chaves ou e-mails. Veja o [SECURITY.md](../SECURITY.md).
+Abra uma issue com a saída de `straw doctor` e `straw version`. Nunca cole tokens, chaves ou e-mails. Veja o [SECURITY.md](SECURITY.md).

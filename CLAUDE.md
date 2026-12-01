@@ -117,6 +117,6 @@ Ver a seção "Inspirações" do README.
 - Shebang dos scripts: `#!{{ env "PREFIX" }}/bin/bash` (o Termux não tem `/usr/bin/env`). `/tmp` não é gravável: use `$HOME` ou `$TMPDIR`.
 - Zsh e bash dividem os mesmos templates: mexeu em um, confira o outro (`bash -n` e `zsh -n` na saída renderizada).
 - Nunca versionar tokens, chaves ou e-mails reais. Teste mudanças renderizando os templates antes de pedir ao dono para aplicar.
-- Ao concluir um item, marque no ROADMAP e registre no CHANGELOG.
+- Ao concluir um item, marque no `docs/ROADMAP.md` e registre no CHANGELOG.
 
-- Antes de cada push, siga o `CHECKLIST.md`.
+- Antes de cada push, siga o `docs/CHECKLIST.md`.

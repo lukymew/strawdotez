@@ -3,8 +3,6 @@ README.md
 README.pt-BR.md
 LICENSE
 CLAUDE.md
-SECURITY.md
-ROADMAP.md
 docs/
 {{- if not .hushlogin }}
 .hushlogin
@@ -12,12 +10,10 @@ docs/
 install.sh
 scripts/
 CHANGELOG.md
-CHECKLIST.md
 cmd/
 internal/
 go.mod
 go.sum
-CONTRIBUTING.md
 tests/
 {{- if ne (index . "font" | default "default") "default" }}
 .termux/font.ttf

@@ -62,7 +62,7 @@ O instalador reconhece o sistema, instala o chezmoi pelo instalador oficial e ap
 
 Para instalar uma versão específica em vez do `main`, acrescente `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). Uma instalação fixada não muda com o `straw update`; rode o instalador de novo para trocar de versão.
 
-Quer ler o instalador antes de rodar? Veja o [SECURITY.md](SECURITY.md#conferir-o-instalador-antes-de-rodar-opcional).
+Quer ler o instalador antes de rodar? Veja o [SECURITY.md](docs/SECURITY.md#conferir-o-instalador-antes-de-rodar-opcional).
 
 Ele faz algumas perguntas (Enter aceita o padrão de cada uma):
 
@@ -153,7 +153,7 @@ private_dot_termux/         propriedades, cores e fonte do Termux
 - **Trocar as cores ou a fonte:** edite os arquivos em `private_dot_termux/`.
 - **Ajustes pessoais que precisam sobreviver às atualizações** (seu `PATH`, aliases, `TZ`): coloque em `~/.config/strawdotez/local.sh`. O bash e o zsh carregam esse arquivo e o projeto nunca o sobrescreve.
 
-Veja [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) e [Contribuindo](CONTRIBUTING.md).
+Veja [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) e [Contribuindo](docs/CONTRIBUTING.md).
 
 ## Créditos e inspirações
 

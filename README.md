@@ -62,7 +62,7 @@ The installer detects the system, installs chezmoi with its official installer a
 
 To install a specific release instead of `main`, add `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). A pinned install does not move with `straw update`; run the installer again to change version.
 
-Want to read the installer before running it? See [SECURITY.md](SECURITY.md#checking-the-installer-before-running-it-optional).
+Want to read the installer before running it? See [SECURITY.md](docs/SECURITY.md#checking-the-installer-before-running-it-optional).
 
 It asks a few questions (Enter accepts each default):
 
@@ -155,7 +155,7 @@ private_dot_termux/         Termux properties, colors and font
 - **Change colors or font:** edit the files in `private_dot_termux/`.
 - **Personal settings that must survive updates** (your `PATH`, aliases, `TZ`): put them in `~/.config/strawdotez/local.sh`. Bash and zsh load it and the project never overwrites it.
 
-See [Troubleshooting](docs/TROUBLESHOOTING.md) and [Contributing](CONTRIBUTING.md).
+See [Troubleshooting](docs/TROUBLESHOOTING.md) and [Contributing](docs/CONTRIBUTING.md).
 
 ## Credits and inspirations
 

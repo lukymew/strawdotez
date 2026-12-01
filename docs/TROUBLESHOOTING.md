@@ -71,4 +71,4 @@ You edited a file the project manages. Choose `diff` to see your lines, then mov
 It can happen with `fullscreen = true` together with `use-fullscreen-workaround = true` in `termux.properties`. Try setting both to `false` and run `termux-reload-settings`.
 
 ## Still stuck?
-Open an issue with the output of `straw doctor` and `straw version`. Never paste tokens, keys or e-mails. See [SECURITY.md](../SECURITY.md).
+Open an issue with the output of `straw doctor` and `straw version`. Never paste tokens, keys or e-mails. See [SECURITY.md](SECURITY.md).
