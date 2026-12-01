@@ -27,6 +27,7 @@ setup() {
     printf '#!/bin/sh\necho "$@" >> "%s/chezmoi.log"\nexit "${FAKE_CHEZMOI_RC:-0}"\n' "$T" > "$T/bin/chezmoi"
     chmod +x "$T/bin/chezmoi"
     export PATH="$T/bin:$PATH"
+    rm -rf "$STRAW_DIR/bin"   # a pasta de dados é do arquivo todo: cada teste começa sem o binário Go
     # release com um binário e o SHA256SUMS
     printf '#!/bin/sh\necho ui-novo\n' > "$T/rel/straw-ui-linux-$A"
     (cd "$T/rel" && sha256sum "straw-ui-linux-$A" > SHA256SUMS)
@@ -143,4 +144,58 @@ notice_setup() {
     notice_setup v1.9.0 v1.4.3
     run bash "$STRAW" version
     [[ "$output" != *"straw update"* ]]
+}
+
+# ---- binário straw (Go): atualizado junto, sem mudar o status do update
+add_go() { # conteúdo
+    printf '#!/bin/sh\necho %s\n' "$1" > "$T/rel/straw-linux-$A"
+    (cd "$T/rel" && sha256sum "straw-ui-linux-$A" "straw-linux-$A" > SHA256SUMS)
+}
+
+@test "go: baixa o straw quando não existe" {
+    add_go go-novo
+    run bash "$STRAW" update
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"straw (Go) updated"* ]]
+    [ "$("$STRAW_DIR/bin/straw")" = "go-novo" ]
+}
+
+@test "go: troca o binário antigo pelo novo" {
+    mkdir -p "$STRAW_DIR/bin"; printf '#!/bin/sh\necho go-antigo\n' > "$STRAW_DIR/bin/straw"; chmod +x "$STRAW_DIR/bin/straw"
+    add_go go-novo
+    run bash "$STRAW" update
+    [ "$("$STRAW_DIR/bin/straw")" = "go-novo" ]
+}
+
+@test "go: já atualizado não mexe nem avisa" {
+    add_go go-novo
+    mkdir -p "$STRAW_DIR/bin"; cp "$T/rel/straw-linux-$A" "$STRAW_DIR/bin/straw"; chmod +x "$STRAW_DIR/bin/straw"
+    touch -d '2020-01-01' "$STRAW_DIR/bin/straw"
+    run bash "$STRAW" update
+    [[ "$output" != *"straw (Go)"* ]]
+    [ "$(date -r "$STRAW_DIR/bin/straw" +%Y)" = "2020" ]
+}
+
+@test "go: checksum errado avisa, mantém o antigo e o update segue com status 0" {
+    mkdir -p "$STRAW_DIR/bin"; printf '#!/bin/sh\necho go-antigo\n' > "$STRAW_DIR/bin/straw"; chmod +x "$STRAW_DIR/bin/straw"
+    printf '#!/bin/sh\necho go-novo\n' > "$T/rel/straw-linux-$A"
+    (cd "$T/rel" && sha256sum "straw-ui-linux-$A" > SHA256SUMS)
+    echo "0000000000000000000000000000000000000000000000000000000000000000  straw-linux-$A" >> "$T/rel/SHA256SUMS"
+    run bash "$STRAW" update
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Could not update straw (Go)"* ]]
+    [ "$("$STRAW_DIR/bin/straw")" = "go-antigo" ]
+}
+
+@test "go: release sem o binário não diz nada" {
+    run bash "$STRAW" update
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"straw (Go)"* ]]
+    [ ! -e "$STRAW_DIR/bin/straw" ]
+}
+
+@test "go: versão fixada não atualiza o straw" {
+    add_go go-novo
+    STRAW_PINNED=1 run bash "$STRAW" update
+    [ ! -e "$STRAW_DIR/bin/straw" ]
 }

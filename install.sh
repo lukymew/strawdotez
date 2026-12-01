@@ -44,6 +44,37 @@ get_ui() {
     return 1
 }
 
+# Baixa o binário straw (Go) para ~/.local/share/strawdotez/bin/straw. É opcional: o bash é o plano B.
+# Devolve 0 se instalou, 2 se a release ainda não tem o binário e 1 se o download ou o checksum falhou.
+get_straw() {
+    local arch base dest tmp want got
+    case "$(uname -m)" in
+        aarch64|arm64) arch=arm64 ;;
+        x86_64|amd64)  arch=amd64 ;;
+        *) return 2 ;;
+    esac
+    if [ -n "$ver" ]; then
+        base="${STRAW_UI_URL:-https://github.com/$REPO/releases/download/$ver}"
+    else
+        base="${STRAW_UI_URL:-https://github.com/$REPO/releases/latest/download}"
+    fi
+    dest="${STRAW_BIN:-$HOME/.local/share/strawdotez/bin/straw}"
+    tmp="$(mktemp -d "${TMPDIR:-$HOME}/straw-bin.XXXXXX")" || return 1
+    if ! curl -fsSL "$base/SHA256SUMS" -o "$tmp/sums"; then rm -rf "$tmp"; return 1; fi
+    want="$(awk -v f="straw-linux-$arch" '$2 == f { print $1 }' "$tmp/sums")"
+    if [ -z "$want" ]; then rm -rf "$tmp"; return 2; fi
+    if curl -fsSL "$base/straw-linux-$arch" -o "$tmp/bin"; then
+        got="$(sha256sum "$tmp/bin" | cut -d' ' -f1)"
+        if [ "$got" = "$want" ]; then
+            mkdir -p "$(dirname "$dest")"
+            install -m 755 "$tmp/bin" "$dest.new" && mv -f "$dest.new" "$dest"
+            rm -rf "$tmp"; return 0
+        fi
+    fi
+    rm -rf "$tmp"
+    return 1
+}
+
 # alvo: Termux, ou Debian/Ubuntu (proot-distro ou nativo)
 TARGET="${STRAW_TARGET:-}"
 if [ -z "$TARGET" ]; then
@@ -121,6 +152,13 @@ if get_ui; then
     m "strawdotez: straw-ui instalado (straw doctor e straw tools)." "strawdotez: straw-ui installed (straw doctor and straw tools)."
 else
     m "strawdotez: não foi possível baixar o straw-ui. Tudo segue funcionando em bash; só 'straw doctor' e 'straw tools' ficam indisponíveis." "strawdotez: could not download straw-ui. Everything keeps working in bash; only 'straw doctor' and 'straw tools' are unavailable."
+fi
+
+get_straw; rc=$?
+if [ "$rc" = 0 ]; then
+    m "strawdotez: straw (Go) instalado; o 'straw' abre a tela inicial nova." "strawdotez: straw (Go) installed; 'straw' now opens the new home screen."
+elif [ "$rc" = 1 ]; then
+    m "strawdotez: não foi possível baixar o straw (Go). O bash continua funcionando." "strawdotez: could not download straw (Go). Bash keeps working."
 fi
 
 if [ "$TARGET" = termux ]; then

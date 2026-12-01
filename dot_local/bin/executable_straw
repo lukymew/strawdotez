@@ -720,6 +720,39 @@ update_ui() {
     return 1
 }
 
+# binário em Go (opcional): mesma regra do update_ui, mas em ~/.local/share/strawdotez/bin/straw.
+# Release sem o binário é ignorada em silêncio; falha de download ou de checksum só avisa (não muda o status do update).
+update_bin() {
+    local arch base dest tmp want have got
+    case "$(uname -m)" in
+        aarch64|arm64) arch=arm64 ;;
+        x86_64|amd64)  arch=amd64 ;;
+        *) return 0 ;;
+    esac
+    update_pinned && return 0
+    base="${STRAW_UI_URL:-https://github.com/$UI_REPO/releases/latest/download}"
+    dest="${STRAW_BIN:-$DATA/bin/straw}"
+    tmp="$(mktemp -d "${TMPDIR:-$HOME}/straw-bin.XXXXXX")" || return 0
+    if curl -fsSL "$base/SHA256SUMS" -o "$tmp/sums"; then
+        want="$(awk -v f="straw-linux-$arch" '$2 == f { print $1 }' "$tmp/sums")"
+        if [ -z "$want" ]; then rm -rf "$tmp"; return 0; fi
+        have=""
+        [ -f "$dest" ] && have="$(sha256sum "$dest" | cut -d' ' -f1)"
+        if [ "$want" = "$have" ]; then rm -rf "$tmp"; return 0; fi
+        if curl -fsSL "$base/straw-linux-$arch" -o "$tmp/bin"; then
+            got="$(sha256sum "$tmp/bin" | cut -d' ' -f1)"
+            if [ "$got" = "$want" ]; then
+                mkdir -p "$(dirname "$dest")"
+                install -m 755 "$tmp/bin" "$dest.new" && mv -f "$dest.new" "$dest"
+                say "$M_update_bin_ok"; rm -rf "$tmp"; return 0
+            fi
+        fi
+    fi
+    rm -rf "$tmp"
+    say "$M_update_bin_fail" >&2
+    return 0
+}
+
 # ---- aviso de versão nova: no máximo 1 consulta por dia, falha em silêncio
 installed_tag() {
     local src
@@ -752,7 +785,10 @@ update_notice() {
 
 cmd_update() {
     chezmoi update || return $?
-    update_ui
+    local rc=0
+    update_ui || rc=$?
+    update_bin
+    return $rc
 }
 
 cmd_version() {

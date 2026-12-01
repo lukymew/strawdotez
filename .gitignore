@@ -22,4 +22,5 @@ secrets*
 .git-credentials
 *.age
 straw-ui-linux-*
+straw-linux-*
 SHA256SUMS

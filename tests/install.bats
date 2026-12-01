@@ -60,3 +60,48 @@ load_ui() { eval "$(sed -n '/^get_ui() {/,/^}/p' "$INSTALL")"; }
     [ "$status" -eq 1 ]
     [ -z "$(ls -A "$TMPDIR")" ]
 }
+
+# ---- binário straw (Go): opcional, vai para ~/.local/share/strawdotez/bin/straw
+load_straw() { eval "$(sed -n '/^get_straw() {/,/^}/p' "$INSTALL")"; }
+
+@test "straw: com checksum correto instala em share/strawdotez/bin" {
+    printf '#!/bin/sh\necho go\n' > "$T/rel/straw-linux-$A"
+    (cd "$T/rel" && sha256sum "straw-linux-$A" > SHA256SUMS)
+    load_straw
+    run get_straw
+    [ "$status" -eq 0 ]
+    [ -x "$HOME/.local/share/strawdotez/bin/straw" ]
+    [ "$("$HOME/.local/share/strawdotez/bin/straw")" = "go" ]
+}
+
+@test "straw: checksum errado recusa (1) e não instala" {
+    printf '#!/bin/sh\necho go\n' > "$T/rel/straw-linux-$A"
+    echo "0000000000000000000000000000000000000000000000000000000000000000  straw-linux-$A" > "$T/rel/SHA256SUMS"
+    load_straw
+    run get_straw
+    [ "$status" -eq 1 ]
+    [ ! -e "$HOME/.local/share/strawdotez/bin/straw" ]
+}
+
+@test "straw: release sem o binário devolve 2 (silencioso)" {
+    (cd "$T/rel" && sha256sum "straw-ui-linux-$A" > SHA256SUMS)
+    load_straw
+    run get_straw
+    [ "$status" -eq 2 ]
+    [ -z "$output" ]
+    [ ! -e "$HOME/.local/share/strawdotez/bin/straw" ]
+}
+
+@test "straw: sem SHA256SUMS devolve 1" {
+    load_straw
+    run get_straw
+    [ "$status" -eq 1 ]
+}
+
+@test "straw: não deixa lixo na pasta temporária" {
+    printf '#!/bin/sh\necho go\n' > "$T/rel/straw-linux-$A"
+    (cd "$T/rel" && sha256sum "straw-linux-$A" > SHA256SUMS)
+    load_straw
+    run get_straw
+    [ -z "$(ls -A "$TMPDIR")" ]
+}

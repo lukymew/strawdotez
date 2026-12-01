@@ -1,6 +1,6 @@
 name: Release
 
-# Quando você publica uma release (gh release create vX.Y.Z), compila o straw-ui
+# Quando você publica uma release (gh release create vX.Y.Z), compila o straw-ui e o straw
 # e anexa os binários e o sha256 a ela.
 on:
   release:
@@ -28,13 +28,18 @@ jobs:
             CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
               go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" \
               -o "dist/straw-ui-linux-$arch" ./cmd/straw-ui
+            CGO_ENABLED=0 GOOS=linux GOARCH=$arch \
+              go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" \
+              -o "dist/straw-linux-$arch" ./cmd/straw
           done
           cp install.sh dist/install.sh
-          (cd dist && sha256sum straw-ui-linux-* install.sh > SHA256SUMS)
+          (cd dist && sha256sum straw-ui-linux-* straw-linux-* install.sh > SHA256SUMS)
       - name: Atestado de origem (prova que o binário saiu deste CI)
         uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
         with:
-          subject-path: dist/straw-ui-linux-*
+          subject-path: |
+            dist/straw-ui-linux-*
+            dist/straw-linux-*
       - name: Anexar à release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -132,6 +132,6 @@ Leia `docs/ARCHITECTURE.md` antes de mexer em pastas ou no `straw`. Decisões j�
 - Dados de temas, fontes e addons: embutidos no binário com `go:embed`, a origem continua em `.chezmoidata/`.
 - `install.sh` e os scripts do chezmoi ficam em bash para sempre.
 
-Próximo passo: etapa 2 da migração, o esqueleto de `cmd/straw` com a tela inicial (Tools, Perfis, Store, Scripts, Configurações), mantendo os 110 testes do bats verdes. Depois, o `config` com prévia (medir o tempo contra o bash), depois Store, Scripts e Perfis, e por fim `update` e `doctor`.
+Etapa 2 feita: `cmd/straw` com a tela inicial; o bash sem argumentos, em terminal, chama o binário em `~/.local/share/strawdotez/bin/straw` se ele existir (`STRAW_BIN` troca o caminho, `STRAW_NO_BIN=1` desliga). A release publica `straw-linux-<arch>` e o `install.sh` e o `straw update` o baixam com checksum (opcional: sem ele o bash segue). Próximo passo: etapa 3, o `config` com prévia (medir o tempo contra o bash), depois Store, Scripts e Perfis, e por fim `update` e `doctor`.
 
 Pendências menores: testar o instalador em contêineres Debian e Ubuntu no CI; suporte ao Alpine; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
