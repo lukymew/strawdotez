@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- `cmd/straw`: skeleton of the single Go binary, with the home screen (Tools, Profiles, Store, Scripts, Settings). Screens not yet ported call the bash `straw`. The bash script runs the binary when `~/.local/share/strawdotez/bin/straw` exists (`STRAW_NO_BIN=1` disables it).
+
 ## [1.6.1] - 2026-11-30
 
 ### Added

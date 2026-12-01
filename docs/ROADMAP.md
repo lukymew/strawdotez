@@ -121,4 +121,5 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Backup e restauração dos dados do Termux
 - [ ] Notificações de fim de comando longo
 - [ ] Migrar o `straw` (bash) para Go, por partes (`straw config` primeiro), para rodar também no Alpine sem bash
+  - [x] Etapa 2 (esqueleto): `cmd/straw` com a tela inicial; telas ainda em bash são chamadas pelo binário (falta o release do binário `straw`)
 - [ ] Teste do instalador em contêineres Debian e Ubuntu no CI

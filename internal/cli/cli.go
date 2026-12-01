@@ -1,0 +1,96 @@
+// Package cli tem os subcomandos compartilhados pelos binários straw e straw-ui.
+package cli
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/data"
+	"github.com/lukymew/strawdotez/internal/doctor"
+	"github.com/lukymew/strawdotez/internal/pm"
+	"github.com/lukymew/strawdotez/internal/tools"
+	"github.com/lukymew/strawdotez/internal/ui"
+)
+
+// Run executa o subcomando. prog é o nome mostrado nas mensagens; home roda sem argumentos
+// (nil mostra o uso).
+func Run(prog, version string, args []string, home func() int) int {
+	if len(args) == 0 {
+		if home != nil {
+			return home()
+		}
+		fmt.Fprintln(os.Stderr, "uso: "+prog+" doctor [--quick] | tools [busca]")
+		return 2
+	}
+	switch args[0] {
+	case "version":
+		fmt.Println(version)
+		return 0
+	case "doctor":
+		d, err := data.Load(data.DefaultPath())
+		if err != nil {
+			fmt.Fprintln(os.Stderr, prog+":", err)
+			return 1
+		}
+		quick := len(args) > 1 && args[1] == "--quick"
+		env := data.DetectEnv(os.Getenv, os.ReadFile)
+		rs := doctor.Run(d, env, doctor.Real{}, !quick)
+		color := os.Getenv("NO_COLOR") == "" && IsTTY()
+		return doctor.Print(os.Stdout, d, rs, color)
+	case "tools":
+		return RunTools(prog, args[1:])
+	}
+	fmt.Fprintln(os.Stderr, prog+": comando desconhecido:", args[0])
+	return 2
+}
+
+// IsTTY diz se a saída é um terminal.
+func IsTTY() bool {
+	fi, err := os.Stdout.Stat()
+	return err == nil && fi.Mode()&os.ModeCharDevice != 0
+}
+
+// RunTools lista, busca ou abre o navegador de ferramentas.
+func RunTools(prog string, args []string) int {
+	d, err := data.Load(data.DefaultPath())
+	if err != nil {
+		fmt.Fprintln(os.Stderr, prog+":", err)
+		return 1
+	}
+	env := data.DetectEnv(os.Getenv, os.ReadFile)
+	all := tools.Build(d, env.Key)
+	plain := os.Getenv("STRAW_PLAIN") == "1"
+	inst := func(p string) bool { return pm.Installed(env.Key, p) }
+	show := func(q string) { tools.Render(os.Stdout, d, tools.Filter(all, q), plain, inst) }
+
+	if len(args) > 0 {
+		show(strings.Join(args, " "))
+		return 0
+	}
+	if !IsTTY() {
+		show("")
+		return 0
+	}
+	if os.Getenv("STRAW_UI_SIMPLE") != "1" && env.Key != "" {
+		th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: plain}
+		return ui.Run(d, all, th, ui.Hooks{
+			Installed: inst,
+			Install:   func(p []string) error { return pm.Install(env.Key, p) },
+		})
+	}
+	show("")
+	in := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("\n" + d.M("tools_prompt") + " ")
+		if !in.Scan() {
+			return 0
+		}
+		q := strings.TrimSpace(in.Text())
+		if q == "q" {
+			return 0
+		}
+		show(q)
+	}
+}

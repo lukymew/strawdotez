@@ -774,6 +774,7 @@ case "${1:-}" in
     update)               cmd_update; exit $? ;;
     version|-v|--version) cmd_version ;;
     help|-h|--help)       cmd_help ;;
-    "")                   if [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null 2>&1; then update_notice; cmd_menu; else cmd_help; fi ;;
+    "")                   if [ -t 0 ] && [ -t 1 ] && [ -z "${STRAW_NO_BIN:-}" ] && [ -x "${STRAW_BIN:-$DATA/bin/straw}" ]; then update_notice; exec "${STRAW_BIN:-$DATA/bin/straw}"
+                          elif [ -t 0 ] && [ -t 1 ] && command -v fzf >/dev/null 2>&1; then update_notice; cmd_menu; else cmd_help; fi ;;
     *)                    fmt "$M_unknown" "$1" >&2; cmd_help >&2; exit 2 ;;
 esac

@@ -148,3 +148,32 @@ S
     [[ "$output" == *"Utilities"* ]]
     [[ "$output" != *"Network"* ]]
 }
+
+# roda o straw dentro de um pseudo-terminal (o binário só é chamado em TTY)
+in_tty() { python3 -c 'import pty,sys,os; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' "$@"; }
+
+# cria o "binário em Go" falso e um fzf que sai na hora (para o menu em bash não esperar teclas)
+fake_go() {
+    printf '#!%s\necho binario-go\n' "$BASH" > "$T/gostraw"; chmod +x "$T/gostraw"
+    printf '#!%s\nexit 1\n' "$BASH" > "$T/bin/fzf"; chmod +x "$T/bin/fzf"
+}
+
+@test "sem argumentos em TTY chama o binário em Go se existir" {
+    fake_go
+    STRAW_BIN="$T/gostraw" run in_tty bash "$STRAW"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"binario-go"* ]]
+}
+
+@test "STRAW_NO_BIN=1 não chama o binário em Go" {
+    fake_go
+    STRAW_NO_BIN=1 STRAW_BIN="$T/gostraw" run in_tty bash "$STRAW"
+    [[ "$output" != *"binario-go"* ]]
+}
+
+@test "sem TTY o straw sem argumentos continua mostrando a ajuda" {
+    fake_go
+    STRAW_BIN="$T/gostraw" run bash "$STRAW"
+    [[ "$output" == *"help-title"* ]]
+    [[ "$output" != *"binario-go"* ]]
+}

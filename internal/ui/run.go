@@ -55,9 +55,58 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	}
 }
 
-// screen mostra a interface até o usuário sair ou pedir a instalação.
+// screen mostra a tela de tools até o usuário sair ou pedir a instalação.
+func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
+	return loop(fd,
+		func(w, h int) bool {
+			if w == m.W && h == m.H {
+				return false
+			}
+			m.W, m.H = w, h
+			m.clamp(len(m.Visible()))
+			return true
+		},
+		func() string { return View(m, d, th) },
+		m.Update)
+}
+
+// OpenFunc é chamada quando o usuário escolhe um item da tela inicial (tools, profiles, ...).
+// O terminal já voltou ao modo normal quando ele roda.
+type OpenFunc func(item string) error
+
+// RunHome abre a tela inicial e fica nela até o usuário sair. Devolve o código de saída.
+func RunHome(d *data.Data, env string, th Theme, open OpenFunc) int {
+	fd := int(os.Stdin.Fd())
+	for {
+		w, rows := Size(fd)
+		m := NewHome(env, w, rows)
+		act, err := loop(fd,
+			func(w, h int) bool {
+				if w == m.W && h == m.H {
+					return false
+				}
+				m.W, m.H = w, h
+				return true
+			},
+			func() string { return ViewHome(m, d, th) },
+			m.Update)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "straw:", err)
+			return 1
+		}
+		if act != ActOpen {
+			return 0
+		}
+		if err := open(m.Chosen()); err != nil {
+			fmt.Fprintln(os.Stderr, "straw:", err)
+		}
+	}
+}
+
+// loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
+// resize recebe o tamanho atual e diz se a tela precisa ser redesenhada.
 // O defer garante que o terminal volta ao normal mesmo se houver um pânico.
-func screen(fd int, m *Model, d *data.Data, th Theme) (act Action, err error) {
+func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action) (act Action, err error) {
 	old, err := MakeRaw(fd)
 	if err != nil {
 		return ActQuit, err
@@ -71,13 +120,12 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (act Action, err error) {
 	buf := make([]byte, 64)
 	draw := true
 	for {
-		if w, h := Size(fd); w != m.W || h != m.H {
-			m.W, m.H = w, h
-			m.clamp(len(m.Visible()))
+		w, h := Size(fd)
+		if resize(w, h) {
 			draw = true
 		}
 		if draw {
-			fmt.Print("\x1b[H\x1b[2J" + strings.ReplaceAll(View(m, d, th), "\n", "\r\n"))
+			fmt.Print("\x1b[H\x1b[2J" + strings.ReplaceAll(render(), "\n", "\r\n"))
 			draw = false
 		}
 		n, rerr := syscall.Read(fd, buf)
@@ -88,7 +136,7 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (act Action, err error) {
 			return ActQuit, nil
 		}
 		for _, k := range ParseKeys(buf[:n]) {
-			if a := m.Update(k); a != ActNone {
+			if a := update(k); a != ActNone {
 				return a, nil
 			}
 		}
