@@ -17,7 +17,7 @@ jobs:
       - name: Instalar bats e chezmoi
         run: |
           sudo apt-get install -y bats
-          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          for i in 1 2 3; do sh -c "$(curl -fsLS --retry 3 get.chezmoi.io)" -- -b "$HOME/.local/bin" && break; [ "$i" = 3 ] && exit 1; sleep 10; done
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: bats tests/
   go:
@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq zsh
-          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          for i in 1 2 3; do sh -c "$(curl -fsLS --retry 3 get.chezmoi.io)" -- -b "$HOME/.local/bin" && break; [ "$i" = 3 ] && exit 1; sleep 10; done
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Rodar as checagens
         run: bash scripts/ci-check.sh
