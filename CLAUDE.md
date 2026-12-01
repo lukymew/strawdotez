@@ -3,7 +3,7 @@
 ## Objetivo
 Configuração completa do **Termux** (celular e tablet) gerenciada com chezmoi.
 Quem clonar o repo instala tudo com um comando e personaliza na instalação.
-O projeto é **só Termux**: não há suporte a PC/Linux, e não deve voltar a haver.
+O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são suportados. PC com dotfiles completos é outro projeto.
 
 ## Princípios
 1. Instalação em um comando, rápida e idempotente (rodar de novo não quebra nada).
@@ -24,7 +24,7 @@ O projeto é **só Termux**: não há suporte a PC/Linux, e não deve voltar a h
 - `.chezmoidata/straw.yaml`: módulos (com `icon`, `group` cli/dev/net e pacotes por ambiente termux/apt/apk) e perfis (com `icon`) do comando `straw`.
 - `dot_local/bin/executable_straw`: o comando `straw` em bash (menu fzf, install, doctor, tools). É a base e o plano B.
 - `dot_local/share/strawdotez/`: dados gerados pelo chezmoi para o `straw`: `messages.sh`, `modules.tsv` (7 colunas), `profiles.tsv` (5 colunas) e `straw.json` (para o Go).
-- `cmd/straw-ui/` e `internal/{data,doctor,tools,pm}/`: parte em Go que **completa** o bash (`straw doctor` e `straw tools`). Lê o `straw.json`. Não substitui o bash.
+- `cmd/straw-ui/` e `internal/{data,doctor,tools,pm}/`: parte em Go que **completa** o bash (`straw doctor` e `straw tools`). Lê o `straw.json`. Hoje completa o bash; a meta (ver `docs/ARCHITECTURE.md`) é substituí-lo por partes, com o bash como plano B.
 
 ### Peças em `.chezmoitemplates/`
 - Comuns a bash e zsh: `env_common`, `aliases_common`, `aliases_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_termux`, `functions_ai_termux`, `shell_tools_termux` (fzf e zoxide). `shell_common_termux` só agrega as funções e aliases.
@@ -106,6 +106,7 @@ Ver a seção "Inspirações" do README.
 - Alvos: Termux e Debian/Ubuntu (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). Alpine ainda é recusado. O Ubuntu foi testado à mão no proot-distro.
 - Store, Scripts e Perfis têm três partes: do projeto, seus e criar. Seus: `~/.config/strawdotez/{addons,profiles}` e `~/Scripts`. Ajustes pessoais: `~/.config/strawdotez/local.sh` (carregado no bash e no zsh; nunca sobrescrito).
 - Testes: 110 no bats (`~/bats-core/bin/bats tests/`). Falta testar o Alpine e rodar o instalador em contêineres no CI.
+- Documentação em `docs/`: ARCHITECTURE, ROADMAP, SECURITY, CONTRIBUTING, CHECKLIST, TROUBLESHOOTING (pt e en) e REVIEW. Na raiz ficam README (pt e en), LICENSE, CHANGELOG, CLAUDE.md e `install.sh`.
 - Repositório público, licença MIT. Bash abre em ~15 ms e zsh em ~30 ms no celular do dono (no proot, ~0,1 s).
 
 ## Como trabalhar neste projeto
@@ -118,5 +119,19 @@ Ver a seção "Inspirações" do README.
 - Zsh e bash dividem os mesmos templates: mexeu em um, confira o outro (`bash -n` e `zsh -n` na saída renderizada).
 - Nunca versionar tokens, chaves ou e-mails reais. Teste mudanças renderizando os templates antes de pedir ao dono para aplicar.
 - Ao concluir um item, marque no `docs/ROADMAP.md` e registre no CHANGELOG.
-
 - Antes de cada push, siga o `docs/CHECKLIST.md`.
+- Preferências do dono: responda em português; mensagens curtas; um passo por vez; quando pedir "via cat", mande o heredoc no chat (e, se a colagem quebrar, o arquivo); enquetes (AskUserQuestion) quando houver escolha; nada de emoji fora dos títulos de grupo do `straw tools`.
+- Restrições fixas: `allow-external-apps` fica `false`; sem crédito ao Dev Core Termux; o repositório de dotfiles do PC é um projeto separado, para depois; Ctrl+R sem remover duplicados por enquanto; a opção "Configs" no menu fica para o dono decidir.
+
+## Onde paramos (2026-11-30)
+
+Leia `docs/ARCHITECTURE.md` antes de mexer em pastas ou no `straw`. Decisões já tomadas:
+
+- O `straw` vai virar um binário único em Go, com interface visual (uma coluna, itens grandes, botão de voltar sempre no mesmo lugar, prévia de tema e fonte antes de aplicar). O bash fica como plano B, congelado: só correção de bug, recurso novo entra só em Go.
+- Binário se chama `straw`; como o script bash tem o mesmo nome, o binário fica em outro caminho durante a transição (`~/.local/share/strawdotez/bin/straw`) e o script bash chama esse caminho.
+- Dados de temas, fontes e addons: embutidos no binário com `go:embed`, a origem continua em `.chezmoidata/`.
+- `install.sh` e os scripts do chezmoi ficam em bash para sempre.
+
+Próximo passo: etapa 2 da migração, o esqueleto de `cmd/straw` com a tela inicial (Tools, Perfis, Store, Scripts, Configurações), mantendo os 110 testes do bats verdes. Depois, o `config` com prévia (medir o tempo contra o bash), depois Store, Scripts e Perfis, e por fim `update` e `doctor`.
+
+Pendências menores: testar o instalador em contêineres Debian e Ubuntu no CI; suporte ao Alpine; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
