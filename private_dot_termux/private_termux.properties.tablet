@@ -42,11 +42,11 @@ volume-keys = volume
 # 2. TELA CHEIA (Fullscreen mode)
 # =====================================================
 
-### Tablet aproveita bem o modo imersivo
-fullscreen = true
+### Regra do projeto: nunca em tela cheia (celular e tablet). Não mude para true.
+fullscreen = false
 
-### Contorna problemas de layout no modo tela cheia
-use-fullscreen-workaround = true
+### Só vale em tela cheia; fica desligado junto.
+use-fullscreen-workaround = false
 
 # =====================================================
 # 3. CURSOR
@@ -145,11 +145,11 @@ shortcut.rename-session = ctrl + n
 # bell-character = vibrate
 
 ### Beep with a sound.
-### Tablet fica mais em mesa/suporte — som é aceitável e perceptível
-bell-character = beep
+# bell-character = beep
 
 ### Ignore bell character.
-# bell-character = ignore
+### Regra do projeto: sem beep e sem vibração (celular e tablet).
+bell-character = ignore
 
 # =====================================================
 # 8. TECLA VOLTAR (Back key)

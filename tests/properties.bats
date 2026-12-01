@@ -81,3 +81,21 @@ PY
     run confere "$BATS_TEST_TMPDIR/p"
     [[ "$output" == *"TABB"* ]]
 }
+
+# Regra do dono: o Termux nunca fica em tela cheia, nem no celular nem no tablet.
+@test "nenhum perfil liga a tela cheia" {
+    for f in cell tablet; do
+        p="$REPO/private_dot_termux/private_termux.properties.$f"
+        grep -Eq '^[[:space:]]*fullscreen[[:space:]]*=[[:space:]]*false[[:space:]]*$' "$p"
+        ! grep -Eq '^[[:space:]]*(fullscreen|use-fullscreen-workaround)[[:space:]]*=[[:space:]]*true' "$p"
+    done
+}
+
+# Regra do dono: sem beep e sem vibração do sino do terminal, nos dois perfis.
+@test "nenhum perfil faz beep nem vibra" {
+    for f in cell tablet; do
+        p="$REPO/private_dot_termux/private_termux.properties.$f"
+        grep -Eq '^[[:space:]]*bell-character[[:space:]]*=[[:space:]]*ignore[[:space:]]*$' "$p"
+        ! grep -Eq '^[[:space:]]*bell-character[[:space:]]*=[[:space:]]*(beep|vibrate)' "$p"
+    done
+}

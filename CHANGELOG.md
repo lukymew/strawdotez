@@ -5,6 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Termux no longer starts in full screen: both profiles (phone and tablet) now set `fullscreen = false` and `use-fullscreen-workaround = false`. A test keeps it that way.
+- The terminal bell no longer beeps or vibrates: both profiles set `bell-character = ignore` (the tablet used `beep`). A test keeps it that way.
+
 ## [1.8.0] - 2026-12-01
 
 ### Changed

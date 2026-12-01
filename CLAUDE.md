@@ -120,7 +120,7 @@ Ver a seção "Inspirações" do README.
 - Nunca versionar tokens, chaves ou e-mails reais. Teste mudanças renderizando os templates antes de pedir ao dono para aplicar.
 - Ao concluir um item, marque no `docs/ROADMAP.md` e registre no CHANGELOG.
 - Antes de cada push, siga o `docs/CHECKLIST.md`.
-- Preferências do dono: responda em português; mensagens curtas; um passo por vez; quando pedir "via cat", mande o heredoc no chat (e, se a colagem quebrar, o arquivo); enquetes (AskUserQuestion) quando houver escolha; nada de emoji fora dos títulos de grupo do `straw tools`.
+- Preferências do dono: responda em português; mensagens curtas; um passo por vez; quando pedir "via cat", mande o heredoc no chat (e, se a colagem quebrar, o arquivo); enquetes (AskUserQuestion) quando houver escolha; nada de emoji fora dos títulos de grupo do `straw tools`; **nunca tela cheia no Termux** (`fullscreen = false` e `use-fullscreen-workaround = false` nos dois perfis de `termux.properties`; **sem beep** (`bell-character = ignore`); o `tests/properties.bats` confere).
 - Restrições fixas: `allow-external-apps` fica `false`; sem crédito ao Dev Core Termux; o repositório de dotfiles do PC é um projeto separado, para depois; Ctrl+R sem remover duplicados por enquanto; a opção "Configs" no menu fica para o dono decidir.
 
 ## Onde paramos (2026-11-30)

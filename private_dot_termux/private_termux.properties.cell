@@ -38,11 +38,10 @@ terminal-transcript-rows = 3000
 # 2. TELA CHEIA (Fullscreen mode)
 # =====================================================
 
-### Uncomment to let Termux start in full screen mode.
-# fullscreen = true
+### Regra do projeto: nunca em tela cheia (celular e tablet). Não mude para true.
+fullscreen = false
 
-### Uncomment to attempt workaround layout issues when running in
-### full screen mode.
+### Só vale em tela cheia; fica desligado junto.
 use-fullscreen-workaround = false
 
 # =====================================================
@@ -128,7 +127,8 @@ shortcut.create-session = ctrl + t
 # bell-character = beep
 
 ### Ignore bell character.
-# bell-character = ignore
+### Regra do projeto: sem beep e sem vibração (celular e tablet).
+bell-character = ignore
 
 # =====================================================
 # 8. TECLA VOLTAR (Back key)
