@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-10
+
 ### Removed
 - `backup-bashrc` and `restore-bashrc` from the Termux `.bashrc`: chezmoi and git already keep the history of the file.
 
