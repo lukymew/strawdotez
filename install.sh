@@ -152,10 +152,10 @@ if [ "$defaults" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
     # sem terminal ou pedido --defaults: usa os padrões, mantendo o idioma do sistema
     args+=(--promptDefaults --promptChoice "Idioma / Language (pt or en)=$L")
     m "strawdotez: usando as respostas padrão." "strawdotez: using default answers."
-    chezmoi "${args[@]}" "$REPO"
+    chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}"
 else
     # curl | bash ocupa o stdin: as perguntas são lidas do terminal
-    chezmoi "${args[@]}" "$REPO" </dev/tty
+    chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}" </dev/tty
 fi
 
 if get_ui; then
@@ -164,7 +164,7 @@ else
     m "strawdotez: não foi possível baixar o straw-ui. Tudo segue funcionando em bash; só 'straw doctor' e 'straw tools' ficam indisponíveis." "strawdotez: could not download straw-ui. Everything keeps working in bash; only 'straw doctor' and 'straw tools' are unavailable."
 fi
 
-get_straw; rc=$?
+rc=0; get_straw || rc=$?
 if [ "$rc" = 0 ]; then
     m "strawdotez: straw (Go) instalado; o 'straw' abre a tela inicial nova." "strawdotez: straw (Go) installed; 'straw' now opens the new home screen."
 elif [ "$rc" = 1 ]; then

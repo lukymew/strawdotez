@@ -70,7 +70,7 @@ jobs:
             git config --global --add safe.directory "*"
             cp -r /src /work
             cd /work
-            STRAW_REPO=/work bash install.sh --defaults
+            STRAW_SRC=/work bash install.sh --defaults
             bash -n "$HOME/.bashrc"
             bash -i -c "straw version" 2>&1 | grep -q strawdotez
             test -f "$HOME/.local/share/strawdotez/straw.json"
