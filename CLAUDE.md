@@ -30,7 +30,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - Comuns a bash e zsh: `env_common`, `aliases_common`, `aliases_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_termux`, `functions_ai_termux`, `shell_tools_termux` (fzf e zoxide). `shell_common_termux` só agrega as funções e aliases.
 - Só bash: `bashrc_termux` e `bash.bashrc_termux` (logo e cabeçalho, copiado para `$PREFIX/etc/bash.bashrc`).
 - Só Debian/Ubuntu: `bashrc_linux` (bash enxuto, prompt colorido e `straw`). Comum a todos: `addons_user` (carrega `~/.config/strawdotez/addons/*.sh` e o `local.sh`).
-- Só zsh: `zsh_opts_termux`, `zsh_compat_termux`, `zsh_prompt_termux`, `zsh_plugins_termux`.
+- Só zsh: `zsh_opts_termux`, `zsh_compat_termux`, `zsh_prompt_termux`, `zsh_plugins_termux` e `zsh_logo_termux` (mostra o logo escolhido em `straw config set logo`; os logos prontos ficam em `dot_local/share/strawdotez/logos/*.txt`, e `custom` lê `~/.config/strawdotez/logo.txt`; o bash tem o logo fixo em `bash.bashrc_termux`).
 
 ## Como o chezmoi funciona aqui
 - O repo é a fonte; `chezmoi apply` junta as peças e escreve **um único** `~/.bashrc` e `~/.zshrc`.

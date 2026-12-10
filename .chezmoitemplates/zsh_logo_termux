@@ -1,0 +1,17 @@
+{{- $banner := true -}}
+{{- if hasKey . "banner" }}{{ $banner = .banner }}{{ end -}}
+{{- $logo := index . "logo" | default "obscure" -}}
+{{- if and $banner (ne $logo "none") -}}
+# --- logo ao abrir o zsh (straw config set logo NOME; "custom" usa ~/.config/strawdotez/logo.txt) ---
+if [[ -o interactive ]]; then
+    _straw_logo="{{ if eq $logo "custom" }}$HOME/.config/strawdotez/logo.txt{{ else }}$HOME/.local/share/strawdotez/logos/{{ $logo }}.txt{{ end }}"
+    if [[ -r $_straw_logo ]]; then
+        if (( $+commands[lolcat] )); then
+            print -r -- "$(<$_straw_logo)" | lolcat
+        else
+            print -r -- $'\e[34m'"$(<$_straw_logo)"$'\e[0m'
+        fi
+    fi
+    unset _straw_logo
+fi
+{{ end -}}

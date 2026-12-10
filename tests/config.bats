@@ -9,6 +9,7 @@ setup_file() {
     command -v chezmoi >/dev/null 2>&1 || skip "chezmoi não instalado"
     D="$BATS_FILE_TMPDIR"; mkdir -p "$D/data"
     printf '[data]\nlang="en"\nname="x"\nemail="a@b.c"\ndevice="cell"\nbanner=false\nhushlogin=true\n' > "$D/c.toml"
+    mkdir -p "$D/data/logos" && cp "$REPO"/dot_local/share/strawdotez/logos/*.txt "$D/data/logos/"
     for f in messages.sh fonts.tsv themes.tsv; do
         HOME="$D" PREFIX=/data/data/com.termux/files/usr \
             chezmoi execute-template --source "$REPO" --config "$D/c.toml" < "$REPO/dot_local/share/strawdotez/$f.tmpl" > "$D/data/$f"
@@ -158,4 +159,25 @@ T
 @test "o help lista o comando config" {
     run bash "$STRAW" help
     [[ "$output" == *"straw config"* ]]
+}
+
+@test "logo: o padrão é obscure e a lista traz os prontos mais custom e none" {
+    run bash "$STRAW" config get logo
+    [ "$output" = "obscure" ]
+    run bash -c "source <(sed '/^case \"\${1:-}\"/,\$d' '$STRAW'); cfg_opts logo"
+    [[ "$output" == *"straw"* && "$output" == *"minimal"* && "$output" == *"custom"* && "$output" == *"none"* ]]
+}
+
+@test "logo: set grava um logo pronto e recusa um que não existe" {
+    run bash "$STRAW" config set logo straw
+    [ "$status" -eq 0 ]
+    [ "$(bash "$STRAW" config get logo)" = "straw" ]
+    run bash "$STRAW" config set logo inexistente
+    [ "$status" -ne 0 ]
+}
+
+@test "logo: custom cria ~/.config/strawdotez/logo.txt para você editar" {
+    run bash "$STRAW" config set logo custom
+    [ "$status" -eq 0 ]
+    [ -s "$HOME/.config/strawdotez/logo.txt" ]
 }

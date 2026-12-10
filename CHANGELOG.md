@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Logo in zsh: pick it with `straw config set logo NAME` (`obscure`, `straw`, `termux`, `minimal`, `none`) or use your own ASCII art with `custom` (`~/.config/strawdotez/logo.txt`). It follows the "banner" option; rainbow with `lolcat`, blue without it.
+
 ## [1.9.0] - 2026-12-10
 
 ### Added

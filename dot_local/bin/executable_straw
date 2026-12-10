@@ -308,7 +308,7 @@ cmd_tools() {
 
 # ---- config: lê e grava as opções do chezmoi ([data] em chezmoi.toml) e aplica
 CFG="${STRAW_CONFIG:-$HOME/.config/chezmoi/chezmoi.toml}"
-CFG_KEYS="lang shell font theme prompt device banner hushlogin name email"
+CFG_KEYS="lang shell font theme prompt logo device banner hushlogin name email"
 CFG_HIDDEN="addons_off"   # gravada pelo `straw store`, não aparece no menu de config
 
 cfg_has_key() { case " $CFG_KEYS $CFG_HIDDEN " in *" $1 "*) return 0 ;; esac; return 1; }
@@ -320,6 +320,7 @@ cfg_opts() {
         shell)            printf 'bash\nzsh\n' ;;
         device)           printf 'cell\ntablet\n' ;;
         prompt)           printf 'default\nstarship\n' ;;
+        logo)             { for f in "$DATA"/logos/*.txt; do [ -f "$f" ] && basename "$f" .txt; done; printf 'custom\nnone\n'; } ;;
         banner|hushlogin) printf 'true\nfalse\n' ;;
         font)             cut -f1 "$DATA/fonts.tsv" 2>/dev/null ;;
         theme)            cut -f1 "$DATA/themes.tsv" 2>/dev/null ;;
@@ -331,7 +332,7 @@ cfg_get() {
     v="$(sed -n "/^\[data\]/,\$ { s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p; }" "$CFG" 2>/dev/null | head -n 1)"
     v="${v#\"}"; v="${v%\"}"
     if [ -z "$v" ]; then
-        case "$1" in shell) v=bash ;; font|theme|prompt) v=default ;; esac
+        case "$1" in shell) v=bash ;; font|theme|prompt) v=default ;; logo) v=obscure ;; esac
     fi
     printf '%s\n' "$v"
 }
@@ -382,6 +383,11 @@ cfg_change() { # chave valor: grava e aplica
     if [ "$1" = prompt ] && [ "$2" = starship ] && ! command -v starship >/dev/null 2>&1; then
         fmt "$M_installing" starship
         pm_install starship || say "$M_failed starship" >&2
+    fi
+    if [ "$1" = logo ] && [ "$2" = custom ] && [ ! -f "$HOME/.config/strawdotez/logo.txt" ]; then
+        mkdir -p "$HOME/.config/strawdotez"
+        cp "$DATA/logos/obscure.txt" "$HOME/.config/strawdotez/logo.txt" 2>/dev/null || true
+        fmt "$M_cfg_logo_custom" "$HOME/.config/strawdotez/logo.txt"
     fi
     [ "${STRAW_NO_APPLY:-0}" = 1 ] && return 0
     say "$M_cfg_applying"

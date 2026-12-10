@@ -51,6 +51,7 @@
 {{- $font := index . "font" | default "default" -}}
 {{- $theme := index . "theme" | default "default" -}}
 {{- $prompt := index . "prompt" | default "default" -}}
+{{- $logo := index . "logo" | default "obscure" -}}
 {{- $addonsOff := index . "addons_off" | default "" -}}
 
 [data]
@@ -63,6 +64,7 @@
     font = {{ $font | quote }}
     theme = {{ $theme | quote }}
     prompt = {{ $prompt | quote }}
+    logo = {{ $logo | quote }}
     addons_off = {{ $addonsOff | quote }}
     banner = {{ $banner }}
     hushlogin = {{ $hush }}

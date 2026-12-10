@@ -159,6 +159,7 @@ private_dot_termux/         propriedades, cores e fonte do Termux
 - **Adicionar uma função:** use o arquivo do assunto em `.chezmoitemplates/functions_*_termux`.
 - **Trocar o título do cabeçalho:** edite `banner_title` em `.chezmoidata/ui.yaml` e rode `chezmoi init` e `chezmoi apply`.
 - **Trocar shell, fonte, tema de cores, prompt, idioma e mais:** rode `straw config` (menu) ou `straw config set theme dracula`.
+- **Escolher o logo do zsh:** `straw config set logo straw` (também `obscure`, `termux`, `minimal` e `none`). Com `straw config set logo custom` você ganha o arquivo `~/.config/strawdotez/logo.txt` para colar qualquer arte ASCII. O logo aparece ao abrir o zsh (arco-íris com `lolcat`, azul sem ele) e segue a opção "banner".
 - **Trocar as cores ou a fonte:** edite os arquivos em `private_dot_termux/`.
 - **Ajustes pessoais que precisam sobreviver às atualizações** (seu `PATH`, aliases, `TZ`): coloque em `~/.config/strawdotez/local.sh`. O bash e o zsh carregam esse arquivo e o projeto nunca o sobrescreve.
 
