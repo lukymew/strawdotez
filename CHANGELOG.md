@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Removed
+- `backup-bashrc` and `restore-bashrc` from the Termux `.bashrc`: chezmoi and git already keep the history of the file.
+
 ### Changed
 - Termux no longer starts in full screen: both profiles (phone and tablet) now set `fullscreen = false` and `use-fullscreen-workaround = false`. A test keeps it that way.
 - The terminal bell no longer beeps or vibrates: both profiles set `bell-character = ignore` (the tablet used `beep`). A test keeps it that way.
