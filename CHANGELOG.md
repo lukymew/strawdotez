@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- The installer now ends with a summary (profile and shell) and four next steps.
+
 ## [1.8.1] - 2026-12-10
 
 ### Removed

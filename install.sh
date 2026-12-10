@@ -161,9 +161,21 @@ elif [ "$rc" = 1 ]; then
     m "strawdotez: não foi possível baixar o straw (Go). O bash continua funcionando." "strawdotez: could not download straw (Go). Bash keeps working."
 fi
 
-if [ "$TARGET" = termux ]; then
-    m "strawdotez: pronto. Abra uma sessão nova do Termux para ver o resultado." "strawdotez: done. Open a new Termux session to see the result."
-else
-    m "strawdotez: pronto. Rode 'exec bash' ou abra uma sessão nova para ver o resultado." "strawdotez: done. Run 'exec bash' or open a new session to see the result."
+# o que ficou instalado e o que fazer depois (lido da configuração que o chezmoi gravou)
+cfgval() { sed -n "s/^[[:space:]]*$1 = \"\(.*\)\"[[:space:]]*$/\1/p" "$HOME/.config/chezmoi/chezmoi.toml" 2>/dev/null | head -n 1; }
+c_dev="$(cfgval device)"; c_shell="$(cfgval shell)"
+printf '\n'
+m "strawdotez: pronto!" "strawdotez: done!"
+if [ -n "$c_dev" ] || [ -n "$c_shell" ]; then
+    m "  Perfil: ${c_dev:-cell}  |  Shell: ${c_shell:-bash}" "  Profile: ${c_dev:-cell}  |  Shell: ${c_shell:-bash}"
 fi
-m "Dica: rode 'straw menu' para escolher ferramentas e perfis." "Tip: run 'straw menu' to pick tools and profiles."
+printf '\n'
+m "Próximos passos:" "Next steps:"
+if [ "$TARGET" = termux ]; then
+    m "  1. Abra uma sessão nova do Termux para ver o resultado." "  1. Open a new Termux session to see the result."
+else
+    m "  1. Rode 'exec bash' ou abra uma sessão nova para ver o resultado." "  1. Run 'exec bash' or open a new session to see the result."
+fi
+m "  2. Rode 'straw' para escolher ferramentas, perfis e scripts." "  2. Run 'straw' to pick tools, profiles and scripts."
+m "  3. 'straw config' muda tema, fonte, prompt e idioma." "  3. 'straw config' changes theme, font, prompt and language."
+m "  4. 'straw doctor' confere se está tudo certo." "  4. 'straw doctor' checks that everything is fine."

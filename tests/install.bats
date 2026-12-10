@@ -105,3 +105,9 @@ load_straw() { eval "$(sed -n '/^get_straw() {/,/^}/p' "$INSTALL")"; }
     run get_straw
     [ -z "$(ls -A "$TMPDIR")" ]
 }
+
+@test "instalador: a mensagem final traz os próximos passos em pt e en" {
+    grep -q 'Próximos passos' install.sh
+    grep -q 'Next steps' install.sh
+    grep -q "straw doctor' confere" install.sh
+}
