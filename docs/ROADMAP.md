@@ -30,16 +30,16 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [x] Script de medição de abertura no repo (`scripts/bench.sh`) com orçamento de tempo
 - [x] Verificação de segredos antes de cada commit (gitleaks ou semelhante)
 - [x] Testes do comando `straw` com bats (`tests/straw.bats`)
-- [ ] Testes para as funções utilitárias do shell mais usadas
+- [x] Testes para as funções utilitárias do shell mais usadas
 
 ## Fase 3: personalização
 - [x] Comando `straw` com `straw menu`: ferramentas por módulo e perfis (mínimo, padrão e completo)
-- [ ] Módulos opcionais por pergunta: IA local (llama.cpp), rede e segurança, criptografia
+- [x] Módulos opcionais: IA local, rede e segurança, utilitários (addons, ligados e desligados em `straw store`)
 - [x] Perfis de instalação: mínimo, padrão e completo (`straw menu`)
-- [ ] Escolha de tema de cores (temas do Gogh) e de fonte na instalação
+- [x] Escolha de tema de cores e de fonte (`straw config`)
 - [ ] Mais perfis de tela, como celular com teclado físico
-- [ ] Escolha do shell padrão (bash ou zsh) por pergunta
-- [ ] Opção de prompt: o atual ou o Starship
+- [x] Escolha do shell padrão (bash ou zsh) por pergunta
+- [x] Opção de prompt: o atual ou o Starship (`straw config set prompt starship`)
 
 ## Fase 4: ambiente completo
 - [ ] Configuração do tmux
@@ -65,7 +65,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 
 ## Fase 7: experiência de uso
 - [x] Reavaliação do código (`docs/REVIEW.md`); correções dos achados em andamento
-- [ ] Comando `strawdotez` com subcomandos: `update`, `doctor`, `perfil`, `bench`
+- [x] Comando `straw` com subcomandos `update`, `doctor`, `profiles`, `config`, `store` e `scripts` (o `bench` continua em `scripts/bench.sh`)
 - [x] `straw doctor` em Go: ambiente, ferramentas, PATH e pacotes que não existem (faltam plugins, identidade do git e permissões)
 - [x] `straw tools`: lista com busca, agrupada, em Go
 - [x] Emojis no menu (`STRAW_PLAIN=1` desliga)
@@ -74,13 +74,13 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Seção "Ferramentas específicas" com descrição por ferramenta
 - [ ] Desinstalação e volta ao estado anterior (backup automático dos arquivos substituídos)
 - [ ] Mensagem final da instalação dizendo o que foi instalado e o que fazer depois
-- [ ] Mensagens e documentação em português e inglês
+- [x] Mensagens e documentação em português e inglês
 
 ## Fase 8: documentação e comunidade
-- [ ] Seção "Solução de problemas" com os erros já encontrados (pacote inexistente, `/tmp` sem permissão, `Repository not found`)
-- [ ] Guia "Como personalizar" com exemplos
-- [ ] `CONTRIBUTING.md` e modelos de issue e de pull request
-- [ ] README em inglês
+- [x] Seção "Solução de problemas" (`docs/TROUBLESHOOTING.md`)
+- [x] Guia "Como personalizar" (seção do README)
+- [x] `CONTRIBUTING.md` e modelos de issue e de pull request
+- [x] README em inglês
 - [ ] Wiki ou site com a lista de aliases e funções
 - [ ] Agradecimentos e links atualizados para as fontes de cada trecho
 
@@ -121,5 +121,9 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Backup e restauração dos dados do Termux
 - [ ] Notificações de fim de comando longo
 - [ ] Migrar o `straw` (bash) para Go, por partes (`straw config` primeiro), para rodar também no Alpine sem bash
+  - [x] Tela inicial e Tools em Go; "Versão e ajuda" (v1.7.0 e v1.8.0)
+  - [ ] `config` com prévia de tema e fonte
+  - [ ] Scripts e Perfis em Go
+  - [ ] `update` e `doctor` como subcomandos do binário `straw`; aposentar o `straw-ui`
   - [x] Etapa 2 (esqueleto): `cmd/straw` com a tela inicial; telas ainda em bash são chamadas pelo binário (release, instalação e `straw update` do binário `straw` feitos)
 - [ ] Teste do instalador em contêineres Debian e Ubuntu no CI
