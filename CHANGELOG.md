@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-10
+
 ### Added
 - Alpine support (proot-distro or native): the installer installs bash, git, curl and chezmoi with `apk`, the basic packages come from `packages.yaml` (`alpine:`), and the same lean `.bashrc` and `.zshrc` as Debian/Ubuntu apply.
 - CI job `containers`: runs the installer in clean Debian 12, Ubuntu 24.04 and Alpine 3.20 containers.
