@@ -40,7 +40,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 
 ## Regras de edição
 - Plataforma: a detecção fica só em `.chezmoi.toml.tmpl` (variável `.target`: `termux` ou `debian`). Nos templates use `index . "target" | default "termux"`, porque instalações antigas não têm a chave. O que só vale no Termux (`.termux/`, fonte, tema, scripts que usam `$PREFIX` ou `termux-*`) fica atrás desse teste, e o `.chezmoiignore` cobre os arquivos. Não crie outras condicionais de plataforma.
-- Alpine (Fase 10, segunda etapa): ainda recusado; precisa de `apk`, do BusyBox e de bash instalado antes.
+- Alpine: alvo `alpine` (pacotes por `apk` em `packages.yaml`, bash instalado antes pelo `install.sh`). Usa o mesmo `bashrc_linux` do Debian. Foi escrito sem aparelho para testar: o CI (job `containers`) é a validação.
 - Os scripts do `straw` usam o shebang do Termux; no Debian/Ubuntu o `.bashrc` define a função `straw` que chama `bash ~/.local/bin/straw`.
 - Pacotes só em `.chezmoidata/packages.yaml`, com o nome real do pacote do Termux (confira com `pkg search`).
 - Código das peças comuns deve funcionar em **bash e zsh**: evite `read -p` e `read -n`, e prefira `[ ]` e `command -v`. O zsh recebe `unsetopt EQUALS` em `zsh_compat_termux` para aceitar `[ "$1" == "-h" ]`.
@@ -103,9 +103,9 @@ Ver a seção "Inspirações" do README.
 ## Estado atual (2026-11-30)
 
 - v1.6.1 lançada: `straw` com menu (Tools, Perfis, Buscar, Instalar um, Store, Scripts e Configurações), `straw config` (shell, fonte, tema, prompt, idioma), `straw update` (atualiza também o `straw-ui`) e aviso diário de versão nova; parte em Go (`straw doctor`, `straw tools`); release do binário por CI (arm64 e amd64, sha256 e atestação) e `install.sh` com fallback em bash.
-- Alvos: Termux e Debian/Ubuntu (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). Alpine ainda é recusado. O Ubuntu foi testado à mão no proot-distro.
+- Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; Debian, Ubuntu e Alpine são testados no CI, em contêineres.
 - Store, Scripts e Perfis têm três partes: do projeto, seus e criar. Seus: `~/.config/strawdotez/{addons,profiles}` e `~/Scripts`. Ajustes pessoais: `~/.config/strawdotez/local.sh` (carregado no bash e no zsh; nunca sobrescrito).
-- Testes: 110 no bats (`~/bats-core/bin/bats tests/`). Falta testar o Alpine e rodar o instalador em contêineres no CI.
+- Testes: 110 no bats (`~/bats-core/bin/bats tests/`). O CI roda o instalador em contêineres Debian, Ubuntu e Alpine.
 - Documentação em `docs/`: ARCHITECTURE, ROADMAP, SECURITY, CONTRIBUTING, CHECKLIST, TROUBLESHOOTING (pt e en) e REVIEW. Na raiz ficam README (pt e en), LICENSE, CHANGELOG, CLAUDE.md e `install.sh`.
 - Repositório público, licença MIT. Bash abre em ~15 ms e zsh em ~30 ms no celular do dono (no proot, ~0,1 s).
 
@@ -136,4 +136,4 @@ Etapa 2 feita: `cmd/straw` com a tela inicial; o bash sem argumentos, em termina
 
 Decisão (2026-12-01): a **Store saiu dos menus** (tela inicial em Go e `straw menu`); o comando `straw store`, os addons e o `addons_off` continuam funcionando, e o código só será apagado se ninguém sentir falta. Instalar pacote pelo nome agora é do **Tools** em Go: busca no catálogo; sem resultado, Enter procura no gerenciador (`pm.Search`: `apt-cache` ou `apk`); sem resultado, Enter instala o nome digitado (só `[a-z0-9+._-]`). O item "Instalar um" do menu bash fica como plano B congelado.
 
-Pendências menores: testar o instalador em contêineres Debian e Ubuntu no CI; suporte ao Alpine; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
+Pendências menores: validar o Alpine em um aparelho de verdade; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).

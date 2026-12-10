@@ -97,12 +97,12 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [x] Detectar o ambiente em `.chezmoi.toml.tmpl` e criar a variável `.target`
 - [x] Trocar a trava "só Termux" por uma checagem dos alvos suportados
 - [x] Pacotes por alvo no `packages.yaml` (pkg e apt)
-- [ ] Pacotes do Alpine (apk) no `packages.yaml`
-- [x] Instalação dos pacotes com `apt-get`, sem `sudo` quando já é root (falta o `apk`)
+- [x] Pacotes do Alpine (apk) no `packages.yaml`
+- [x] Instalação dos pacotes com `apt-get` e `apk`, sem `sudo` quando já é root
 - [x] Guardas nos trechos que dependem do Termux (`$PREFIX`, `termux-*`, `.termux/`)
-- [ ] Alpine: instalar bash, zsh, git e curl primeiro e tratar as diferenças do BusyBox
+- [x] Alpine: instalar bash, git e curl primeiro (feito no `install.sh`); diferenças do BusyBox ainda a validar em uso real
 - [x] Linha de instalação para Debian e Ubuntu (o chezmoi usa o instalador oficial)
-- [ ] Testes em `proot-distro` e no CI com contêineres Debian, Ubuntu e Alpine
+- [x] Testes no CI com contêineres Debian, Ubuntu e Alpine (job `containers`); falta validar em `proot-distro` de verdade
 - [x] Documentar no README e na solução de problemas (Debian e Ubuntu)
 
 ## Fase 11: bash enxuto (shell principal em todos os alvos)
@@ -126,4 +126,4 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
   - [ ] Scripts e Perfis em Go
   - [ ] `update` e `doctor` como subcomandos do binário `straw`; aposentar o `straw-ui`
   - [x] Etapa 2 (esqueleto): `cmd/straw` com a tela inicial; telas ainda em bash são chamadas pelo binário (release, instalação e `straw update` do binário `straw` feitos)
-- [ ] Teste do instalador em contêineres Debian e Ubuntu no CI
+- [x] Teste do instalador em contêineres Debian e Ubuntu no CI

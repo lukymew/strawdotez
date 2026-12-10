@@ -18,6 +18,25 @@ if [ "${#faltando[@]}" -gt 0 ]; then
     done
 fi
 exit 0
+{{- else if eq (index . "target" | default "termux") "alpine" -}}
+#!/bin/bash
+# strawdotez: instala o básico no Alpine (lista em .chezmoidata/packages.yaml)
+pkgs=({{ join " " .packages.alpine }})
+sudo=""
+[ "$(id -u)" != 0 ] && command -v sudo >/dev/null 2>&1 && sudo=sudo
+
+faltando=()
+for p in "${pkgs[@]}"; do
+    apk info -e "$p" >/dev/null 2>&1 || faltando+=("$p")
+done
+if [ "${#faltando[@]}" -gt 0 ]; then
+    printf '{{ template "t" (list . "pkg_installing") }}\n' "${#faltando[@]}"
+    $sudo apk update -q >/dev/null 2>&1 || true
+    for p in "${faltando[@]}"; do
+        $sudo apk add -q --no-cache "$p" >/dev/null 2>&1 || printf '  - %s\n' "$p"
+    done
+fi
+exit 0
 {{- else -}}
 #!{{ env "PREFIX" }}/bin/bash
 # strawdotez: instala os pacotes do Termux (lista em .chezmoidata/packages.yaml)

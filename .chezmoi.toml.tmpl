@@ -1,4 +1,4 @@
-{{- /* alvo: termux, ou debian (Debian, Ubuntu, Kali via proot-distro ou nativo). STRAW_TARGET força um valor (testes). */ -}}
+{{- /* alvo: termux, debian (Debian, Ubuntu, Kali) ou alpine, via proot-distro ou nativo. STRAW_TARGET força um valor (testes). */ -}}
 {{- $target := env "STRAW_TARGET" -}}
 {{- if not $target -}}
 {{-   if hasPrefix "/data/data/com.termux" (env "PREFIX") -}}
@@ -8,11 +8,13 @@
 {{-     $ids := printf "%s %s" (index $os "id" | default "") (index $os "idLike" | default "") -}}
 {{-     if or (contains "debian" $ids) (contains "ubuntu" $ids) -}}
 {{-       $target = "debian" -}}
+{{-     else if contains "alpine" $ids -}}
+{{-       $target = "alpine" -}}
 {{-     end -}}
 {{-   end -}}
 {{- end -}}
-{{- if not (has $target (list "termux" "debian")) -}}
-{{-   fail "Ambiente não suportado: use o Termux (F-Droid) ou Debian/Ubuntu. Alpine ainda não. / Unsupported environment: use Termux (F-Droid) or Debian/Ubuntu. Alpine is not supported yet." -}}
+{{- if not (has $target (list "termux" "debian" "alpine")) -}}
+{{-   fail "Ambiente não suportado: use o Termux (F-Droid), Debian, Ubuntu ou Alpine. / Unsupported environment: use Termux (F-Droid), Debian, Ubuntu or Alpine." -}}
 {{- end -}}
 {{- $lang := promptChoiceOnce . "lang" "Idioma / Language (pt or en)" (list "pt" "en") "en" -}}
 {{- $t := dict

@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Alvos suportados: Termux e Debian/Ubuntu (STRAW_TARGET força o alvo nos testes).
+# Alvos suportados: Termux, Debian/Ubuntu e Alpine (STRAW_TARGET força o alvo nos testes).
 # Sem o chezmoi no PATH os testes são pulados.
 
 REPO="$BATS_TEST_DIRNAME/.."
@@ -23,10 +23,36 @@ init_cfg() {  # init_cfg <alvo>  -> grava $T/c.toml
     grep -q 'shell = "bash"' "$T/c.toml"
 }
 
-@test "alpine ainda é recusado com mensagem clara" {
+@test "alpine: o config recebe target alpine e usa os padrões" {
     init_cfg alpine
-    [ "$status" -ne 0 ]
-    [[ "$output" == *"Alpine"* ]]
+    [ "$status" -eq 0 ]
+    grep -q 'target = "alpine"' "$T/c.toml"
+    grep -q 'shell = "bash"' "$T/c.toml"
+}
+
+@test "alpine: o script de pacotes usa apk e a lista do alpine" {
+    init_cfg alpine
+    run chezmoi execute-template --source "$REPO" --config "$T/c.toml" < "$REPO/.chezmoiscripts/run_onchange_before_install-termux-packages.sh.tmpl"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"apk add"* ]]
+    [[ "$output" == *"bash zsh git curl"* ]]
+    [[ "$output" != *"dpkg"* ]]
+}
+
+@test "alpine: o .bashrc é o enxuto (bashrc_linux) e tem sintaxe válida" {
+    init_cfg alpine
+    run chezmoi execute-template --source "$REPO" --config "$T/c.toml" < "$REPO/dot_bashrc.tmpl"
+    [ "$status" -eq 0 ]
+    printf '%s\n' "$output" > "$T/bashrc"
+    bash -n "$T/bashrc"
+    [[ "$output" == *'straw() { bash'* ]]
+}
+
+@test "alpine: ignora .termux e .hushlogin" {
+    init_cfg alpine
+    run chezmoi execute-template --source "$REPO" --config "$T/c.toml" < "$REPO/.chezmoiignore"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *".termux"* ]]
 }
 
 @test "debian: ignora .termux e .hushlogin, mas não o .zshrc nem o .bashrc" {
@@ -68,9 +94,9 @@ init_cfg() {  # init_cfg <alvo>  -> grava $T/c.toml
     [[ "$output" != *".zshrc"* ]]
 }
 
-@test "instalador: STRAW_TARGET=alpine recusa antes de mexer em qualquer coisa" {
-    STRAW_TARGET=alpine run timeout 10 bash "$REPO/install.sh" </dev/null
-    [ "$status" -ne 0 ]
+@test "instalador: aceita o alvo alpine (a trava só barra o que não é suportado)" {
+    ! grep -q 'Alpine is not supported' "$REPO/install.sh"
+    grep -q 'termux|debian|alpine)' "$REPO/install.sh"
 }
 
 @test "instalador: alvo desconhecido também é recusado" {

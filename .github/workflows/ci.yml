@@ -49,6 +49,33 @@ jobs:
           sudo apt-get install -y -qq shellcheck
           shellcheck -S warning install.sh scripts/*.sh .githooks/pre-commit dot_local/bin/executable_straw
 
+  containers:
+    name: Instalador em ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:12", "ubuntu:24.04", "alpine:3.20"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar com o install.sh num contêiner limpo
+        run: |
+          docker run --rm -v "$PWD:/src:ro" "${{ matrix.image }}" sh -c '
+            set -e
+            if command -v apk >/dev/null 2>&1; then
+              apk add -q --no-cache bash curl git ca-certificates
+            else
+              apt-get update -qq && apt-get install -y -qq curl git ca-certificates >/dev/null
+            fi
+            git config --global --add safe.directory "*"
+            cp -r /src /work
+            cd /work
+            STRAW_REPO=/work bash install.sh --defaults
+            bash -n "$HOME/.bashrc"
+            bash -i -c "straw version" 2>&1 | grep -q strawdotez
+            test -f "$HOME/.local/share/strawdotez/straw.json"
+          '
+
   secrets:
     name: Verificação de segredos
     runs-on: ubuntu-latest

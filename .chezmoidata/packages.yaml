@@ -36,3 +36,17 @@ packages:
     - micro
     - neovim
     - jq
+  alpine:
+    - bash
+    - zsh
+    - git
+    - curl
+    - ca-certificates
+    - tmux
+    - fzf
+    - ripgrep
+    - ncdu
+    - zoxide
+    - micro
+    - neovim
+    - jq

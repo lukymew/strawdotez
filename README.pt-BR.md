@@ -3,9 +3,9 @@
 # strawdotez
 
 **Seu Termux completo em um comando.**
-Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona no Debian e no Ubuntu (proot-distro ou nativo).
+Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona no Debian, no Ubuntu e no Alpine (proot-distro ou nativo).
 
-![Termux](https://img.shields.io/badge/plataforma-Termux%20%7C%20Debian%20%7C%20Ubuntu-000000?logo=android&logoColor=white)
+![Termux](https://img.shields.io/badge/plataforma-Termux%20%7C%20Debian%20%7C%20Ubuntu%20%7C%20Alpine-000000?logo=android&logoColor=white)
 ![Shell](https://img.shields.io/badge/shell-bash%20%7C%20zsh-4EAA25?logo=gnubash&logoColor=white)
 ![chezmoi](https://img.shields.io/badge/gerenciado%20com-chezmoi-3b82f6)
 
@@ -23,7 +23,7 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Perfis de tela** para celular e tablet, com troca por comando.
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
 - **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo `straw menu`. Os addons do shell ficam no `straw store`.
-- **Debian e Ubuntu** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
+- **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 
 ## Prévia
@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh 
 
 Coloque `-s -- --defaults` depois de `bash` para pular as perguntas e usar os padrões.
 
-### Debian e Ubuntu (proot-distro ou nativo)
+### Debian, Ubuntu e Alpine (proot-distro ou nativo)
 
 No Termux, crie a distro uma vez com `proot-distro install ubuntu` e entre com `proot-distro login ubuntu`. Depois, dentro do Debian ou do Ubuntu:
 
@@ -58,7 +58,16 @@ apt update && apt install -y curl git ca-certificates
 curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
 ```
 
-O instalador reconhece o sistema, instala o chezmoi pelo instalador oficial e aplica a configuração enxuta: `.bashrc` e `.zshrc` (aliases, funções, prompt colorido, fzf, zoxide e os plugins do zsh) e o `straw`. As partes só do Termux (teclas extras, cores, fonte, `.termux/`) são puladas, e as perguntas do Termux não aparecem. O Alpine ainda não é suportado. Rode `exec bash` no fim. Veja a [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) se aparecer `/data/local/tmp`, cache velho ou relógio errado.
+O instalador reconhece o sistema, instala o chezmoi pelo instalador oficial e aplica a configuração enxuta: `.bashrc` e `.zshrc` (aliases, funções, prompt colorido, fzf, zoxide e os plugins do zsh) e o `straw`. As partes só do Termux (teclas extras, cores, fonte, `.termux/`) são puladas, e as perguntas do Termux não aparecem. Rode `exec bash` no fim. Veja a [Solução de problemas](docs/TROUBLESHOOTING.pt-BR.md) se aparecer `/data/local/tmp`, cache velho ou relógio errado.
+
+No **Alpine** (`proot-distro install alpine` e depois `proot-distro login alpine`), o sistema vem só com o BusyBox, então instale o bash antes:
+
+```sh
+apk add bash curl git ca-certificates
+curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
+```
+
+O instalador usa o `apk` para o chezmoi e os pacotes básicos. Os binários em Go são estáticos e funcionam no Alpine (musl) sem ajuste.
 
 Para instalar uma versão específica em vez do `main`, acrescente `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). Uma instalação fixada não muda com o `straw update`; rode o instalador de novo para trocar de versão.
 
@@ -137,7 +146,7 @@ Desligar um addon seu renomeia o arquivo para `NOME.sh.off`. Desligar um addon d
 cmd/ e internal/            parte em Go do `straw` (doctor e tools)
 .chezmoiscripts/            instala pacotes, bash.bashrc e recarrega o Termux
 .chezmoitemplates/          peças reutilizáveis (aliases, funções, opções)
-dot_bashrc.tmpl             monta o ~/.bashrc (Termux ou Debian/Ubuntu)
+dot_bashrc.tmpl             monta o ~/.bashrc (Termux, Debian, Ubuntu ou Alpine)
 dot_local/share/strawdotez/ dados do `straw` e os scripts prontos
 dot_zshrc.tmpl              monta o ~/.zshrc
 private_dot_termux/         propriedades, cores e fonte do Termux

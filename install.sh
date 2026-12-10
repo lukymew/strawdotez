@@ -75,7 +75,7 @@ get_straw() {
     return 1
 }
 
-# alvo: Termux, ou Debian/Ubuntu (proot-distro ou nativo)
+# alvo: Termux, Debian/Ubuntu ou Alpine (proot-distro ou nativo)
 TARGET="${STRAW_TARGET:-}"
 if [ -z "$TARGET" ]; then
     case "${PREFIX:-}" in
@@ -91,9 +91,8 @@ if [ -z "$TARGET" ]; then
     esac
 fi
 case "$TARGET" in
-    termux|debian) ;;
-    alpine) m "strawdotez: o Alpine ainda não é suportado (só Termux e Debian/Ubuntu)." "strawdotez: Alpine is not supported yet (only Termux and Debian/Ubuntu)."; exit 1 ;;
-    *) m "strawdotez: ambiente não suportado (só Termux e Debian/Ubuntu)." "strawdotez: unsupported environment (only Termux and Debian/Ubuntu)."; exit 1 ;;
+    termux|debian|alpine) ;;
+    *) m "strawdotez: ambiente não suportado (só Termux, Debian, Ubuntu e Alpine)." "strawdotez: unsupported environment (only Termux, Debian, Ubuntu and Alpine)."; exit 1 ;;
 esac
 
 defaults=0
@@ -124,11 +123,22 @@ else
     { [ -n "${TMPDIR:-}" ] && [ -d "$TMPDIR" ] && [ -w "$TMPDIR" ]; } || export TMPDIR=/tmp
     sudo=""
     [ "$(id -u)" != 0 ] && command -v sudo >/dev/null 2>&1 && sudo=sudo
-    if ! command -v git >/dev/null 2>&1; then
+    if [ "$TARGET" = alpine ]; then
+        # o Alpine vem só com o BusyBox: o instalador precisa de bash, git, curl e certificados
+        if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+            m "strawdotez: instalando git e curl..." "strawdotez: installing git and curl..."
+            $sudo apk add -q --no-cache git curl ca-certificates
+        fi
+        $sudo apk add -q --no-cache bash >/dev/null 2>&1 || true
+    elif ! command -v git >/dev/null 2>&1; then
         m "strawdotez: instalando git..." "strawdotez: installing git..."
         $sudo apt-get update -qq && $sudo apt-get install -y -qq git
     fi
     export PATH="$HOME/.local/bin:$PATH"
+    if ! command -v chezmoi >/dev/null 2>&1 && [ "$TARGET" = alpine ]; then
+        m "strawdotez: instalando o chezmoi (apk)..." "strawdotez: installing chezmoi (apk)..."
+        $sudo apk add -q --no-cache chezmoi >/dev/null 2>&1 || true
+    fi
     if ! command -v chezmoi >/dev/null 2>&1; then
         m "strawdotez: instalando o chezmoi (instalador oficial)..." "strawdotez: installing chezmoi (official installer)..."
         mkdir -p "$HOME/.local/bin"

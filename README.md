@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh 
 
 Add `-s -- --defaults` after `bash` to skip the questions and use the defaults.
 
-### Debian and Ubuntu (proot-distro or native)
+### Debian, Ubuntu and Alpine (proot-distro or native)
 
 In Termux, create the distro once with `proot-distro install ubuntu` and enter it with `proot-distro login ubuntu`. Then, inside Debian or Ubuntu:
 
@@ -58,7 +58,16 @@ apt update && apt install -y curl git ca-certificates
 curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
 ```
 
-The installer detects the system, installs chezmoi with its official installer and applies the lean setup: `.bashrc` and `.zshrc` (aliases, functions, colored prompt, fzf, zoxide and the zsh plugins) and `straw`. The Termux-only parts (extra keys, colors, font, `.termux/`) are skipped, and the Termux questions are not asked. Alpine is not supported yet. Run `exec bash` afterwards. See [Troubleshooting](docs/TROUBLESHOOTING.md) if you run into `/data/local/tmp`, a stale cache or a wrong clock.
+The installer detects the system, installs chezmoi with its official installer and applies the lean setup: `.bashrc` and `.zshrc` (aliases, functions, colored prompt, fzf, zoxide and the zsh plugins) and `straw`. The Termux-only parts (extra keys, colors, font, `.termux/`) are skipped, and the Termux questions are not asked. Run `exec bash` afterwards. See [Troubleshooting](docs/TROUBLESHOOTING.md) if you run into `/data/local/tmp`, a stale cache or a wrong clock.
+
+On **Alpine** (`proot-distro install alpine`, then `proot-distro login alpine`), the system only ships BusyBox, so install bash first:
+
+```sh
+apk add bash curl git ca-certificates
+curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash
+```
+
+The installer then uses `apk` for chezmoi and the basic packages. The Go binaries are static and work on Alpine (musl) as they are.
 
 To install a specific release instead of `main`, add `--version v1.2.0` (`... | bash -s -- --version v1.2.0`). A pinned install does not move with `straw update`; run the installer again to change version.
 
