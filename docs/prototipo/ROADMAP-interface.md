@@ -10,6 +10,14 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - A interface chama o `chezmoi` e não reimplementa `diff`, `apply` nem `update`.
 - Os addons viram "Extras do shell", dentro de Config.
 - Referências de ideias: chezmoi-tui e clin-rs.
+- Sync e Backup ficam juntos numa só aba, "Sync e backup". O Sync vale para o aparelho atual.
+
+## Termux e plataformas
+
+- O foco é o Termux no celular e no tablet. Debian, Ubuntu e Alpine são extras; dotfiles completos de PC são outro projeto.
+- Divulgar o uso em PC só depois que backup e Desfazer estiverem prontos.
+- Nunca tela cheia e sem beep.
+- Emojis desligados por padrão, com opção de ligar.
 
 ## Regras que valem em todas as fases
 
@@ -28,7 +36,7 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - [ ] Toque (eventos de mouse do terminal), mantendo o teclado.
 - [ ] Um painel em tela estreita (menos de 90 colunas ou 18 linhas) e dois em tela larga.
 - [ ] Status e diferenças, com detalhe do arquivo.
-- [ ] Backup automático e lista de backups.
+- [ ] Aba "Sync e backup": backup automático e lista de backups.
 - [ ] Aplicar e Desfazer.
 - [ ] Modo somente leitura.
 
@@ -37,6 +45,9 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 ## Fase 2: configurações e extras
 
 - [ ] Shell, tema, fonte, prompt, idioma e logo, com prévia.
+- [ ] Mesma escolha de logo para bash (`bash.bashrc` do Termux e `.bashrc`) e zsh, incluindo `none` e `custom`.
+- [ ] O shell lê a logo escolhida ao abrir, sem reescrever o `bash.bashrc` a cada troca.
+- [ ] Opção para ligar e desligar emojis.
 - [ ] Extras do shell: ver as funções, ligar, desligar e criar o seu.
 - [ ] Aproveitar nome e e-mail já configurados no git.
 - [ ] Desinstalar, restaurando os arquivos antigos.
@@ -52,6 +63,6 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 - [ ] Ajuda para a chave SSH do GitHub.
 - [ ] Projetos por URL, com prévia e confirmação.
-- [ ] Sync seletivo de arquivos no aparelho atual.
+- [ ] Sync seletivo de arquivos, dentro da aba "Sync e backup".
 - [ ] Gerenciados por pasta e árvore da fonte.
 - [ ] Configurações de tmux, neovim e lazygit (ainda não existem no repositório).
