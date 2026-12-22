@@ -177,7 +177,7 @@ ctrl-space-workaround = true
 # =====================================================
 
 ### Horizontal (left/right) Margin — tela larga sem margem cansa a vista
-terminal-margin-horizontal=8
+terminal-margin-horizontal=0
 
 ### Vertical (top/bottom) Margin
-terminal-margin-vertical=4
+terminal-margin-vertical=0
