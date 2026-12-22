@@ -102,10 +102,7 @@ func (a *App) configGroups() []cfgGroup {
 	if !a.Th.Plain {
 		state = a.D.M("cfg_on")
 	}
-	view := a.D.M("cfg_store_list")
-	if a.StoreBoxes {
-		view = a.D.M("cfg_store_boxes")
-	}
+	view := a.D.M(storeViews[a.storeView()].key)
 	look.cells = append(look.cells, cfgCell{"storeview", "📦 " + a.D.M("cfg_b_store") + ": " + view, "37"})
 	extras := cfgGroup{id: "extras", title: "🔧 " + a.D.M("cfg_group_extras"), cells: []cfgCell{
 		{"emoji", "🔣 " + a.D.M("cfg_emoji") + ": " + state, "37"},
@@ -294,8 +291,9 @@ func (a *App) configTap(id string) Action {
 			a.Th.Plain = !a.Th.Plain
 		}
 	case "storeview": // vale na hora
-		if a.SetBoxes != nil && a.SetBoxes(!a.StoreBoxes) == nil {
-			a.StoreBoxes = !a.StoreBoxes
+		next := storeViews[(a.storeView()+1)%len(storeViews)].id
+		if a.SetView != nil && a.SetView(next) == nil {
+			a.StoreView = next
 		}
 	case "logoedit":
 		a.Open = "logo-edit"

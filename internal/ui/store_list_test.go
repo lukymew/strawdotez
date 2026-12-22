@@ -11,6 +11,7 @@ import (
 // mostra a descrição.
 func TestLojaListaDeslizavel(t *testing.T) {
 	a := newApp(45, 30)
+	a.StoreView = viewShort
 	a.activate("store")
 	vis := a.Tools.Visible()
 	// shows diz se a linha logo abaixo do pacote i é a descrição dele.
@@ -42,24 +43,37 @@ func TestLojaListaDeslizavel(t *testing.T) {
 	}
 }
 
-// A Config volta a Loja para as caixas, com a descrição em todos os pacotes.
-func TestLojaEmCaixas(t *testing.T) {
+// Por padrão a lista mostra a descrição de todos; a Config alterna os três jeitos.
+func TestLojaJeitos(t *testing.T) {
 	a := newApp(45, 40)
 	a.Config = fakeSettings{}
-	saved := false
-	a.SetBoxes = func(on bool) error { saved = on; return nil }
-	a.configTap("storeview")
-	if !a.StoreBoxes || !saved {
-		t.Fatal("deveria gravar as caixas")
+	saved := "?"
+	a.SetView = func(v string) error { saved = v; return nil }
+	described := func() int {
+		n := 0
+		for _, l := range strings.Split(a.View(), "\n") {
+			for _, e := range a.Tools.Visible() {
+				if strings.Trim(l, " │") == e.Label() {
+					n++
+					break
+				}
+			}
+		}
+		return n
 	}
 	a.activate("store")
-	for _, e := range a.Tools.Visible() {
-		if !strings.Contains(a.View(), "  "+e.Label()) {
-			t.Fatalf("falta a descrição de %s:\n%s", e.Pkg, a.View())
-		}
+	all := len(a.Tools.Visible())
+	if described() != all {
+		t.Fatalf("a lista mostra todas as descrições:\n%s", a.View())
 	}
-	if strings.Count(a.View(), "╭") < 10 {
-		t.Fatalf("deveria ter uma caixa por pacote:\n%s", a.View())
+	for _, want := range []struct {
+		view string
+		n    int
+	}{{viewShort, 1}, {viewBoxes, all}, {viewList, all}} {
+		a.configTap("storeview")
+		if a.StoreView != want.view || saved != want.view || described() != want.n {
+			t.Fatalf("%q: %d descrições\n%s", a.StoreView, described(), a.View())
+		}
 	}
 }
 

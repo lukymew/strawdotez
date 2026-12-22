@@ -152,8 +152,8 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		// na Config, no Backup, nos Pacotes e nos arquivos o dedo leva o destaque junto, como no Início; o resto só rola
-		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && !(a.packages() && a.sub == "" && !a.StoreBoxes) && !a.fileList() {
+		// na Config, no Backup, nos Pacotes, nos arquivos e na Ferr. o dedo leva o destaque junto, como no Início; o resto só rola
+		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && !(a.packages() && a.sub == "" && a.StoreView != viewBoxes) && !a.fileList() && !(a.ID() == "tools" && a.sub == "") {
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step
@@ -181,6 +181,10 @@ func (a *App) Update(k Key) Action {
 	case a.hasCatalog():
 		return a.updateCatalog(k)
 	case a.ID() == "tools":
+		if k.Kind == KWheelUp || k.Kind == KWheelDown {
+			a.swipe(&a.cursorAt, len(commands), k)
+			return ActNone
+		}
 		return a.listKey(k, len(commands), a.chooseCommand)
 	case a.ID() == "more":
 		return a.listKey(k, len(moreItems), a.chooseMore)

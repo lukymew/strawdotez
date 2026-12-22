@@ -9,6 +9,27 @@ import (
 
 // A Loja, como no protótipo: Pacotes (busca, áreas e caixas) e Projetos do GitHub.
 
+// Jeitos de mostrar os pacotes (escolhido em Config, nesta ordem).
+const (
+	viewList  = ""      // lista com a descrição de todos
+	viewShort = "short" // lista com a descrição só do destacado
+	viewBoxes = "boxes" // uma caixa por pacote
+)
+
+var storeViews = []struct{ id, key string }{
+	{viewList, "cfg_store_list"}, {viewShort, "cfg_store_short"}, {viewBoxes, "cfg_store_boxes"},
+}
+
+// storeView é o índice da escolha atual; um valor desconhecido vale a lista.
+func (a *App) storeView() int {
+	for i, v := range storeViews {
+		if v.id == a.StoreView {
+			return i
+		}
+	}
+	return 0
+}
+
 type storePane struct {
 	projects bool
 	preview  bool   // pacotes marcados esperando Confirmar
@@ -109,7 +130,7 @@ func (a *App) viewPackages(p *page) {
 	vis := m.Visible()
 	for i, e := range vis {
 		head := a.Th.checkMark(m.Installed[e.Pkg], m.Marked[e.Pkg]) + " " + a.Th.label("📦 ") + e.Pkg
-		if a.StoreBoxes {
+		if a.StoreView == viewBoxes {
 			a.tagCard(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, " "+e.Group, head, "  "+e.Label())
 			continue
 		}
@@ -132,8 +153,8 @@ func (a *App) viewPackages(p *page) {
 	}
 }
 
-// pkgRow é uma linha da lista, sem caixa: nome e área. Só a escolhida fica
-// destacada e mostra a descrição.
+// pkgRow é um pacote na lista, sem caixa: nome, área e descrição (na lista curta,
+// só o destacado mostra a descrição).
 func (a *App) pkgRow(p *page, i int, head, area, desc string) {
 	w := a.W - 2
 	on := i == a.Tools.Cursor
@@ -143,7 +164,7 @@ func (a *App) pkgRow(p *page, i int, head, area, desc string) {
 	}
 	name := fill(" "+head, max(w-cells(area)-2, 0))
 	b := block{focus: on, lines: []string{" " + a.Th.c(color, name) + " " + a.Th.c("35", area)}}
-	if on {
+	if on || a.StoreView != viewShort {
 		b.lines = append(b.lines, " "+a.Th.c("2", fill("     "+a.Th.label(desc), w)))
 	}
 	for y := range b.lines {
@@ -300,7 +321,7 @@ func (a *App) storeKey(k Key) Action {
 		return a.enterPackages()
 	}
 	a.shop.preview = false
-	if !a.StoreBoxes && (k.Kind == KWheelUp || k.Kind == KWheelDown) {
+	if a.StoreView != viewBoxes && (k.Kind == KWheelUp || k.Kind == KWheelDown) {
 		a.swipe(&m.Cursor, len(m.Visible()), k)
 		return ActNone
 	}

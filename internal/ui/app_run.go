@@ -30,16 +30,16 @@ type AppHooks struct {
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
 	Exec      func(app.Choice) error
 	Uninstall Uninstaller
-	// StoreBoxes é a escolha gravada para a Loja; SetBoxes grava a nova.
-	StoreBoxes bool
-	SetBoxes   func(on bool) error
+	// StoreView é a escolha gravada para a Loja; SetView grava a nova.
+	StoreView string
+	SetView   func(view string) error
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreBoxes: h.StoreBoxes, SetBoxes: h.SetBoxes}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView}
 	a.Resize(w, rows)
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }

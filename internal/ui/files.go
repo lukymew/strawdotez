@@ -66,13 +66,14 @@ func (a *App) loadFiles() {
 // fileList diz se a tela é uma lista de arquivos (e não o conteúdo de um).
 func (a *App) fileList() bool { return isFiles(a.ID()) && a.sub == "" && a.files.open == "" }
 
-// pathIcon marca pastas e arquivos; sem emojis, usa um sinal simples.
+// folderIcon aparece mesmo com os emojis desligados (StripEmoji o preserva).
+const folderIcon = '📁'
+
+// pathIcon marca pastas e arquivos.
 func (t Theme) pathIcon(folder bool) string {
 	switch {
-	case folder && t.Plain:
-		return "▸ "
 	case folder:
-		return "📁 "
+		return string(folderIcon) + " "
 	case t.Plain:
 		return "· "
 	}

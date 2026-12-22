@@ -235,11 +235,21 @@ func Emoji(home string) bool { return flag(home, "emoji") }
 // SetEmoji liga ou desliga os emojis das telas em Go.
 func SetEmoji(home string, on bool) error { return setFlag(home, "emoji", on) }
 
-// StoreBoxes diz se a Loja mostra os pacotes em caixas (o padrão é a lista).
-func StoreBoxes(home string) bool { return flag(home, "store-boxes") }
+func storeViewFile(home string) string { return flagFile(home, "store-view") }
 
-// SetStoreBoxes escolhe entre caixas e lista na Loja.
-func SetStoreBoxes(home string, on bool) error { return setFlag(home, "store-boxes", on) }
+// StoreView é o jeito de mostrar a Loja ("" = lista).
+func StoreView(home string) string {
+	b, _ := os.ReadFile(storeViewFile(home))
+	return strings.TrimSpace(string(b))
+}
+
+// SetStoreView grava o jeito de mostrar a Loja.
+func SetStoreView(home, view string) error {
+	if err := os.MkdirAll(filepath.Dir(storeViewFile(home)), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(storeViewFile(home), []byte(view+"\n"), 0o644)
+}
 
 func themeFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "theme") }
 

@@ -91,11 +91,22 @@ func TestArquivosDedoEPastas(t *testing.T) {
 	a := newApp(46, 40)
 	a.Repo = fakeRepo{}
 	a.activate("managed")
-	if !strings.Contains(a.View(), "▸ ~/.config/nvim") {
+	if !strings.Contains(a.View(), "📁 ~/.config/nvim") {
 		t.Fatalf("pasta sem sinal:\n%s", a.View())
 	}
 	a.Update(Key{Kind: KWheelDown})
 	if a.files.cursor != 1 {
 		t.Fatal("o dedo deveria levar o destaque:", a.files.cursor)
+	}
+}
+
+func TestFerramentasDedo(t *testing.T) {
+	a := newApp(46, 30)
+	a.activate("tools")
+	a.Update(Key{Kind: KWheelDown})
+	a.View()
+	a.Update(Key{Kind: KWheelDown})
+	if a.cursorAt != 2 {
+		t.Fatal("o dedo deveria levar o destaque:", a.cursorAt)
 	}
 }
