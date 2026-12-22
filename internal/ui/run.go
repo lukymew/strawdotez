@@ -124,7 +124,7 @@ func frame(view, prev string, wipe bool, w, height int) string {
 		}
 		fmt.Fprintf(&b, "\x1b[%d;1H%s", i+1, l)
 		// com a linha cheia o cursor fica na última coluna, e limpar apagaria a letra dela
-		if cells(ansi.ReplaceAllString(l, "")) < w {
+		if shown(l) < w {
 			b.WriteString("\x1b[K")
 		}
 	}

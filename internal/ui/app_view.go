@@ -85,7 +85,7 @@ func columns(left, right []string, w int) []string {
 			l = left[i]
 		}
 		if i < len(right) {
-			pad := w - cells(ansi.ReplaceAllString(l, ""))
+			pad := w - shown(l)
 			if pad < 0 {
 				pad = 0
 			}

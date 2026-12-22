@@ -30,7 +30,7 @@ func (t Theme) paint(line string, w int) string {
 		return line
 	}
 	base := "\x1b[" + t.Palette.base + "m"
-	pad := max(w-cells(ansi.ReplaceAllString(line, "")), 0)
+	pad := max(w-shown(line), 0)
 	return base + strings.ReplaceAll(line, "\x1b[0m", "\x1b[0m"+base) + strings.Repeat(" ", pad) + "\x1b[0m"
 }
 
@@ -65,15 +65,41 @@ func StripEmoji(s string) string {
 func cells(s string) int {
 	n := 0
 	for _, r := range s {
-		switch {
-		case r == 0xFE0F || r == 0x200D:
-		case r >= 0x1F000 || (r >= 0x2600 && r <= 0x27BF && r != 0x2714 && r != 0x2190 && r != 0x2191 && r != 0x2193):
-			n += 2
-		default:
-			n++
-		}
+		n += runeCells(r)
 	}
 	return n
+}
+
+func runeCells(r rune) int {
+	switch {
+	case r < 0x2600: // quase todo o texto
+		if r == 0x200D {
+			return 0
+		}
+		return 1
+	case r == 0xFE0F:
+		return 0
+	case r >= 0x1F000 || (r <= 0x27BF && r != 0x2714):
+		return 2
+	}
+	return 1
+}
+
+// shown é a largura do que aparece na tela: como cells, sem contar os códigos de cor.
+func shown(s string) int {
+	n := 0
+	for {
+		i := strings.IndexByte(s, 0x1b)
+		if i < 0 {
+			return n + cells(s)
+		}
+		n += cells(s[:i])
+		end := strings.IndexByte(s[i:], 'm')
+		if end < 0 {
+			return n + cells(s[i:])
+		}
+		s = s[i+end+1:]
+	}
 }
 
 // fit corta s para caber em w células e completa com espaços.
@@ -81,7 +107,7 @@ func fit(s string, w int) string {
 	var b strings.Builder
 	n := 0
 	for _, r := range s {
-		cw := cells(string(r))
+		cw := runeCells(r)
 		if n+cw > w {
 			break
 		}

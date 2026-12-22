@@ -129,7 +129,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 		default:
 			return 0
 		}
-		a.seen = nil // a ação pode ter mudado as escolhas
+		a.read = readCache{} // a ação pode ter mudado os arquivos
 		a.Resize(Size(fd))
 	}
 }

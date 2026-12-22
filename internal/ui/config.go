@@ -52,7 +52,7 @@ func (a *App) value(key, v string) string {
 	case "false":
 		return a.D.M("cfg_off")
 	}
-	for _, o := range a.Config.Options(key) {
+	for _, o := range a.options(key) {
 		if o.Value == v {
 			return o.Name
 		}
@@ -65,7 +65,7 @@ func (a *App) chosen(key string) (string, bool) {
 	if v, ok := a.cfg.pending[key]; ok {
 		return v, true
 	}
-	return a.Config.Get(key), false
+	return a.setting(key), false
 }
 
 func (a *App) optionCell(key, icon string) cfgCell {
@@ -142,9 +142,11 @@ func (a *App) addonGroup() cfgGroup {
 }
 
 // configIDs é a ordem em que o destaque anda.
-func (a *App) configIDs() []string {
+func (a *App) configIDs() []string { return a.idsOf(a.configGroups()) }
+
+func (a *App) idsOf(groups []cfgGroup) []string {
 	var out []string
-	for _, g := range a.configGroups() {
+	for _, g := range groups {
 		out = append(out, "group:"+g.id)
 		if a.cfg.closed[g.id] {
 			continue
@@ -229,10 +231,11 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 
 func (a *App) viewConfig(top int) []string {
 	p := &page{}
-	ids := a.configIDs()
+	groups := a.configGroups()
+	ids := a.idsOf(groups)
 	a.cfg.cursor = min(a.cfg.cursor, len(ids)-1)
 	focused := ids[a.cfg.cursor]
-	for _, g := range a.configGroups() {
+	for _, g := range groups {
 		a.addGroup(p, g, focused)
 	}
 	apply := cfgCell{"apply", "✔ " + a.D.M("cfg_apply_all"), "32"}
@@ -320,7 +323,7 @@ func (a *App) configTap(id string) Action {
 
 // cycle escolhe o próximo valor da opção; voltar ao gravado desfaz a escolha.
 func (a *App) cycle(key string) {
-	opts := a.Config.Options(key)
+	opts := a.options(key)
 	if len(opts) == 0 {
 		return
 	}
@@ -331,7 +334,7 @@ func (a *App) cycle(key string) {
 			next = (i + 1) % len(opts)
 		}
 	}
-	if opts[next].Value == a.Config.Get(key) {
+	if opts[next].Value == a.setting(key) {
 		delete(a.cfg.pending, key)
 		return
 	}

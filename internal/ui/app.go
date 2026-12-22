@@ -45,9 +45,9 @@ type App struct {
 	Changes    map[string]string        // o que aplicar (quando Update devolve ActApply)
 	TermColors func() map[string]string // cores do Termux para a prévia (nil: sem prévia)
 	zones      []zone
-	confirm    string            // botão do Início esperando o 2º toque
-	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
-	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
+	confirm    string    // botão do Início esperando o 2º toque
+	read       readCache // o que já foi lido dos arquivos
+	Catalog    Catalog   // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
 	cursorAt   int    // item escolhido nas abas Ferr. e Mais
 	sub        string // tela aberta por cima da aba: profiles, scripts ou addons
@@ -110,7 +110,7 @@ func (a *App) show(i int) {
 	} else {
 		delete(a.lists, a.ID()) // tocar de novo na aba relê
 	}
-	a.Tab, a.sub, a.confirm, a.seen, a.free = i, "", "", nil, false
+	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
 	switch id := a.ID(); {
 	case id == "store" && a.Tools == nil && a.NewTools != nil:
 		a.Tools = a.NewTools()

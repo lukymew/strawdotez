@@ -22,7 +22,7 @@ func (a *App) previewBlock(w int) []string {
 	if a.TermColors == nil {
 		return nil
 	}
-	colors := a.TermColors()
+	colors := a.termColors()
 	bg, fg := rgbCode("48", colors["background"]), rgbCode("38", colors["foreground"])
 	if bg == "" || fg == "" {
 		return nil
