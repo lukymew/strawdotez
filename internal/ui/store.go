@@ -131,10 +131,10 @@ func (a *App) viewPackages(p *page) {
 	for i, e := range vis {
 		head := a.Th.checkMark(m.Installed[e.Pkg], m.Marked[e.Pkg]) + " " + a.Th.label("📦 ") + e.Pkg
 		if a.StoreView == viewBoxes {
-			a.tagCard(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, " "+small(e.Group), head, "  "+e.Label())
+			a.tagCard(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, " "+e.Group, head, "  "+e.Label())
 			continue
 		}
-		a.pkgRow(p, i, head, small(e.Group), e.Label())
+		a.pkgRow(p, i, head, e.Group, e.Label())
 	}
 	if len(vis) == 0 {
 		a.hint(p, a.D.M("no_pkg"))
@@ -172,15 +172,6 @@ func (a *App) pkgRow(p *page, i int, head, area, desc string) {
 	}
 	p.add(b)
 }
-
-// superscript são as letras pequenas que o Unicode tem (falta o q, que fica normal).
-var superscript = strings.NewReplacer(
-	"a", "ᵃ", "b", "ᵇ", "c", "ᶜ", "d", "ᵈ", "e", "ᵉ", "f", "ᶠ", "g", "ᵍ", "h", "ʰ", "i", "ⁱ",
-	"j", "ʲ", "k", "ᵏ", "l", "ˡ", "m", "ᵐ", "n", "ⁿ", "o", "ᵒ", "p", "ᵖ", "r", "ʳ", "s", "ˢ",
-	"t", "ᵗ", "u", "ᵘ", "v", "ᵛ", "w", "ʷ", "x", "ˣ", "y", "ʸ", "z", "ᶻ")
-
-// small escreve s pequenininho: o terminal não muda o tamanho da fonte.
-func small(s string) string { return superscript.Replace(s) }
 
 // checkMark é a bolinha do pacote; com emojis ligados ela ganha cor.
 func (t Theme) checkMark(installed, marked bool) string {
