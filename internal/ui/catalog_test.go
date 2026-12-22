@@ -1,0 +1,51 @@
+package ui
+
+import (
+	"testing"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
+
+type fakeCat struct{}
+
+func (fakeCat) Items(tab string) []app.Item {
+	on := true
+	return []app.Item{
+		{Group: "new", Choices: []app.Choice{{Key: "new_" + tab, Safe: true}}},
+		{Title: "utils", Group: "project", Desc: "coisas", On: &on, Choices: []app.Choice{{Key: "do_off", Args: []string{"store", "off", "utils"}}}},
+		{Title: "casa", Group: "mine", Choices: []app.Choice{{Key: "do_install"}, {Key: "do_edit", Safe: true}}},
+	}
+}
+
+func TestAbasCatalogo(t *testing.T) {
+	for _, size := range [][2]int{{40, 24}, {110, 8}} {
+		for _, tab := range []string{"Loja", "Perfis", "Scripts"} {
+			a := newApp(size[0], size[1])
+			a.Catalog = fakeCat{}
+			for k, v := range map[string]string{"new_store": "Criar", "new_profiles": "Criar", "new_scripts": "Criar",
+				"do_off": "Desligar", "do_install": "Instalar", "do_edit": "Editar", "confirm": "Confirmar: %s", "mine": "seu"} {
+				a.D.Msg[k] = v
+			}
+			tapOn(t, a, tab)
+			if tapOn(t, a, "+ Criar") != ActRun || !a.Run.Safe {
+				t.Fatal("criar roda direto")
+			}
+			tapOn(t, a, "utils")
+			if tapOn(t, a, "[ Desligar ]") != ActNone {
+				t.Fatal("um toque só não muda")
+			}
+			if tapOn(t, a, "Confirmar: Desligar") != ActRun || a.Run.Args[2] != "utils" {
+				t.Fatalf("%v %s: %+v", size, tab, a.Run)
+			}
+			a.Update(Key{Kind: KEsc})
+			tapOn(t, a, "casa")
+			if tapOn(t, a, "Editar") != ActRun {
+				t.Fatal("editar não pede confirmação")
+			}
+			tapOn(t, a, "Voltar")
+			if a.cat.open != 0 {
+				t.Fatal("Voltar")
+			}
+		}
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/data"
 	"github.com/lukymew/strawdotez/internal/tools"
 )
@@ -67,6 +68,9 @@ type App struct {
 	SetTheme   func(id string) error
 	Key, Value string // o que aplicar (quando Update devolve ActApply)
 	zones      []zone
+	Catalog    Catalog // nil: Loja, Perfis e Scripts abrem o menu antigo
+	cat        catalogPane
+	Run        app.Choice // o que executar (quando Update devolve ActRun)
 }
 
 // ID devolve a aba atual.
@@ -134,6 +138,9 @@ func (a *App) show(i int) {
 	if a.ID() == "config" {
 		a.cfg = configPane{}
 	}
+	if a.hasCatalog(a.ID()) {
+		a.cat = catalogPane{items: a.Catalog.Items(a.ID())}
+	}
 }
 
 // activate abre uma aba ou um botão pelo ID.
@@ -142,7 +149,7 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	for i, t := range appTabs {
-		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil) {
+		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil || a.hasCatalog(id) && t.ID == id) {
 			a.show(i)
 			return ActNone
 		}
@@ -172,6 +179,9 @@ func (a *App) Update(k Key) Action {
 					if a.ID() == "config" {
 						return a.chooseConfig(i)
 					}
+					if a.hasCatalog(a.ID()) {
+						return a.chooseCatalog(i)
+					}
 					a.chooseBackup(i)
 					return ActNone
 				}
@@ -194,6 +204,10 @@ func (a *App) Update(k Key) Action {
 	}
 	switch k.Kind {
 	case KEsc:
+		if a.hasCatalog(a.ID()) && a.cat.open > 0 {
+			a.closeItem()
+			return ActNone
+		}
 		if a.ID() == "config" && a.cfg.key != "" {
 			a.leaveOption()
 			return ActNone
@@ -207,6 +221,9 @@ func (a *App) Update(k Key) Action {
 	if a.ID() == "backup" && a.Backups != nil && k.Kind != KRune {
 		a.updateBackup(k)
 		return ActNone
+	}
+	if a.hasCatalog(a.ID()) && k.Kind != KRune {
+		return a.updateCatalog(k)
 	}
 	if a.ID() == "config" && a.Config != nil && k.Kind != KRune {
 		return a.updateConfig(k)
@@ -265,6 +282,8 @@ func (a *App) View() string {
 		lines = append(lines, a.viewHome(len(lines))...)
 	case a.ID() == "backup" && a.Backups != nil:
 		lines = append(lines, a.viewBackup(len(lines))...)
+	case a.hasCatalog(a.ID()):
+		lines = append(lines, a.viewCatalog(len(lines))...)
 	case a.ID() == "config" && a.Config != nil:
 		title := ""
 		if a.cfg.key != "" {
@@ -420,15 +439,18 @@ type AppHooks struct {
 	SetEmoji func(on bool) error
 	SetTheme func(id string) error
 	// Apply aplica uma opção (mostra a saída); Reload relê os textos depois.
-	Apply  func(key, value string) error
-	Reload func() (*data.Data, error)
+	Apply   func(key, value string) error
+	Reload  func() (*data.Data, error)
+	Catalog Catalog
+	// Exec executa a ação escolhida no catálogo (mostrando a saída).
+	Exec func(app.Choice) error
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme}
+	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, Catalog: h.Catalog}
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
 	}
@@ -486,6 +508,18 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			if nd, err := h.Reload(); err == nil {
 				d, a.D = nd, nd // o idioma pode ter mudado
 			}
+		case ActRun:
+			if err := h.Exec(a.Run); err != nil {
+				fmt.Println(d.M("failed"), err)
+			}
+			fmt.Print("\n" + d.M("continue") + " ")
+			var b [1]byte
+			syscall.Read(fd, b[:])
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd
+			}
+			a.Tools = nil // pode ter instalado algo
+			a.show(a.Tab)
 		case ActOpen:
 			if err := h.Open(a.Open); err != nil {
 				fmt.Fprintln(os.Stderr, "straw:", err)

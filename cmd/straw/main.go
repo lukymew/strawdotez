@@ -36,8 +36,8 @@ func bashScript() string {
 }
 
 // delegate roda o straw em bash com o subcomando. STRAW_NO_BIN evita que ele volte para cá.
-func delegate(sub string) error {
-	c := proc.Command("bash", bashScript(), sub)
+func delegate(sub ...string) error {
+	c := proc.Command("bash", append([]string{bashScript()}, sub...)...)
 	c.Env = append(os.Environ(), "STRAW_NO_BIN=1")
 	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
 	return c.Run()
@@ -152,7 +152,29 @@ func home() int {
 	hooks.Config, hooks.Apply = cfg, cfg.Apply
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
-	hooks.Reload = func() (*data.Data, error) { return data.Load(data.DefaultPath()) }
+	current := d
+	hooks.Reload = func() (*data.Data, error) {
+		nd, err := data.Load(data.DefaultPath())
+		if err == nil {
+			current = nd
+		}
+		return nd, err
+	}
+	hooks.Catalog = &app.Catalog{Home: homeDir(), Env: env.Key,
+		Data: func() *data.Data { return current },
+		Off:  func() []string { return strings.Fields(cfg.Get("addons_off")) },
+	}
+	hooks.Exec = func(c app.Choice) error {
+		if len(c.Pkgs) > 0 {
+			return pm.Install(env.Key, c.Pkgs)
+		}
+		if c.Args[0] == "store" && !c.Safe { // muda arquivos: sem backup, não roda
+			if _, err := backups().Create(); err != nil {
+				return err
+			}
+		}
+		return delegate(c.Args...)
+	}
 	return ui.RunApp(d, info, th, hooks)
 }
 
