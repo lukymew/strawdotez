@@ -9,6 +9,7 @@ var screenKeys = map[string]string{
 	"store": "title_store", "sync": "title_sync", "tools": "title_tools", "config": "title_config",
 	"backup": "title_backup", "more": "title_more",
 	"profiles": "menu_profiles", "scripts": "menu_scripts", "addons": "title_addons",
+	"uninstall": "more_uninstall",
 }
 
 // screenName é o nome curto da tela, para a barra de cima.

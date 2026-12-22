@@ -25,7 +25,7 @@ func (a *App) catID() string {
 	return a.sub
 }
 
-func (a *App) hasCatalog() bool { return a.Catalog != nil && a.sub != "" }
+func (a *App) hasCatalog() bool { return a.Catalog != nil && a.sub != "" && a.sub != "uninstall" }
 
 // itemLabel é o texto da linha na lista.
 func (a *App) itemLabel(it app.Item) string {

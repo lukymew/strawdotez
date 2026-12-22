@@ -18,6 +18,7 @@ var moreItems = []struct {
 	{"config-bash", "🔧", "more_config", "cmd_config", false},
 	{"menu", "💬", "more_menu", "more_menu_desc", false},
 	{"about", "💬", "menu_about", "cmd_version", false},
+	{"uninstall", "🗑", "more_uninstall", "more_uninstall_desc", false},
 }
 
 func (a *App) chooseMore(i int) Action {

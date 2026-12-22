@@ -25,6 +25,8 @@ func (a *App) View() string {
 		lines = append(lines, strings.Split(View(a.Tools, a.D, a.Th), "\n")...)
 	case a.Tab == 0:
 		lines = append(lines, a.viewHome(len(lines))...)
+	case a.sub == "uninstall":
+		lines = append(lines, a.viewUninstall(len(lines))...)
 	case a.hasCatalog():
 		lines = append(lines, a.viewCatalog(len(lines))...)
 	case a.inTools():

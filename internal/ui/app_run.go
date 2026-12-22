@@ -28,14 +28,15 @@ type AppHooks struct {
 	Colors  func() map[string]string
 	Repo    Repo
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
-	Exec func(app.Choice) error
+	Exec      func(app.Choice) error
+	Uninstall Uninstaller
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog, Uninstall: h.Uninstall}
 	a.Resize(w, rows)
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }
@@ -107,6 +108,13 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			}
 			a.Tools = nil // pode ter instalado algo
 			a.reload()
+		case ActUninstall:
+			if err := h.Uninstall.Remove(); err != nil {
+				fmt.Println(d.M("failed"), err)
+				return 1
+			}
+			fmt.Println(d.M("rm_done"))
+			return 0
 		case ActOpen:
 			if err := h.Open(a.Open); err != nil {
 				fmt.Fprintln(os.Stderr, "straw:", err)

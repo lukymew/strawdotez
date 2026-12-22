@@ -235,6 +235,7 @@ func home() int {
 		Off:  func() []string { return strings.Fields(cfg.Get("addons_off")) },
 	}
 	hooks.Repo = app.NewRepo(homeDir())
+	hooks.Uninstall = app.NewUninstaller(homeDir())
 	hooks.Exec = func(c app.Choice) error {
 		if c.Clone != "" {
 			dir := app.CloneTarget(homeDir(), c.Clone)

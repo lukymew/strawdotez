@@ -12,6 +12,11 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	switch id {
+	case "uninstall":
+		if a.Uninstall != nil {
+			a.openUninstall()
+		}
+		return ActNone
 	case "profiles", "scripts", "addons":
 		if a.Catalog != nil {
 			a.open(id)
@@ -99,6 +104,10 @@ func (a *App) tap(id string) Action {
 		a.chooseBackup(i)
 		return ActNone
 	}
+	if n, ok := strings.CutPrefix(id, "cfg:rm:"); ok {
+		i, _ := strconv.Atoi(n)
+		return a.chooseUninstall(i)
+	}
 	if rest, ok := strings.CutPrefix(id, "cfg:"); ok {
 		a.free = true // o toque não move a tela
 		return a.configTap(rest)
@@ -167,6 +176,8 @@ func (a *App) Update(k Key) Action {
 		return ActQuit
 	}
 	switch {
+	case a.sub == "uninstall":
+		return a.updateUninstall(k)
 	case a.hasCatalog():
 		return a.updateCatalog(k)
 	case a.ID() == "tools":
