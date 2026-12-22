@@ -105,7 +105,7 @@ func (a *App) tabBar() []string {
 			for n, i := range row {
 				border, text := "90", "2"
 				if i == a.Tab {
-					border, text = "36", "7"
+					border, text = "94", "7"
 				}
 				var body []string
 				if a.tallTabs() {

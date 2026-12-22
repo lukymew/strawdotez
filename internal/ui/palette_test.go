@@ -40,7 +40,24 @@ func TestTemasLegiveis(t *testing.T) {
 		for what, c := range map[string]string{"destaque": s.accent, "grupo": s.group, "ok": s.ok, "aviso": s.warn, "erro": s.err} {
 			check(what, c, s.bg, 3)
 		}
-		check("linha escolhida", s.accent, s.selected, 3)
+		text := s.selectedText
+		if text == "" {
+			text = s.accent
+		}
+		check("linha escolhida", text, s.selected, 3)
 		check("barra", s.dim, s.statusBar, 2.5)
+	}
+}
+
+// O Dracula usa as cores do tema oficial do VS Code, com o roxo de destaque.
+func TestDraculaFiel(t *testing.T) {
+	p := PaletteByID("dracula")
+	for code, hex := range map[string]string{"36": "#bd93f9", "94": "#ff79c6", "2": "#6272a4"} {
+		if p.colors[code] != rgb(hex) {
+			t.Errorf("%s: %q", code, p.colors[code])
+		}
+	}
+	if p.screen != "#282a36" {
+		t.Error(p.screen)
 	}
 }
