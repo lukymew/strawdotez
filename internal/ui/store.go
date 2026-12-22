@@ -38,7 +38,9 @@ func (a *App) segments(p *page) {
 
 func (a *App) viewStore(top int) []string {
 	p := &page{}
-	a.segments(p)
+	if !a.searchMode() {
+		a.segments(p)
+	}
 	if a.shop.projects {
 		a.viewProjects(p)
 	} else {

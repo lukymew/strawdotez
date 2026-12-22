@@ -198,9 +198,12 @@ func (a *App) listKey(k Key, n int, choose func(int) Action) Action {
 	return ActNone
 }
 
-// compactStore: com o teclado aberto (ou tela baixa) os Pacotes viram a lista enxuta,
-// com a busca no alto; sem isso as abas empurram o campo para fora da tela.
-func (a *App) compactStore() bool { return a.packages() && (a.H < 16 || a.keyboardOpen()) }
+// searchMode: com o teclado aberto os Pacotes escondem as abas e os segmentos, para
+// a busca e as áreas ficarem no alto da tela.
+func (a *App) searchMode() bool { return a.packages() && a.keyboardOpen() }
+
+// compactStore: tela baixa demais (deitado com o teclado) vira a lista enxuta.
+func (a *App) compactStore() bool { return a.packages() && a.H < 16 }
 
 func (a *App) compactKey(k Key) Action {
 	switch act := a.Tools.Update(k); act {

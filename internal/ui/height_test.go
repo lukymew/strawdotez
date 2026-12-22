@@ -56,31 +56,30 @@ func TestRedesenhaSoOQueMudou(t *testing.T) {
 	}
 }
 
-// Com o teclado aberto em pé, a busca da Loja fica no alto, sem as abas.
+// Com o teclado aberto em pé, a busca e as áreas ficam no alto, sem as abas.
 func TestBuscaComTeclado(t *testing.T) {
 	a := newApp(60, 40)
 	a.Resize(60, 40)
 	a.show(4)
-	full := a.View()
 	a.Resize(60, 22)
-	open := a.View()
-	if !strings.Contains(strings.Join(strings.Split(open, "\n")[:3], "\n"), "🔎") || strings.Contains(open, "Config") {
-		t.Fatalf("com teclado:\n%s", open)
+	top := strings.Join(strings.Split(a.View(), "\n")[:8], "\n")
+	if strings.Contains(a.View(), "Config") || !strings.Contains(top, "( ") || !strings.Contains(top, "╭") {
+		t.Fatalf("com teclado:\n%s", a.View())
 	}
 	a.Update(Key{Kind: KRune, R: 'n'})
 	if string(a.Tools.Query) != "n" {
 		t.Fatal("a tecla deveria ir para a busca")
 	}
 	a.Resize(60, 37) // só uma fileira de botões a menos
-	if a.compactStore() {
+	if a.searchMode() {
 		t.Fatal("poucas linhas não são o teclado")
 	}
 	a.Resize(60, 40)
-	if !strings.Contains(a.View(), "Config") || full == open {
+	if !strings.Contains(a.View(), "Config") {
 		t.Fatalf("sem teclado as abas voltam:\n%s", a.View())
 	}
 	a.Resize(100, 22) // girou: a altura menor não conta como teclado
-	if a.compactStore() {
+	if a.searchMode() {
 		t.Fatal("girar não é abrir o teclado")
 	}
 }

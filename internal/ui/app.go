@@ -69,7 +69,7 @@ func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 // top é quantas linhas as abas ocupam. Com o teclado aberto ou pouca altura elas
 // somem na lista de pacotes, para sobrar espaço (o botão Voltar continua lá).
 func (a *App) top() int {
-	if a.compactStore() || a.inTools() && a.H < 14 {
+	if a.searchMode() || a.compactStore() || a.inTools() && a.H < 14 {
 		return 0
 	}
 	return a.barHeight()
