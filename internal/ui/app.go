@@ -125,8 +125,11 @@ func (a *App) cellWidth() int {
 	return 0
 }
 
-// boxedTabs: com altura de sobra, cada aba ganha a sua borda.
-func (a *App) boxedTabs() bool { return a.cellWidth() > 0 && a.H >= 30 }
+// boxedTabs: abas arredondadas. Com duas linhas de abas pedem 18 de altura; com uma só, 12.
+func (a *App) boxedTabs() bool {
+	cw := a.cellWidth()
+	return cw > 0 && (a.H >= 18 || a.H >= 12 && a.W/cw >= len(appTabs))
+}
 
 // barHeight é quantas linhas as abas e o separador ocupam.
 func (a *App) barHeight() int {
@@ -164,10 +167,10 @@ func (a *App) tabBar() []string {
 				}
 				var body []string
 				if a.tallTabs() {
-					body = append(body, a.Th.c(text, center(tabIcons[appTabs[i].ID], cw-4)))
+					body = append(body, a.Th.c(text, center(tabIcons[appTabs[i].ID], cw-2)))
 				}
-				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-4)))
-				for l, s := range a.Th.frameBox(cw, "", border, body) {
+				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-2)))
+				for l, s := range a.Th.bubble(cw, border, body) {
 					boxes[l] += s
 					a.zones = append(a.zones, zone{n * cw, (n + 1) * cw, len(lines) + l, appTabs[i].ID})
 				}

@@ -44,6 +44,15 @@ func (t Theme) frameBox(w int, title, border string, body []string) []string {
 	return append(out, t.c(border, "╰"+strings.Repeat("─", w-2)+"╯"))
 }
 
+// bubble é a caixa das abas: sem folga dos lados, para o nome caber. body tem w-2 colunas.
+func (t Theme) bubble(w int, border string, body []string) []string {
+	out := []string{t.c(border, "╭"+strings.Repeat("─", w-2)+"╮")}
+	for _, l := range body {
+		out = append(out, t.c(border, "│")+l+t.c(border, "│"))
+	}
+	return append(out, t.c(border, "╰"+strings.Repeat("─", w-2)+"╯"))
+}
+
 // pair é uma linha "nome ........ valor" de w colunas.
 func (t Theme) pair(w int, name, value string) string {
 	name = clip(name, w)
