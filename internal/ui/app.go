@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -27,7 +28,7 @@ type appTab struct {
 var appTabs = []appTab{
 	{"home", "tab_home"}, {"tools", "tab_tools"}, {"store", "tab_store"},
 	{"profiles", "tab_profiles"}, {"scripts", "tab_scripts"}, {"config", "tab_config"},
-	{"about", "tab_more"},
+	{"backup", "tab_backup"}, {"about", "tab_more"},
 }
 
 // homeButtons são os botões da aba Início (ID e chave da mensagem).
@@ -58,6 +59,8 @@ type App struct {
 
 	// NewTools cria a lista de ferramentas; nil faz a aba abrir fora do menu.
 	NewTools func() *Model
+	Backups  Backups // nil esconde o conteúdo da aba Backup
+	bkp      backupPane
 	zones    []zone
 }
 
@@ -119,6 +122,10 @@ func (a *App) show(i int) {
 		a.Tools = a.NewTools()
 		a.Resize(a.W, a.H)
 	}
+	if a.ID() == "backup" && a.Backups != nil {
+		a.bkp = backupPane{}
+		a.reloadBackups()
+	}
 }
 
 // activate abre uma aba ou um botão pelo ID.
@@ -127,7 +134,7 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	for i, t := range appTabs {
-		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil) {
+		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil) {
 			a.show(i)
 			return ActNone
 		}
@@ -152,6 +159,11 @@ func (a *App) Update(k Key) Action {
 	case KClick:
 		for _, z := range a.zones {
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
+				if n, ok := strings.CutPrefix(z.id, "bkp:"); ok {
+					i, _ := strconv.Atoi(n)
+					a.chooseBackup(i)
+					return ActNone
+				}
 				return a.activate(z.id)
 			}
 		}
@@ -175,6 +187,13 @@ func (a *App) Update(k Key) Action {
 			return ActQuit
 		}
 		a.show(0)
+		return ActNone
+	}
+	if a.ID() == "backup" && a.Backups != nil && k.Kind != KRune {
+		a.updateBackup(k)
+		return ActNone
+	}
+	switch k.Kind {
 	case KRune:
 		if k.R == 'q' {
 			return ActQuit
@@ -226,6 +245,8 @@ func (a *App) View() string {
 		lines = append(lines, a.viewTools()...)
 	case a.Tab == 0:
 		lines = append(lines, a.viewHome(len(lines))...)
+	case a.ID() == "backup" && a.Backups != nil:
+		lines = append(lines, a.viewBackup(len(lines))...)
 	default:
 		label := "[ " + a.D.M("open_btn") + " ]"
 		a.zones = append(a.zones, zone{1, 1 + cells(label), len(lines) + 1, a.ID()})
@@ -367,16 +388,17 @@ func columns(left, right []string, w int) []string {
 
 // AppHooks liga o menu ao resto do programa.
 type AppHooks struct {
-	Tools []tools.Entry
-	Hooks *Hooks // nil: a aba Ferr. abre fora do menu
-	Open  OpenFunc
+	Tools   []tools.Entry
+	Hooks   *Hooks // nil: a aba Ferr. abre fora do menu
+	Open    OpenFunc
+	Backups Backups
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, W: w, H: rows}
+	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups}
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
 	}

@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/cli"
 	"github.com/lukymew/strawdotez/internal/data"
 	"github.com/lukymew/strawdotez/internal/proc"
@@ -43,6 +44,15 @@ func delegate(sub string) error {
 
 // open abre o item escolhido na tela inicial.
 func open(d *data.Data, item string) error {
+	// Config e Loja mudam arquivos: sem backup, não abre.
+	if item == "config" || item == "store" {
+		if _, err := backups().Create(); err != nil {
+			fmt.Println("\n" + d.M("bkp_fail", err.Error()))
+			fmt.Print(d.M("continue") + " ")
+			bufio.NewReader(os.Stdin).ReadString('\n')
+			return nil
+		}
+	}
 	switch item {
 	case "tools":
 		cli.RunTools("straw", nil)
@@ -66,6 +76,11 @@ func about(d *data.Data) error {
 	fmt.Print("\n" + d.M("continue") + " ")
 	bufio.NewReader(os.Stdin).ReadString('\n')
 	return err
+}
+
+func backups() *app.Backups {
+	h, _ := os.UserHomeDir()
+	return app.NewBackups(h)
 }
 
 // diff mostra o que o chezmoi mudaria (não altera nada) e espera Enter.
@@ -112,7 +127,7 @@ func home() int {
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: os.Getenv("STRAW_PLAIN") == "1"}
 	info := ui.AppInfo{Env: env.Name}
 	info.GitName, info.GitEmail = gitUser()
-	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }}
+	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)
 		hooks.Hooks, hooks.Tools = &h, tools.Build(d, env.Key)
