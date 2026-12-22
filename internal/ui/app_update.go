@@ -75,6 +75,8 @@ func (a *App) tap(id string) Action {
 		return a.back()
 	case "quit":
 		return ActQuit
+	case "enter": // o botão fixo vale como a tecla Enter
+		return a.Update(Key{Kind: KEnter})
 	}
 	if i, ok := homeID(id); ok {
 		return a.pressHome(i)

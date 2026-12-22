@@ -56,6 +56,7 @@ type App struct {
 	lists      map[string][]app.File // listas do chezmoi já lidas
 	scroll     int                   // primeira linha da página mostrada
 	free       bool                  // o dedo rolou: a página não segue o cursor
+	reserve    int                   // linhas guardadas embaixo da página (botão fixo)
 	Run        app.Choice            // o que executar (quando Update devolve ActRun)
 }
 

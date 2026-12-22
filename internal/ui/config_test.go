@@ -16,7 +16,7 @@ func (f *fakeCfg) Options(string) []app.Option {
 }
 
 func TestAbaConfig(t *testing.T) {
-	for _, size := range [][2]int{{40, 24}, {110, 8}} {
+	for _, size := range [][2]int{{40, 40}, {110, 8}} {
 		a := newApp(size[0], size[1])
 		a.Config = &fakeCfg{"pt"}
 		on := false
@@ -51,7 +51,7 @@ func TestAbaConfig(t *testing.T) {
 	}
 }
 
-// Na Config não há caixas; uma opção por linha, sem espaço entre elas.
+// Na Config não há caixas; cada opção é uma faixa de três linhas, sem caixas.
 func TestConfigSemCaixas(t *testing.T) {
 	a := newApp(60, 40)
 	a.Config = &fakeCfg{"pt"}
@@ -59,12 +59,12 @@ func TestConfigSemCaixas(t *testing.T) {
 	lines := strings.Split(a.View(), "\n")
 	for y, l := range lines {
 		if strings.Contains(l, "cfg_lang") {
-			if strings.ContainsAny(l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+1], "cfg_menu_theme") {
+			if strings.ContainsAny(lines[y-1]+l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+3], "cfg_menu_theme") {
 				t.Fatalf("com caixa:\n%s", a.View())
 			}
-			a.Update(Key{Kind: KClick, X: 10, Y: y})
+			a.Update(Key{Kind: KClick, X: 10, Y: y + 1})
 			if a.cfg.key != "lang" {
-				t.Fatal("a linha toda deveria abrir a opção")
+				t.Fatal("a faixa toda deveria abrir a opção")
 			}
 			return
 		}
@@ -84,5 +84,27 @@ func TestConfigDeslizar(t *testing.T) {
 	a.Update(Key{Kind: KWheelUp})
 	if a.cfg.cursor != 0 {
 		t.Fatal("deslizar para cima deveria voltar:", a.cfg.cursor)
+	}
+}
+
+// O botão Enter fixo escolhe a opção destacada.
+func TestConfigBotaoEnter(t *testing.T) {
+	for _, h := range []int{16, 24, 40} {
+		a := newApp(60, h)
+		a.Config = &fakeCfg{"pt"}
+		tapOn(t, a, "Config")
+		tapOn(t, a, "Enter")
+		if a.cfg.key != "lang" {
+			t.Fatalf("h=%d: deveria abrir a opção:\n%s", h, a.View())
+		}
+		a.Update(Key{Kind: KWheelDown})
+		a.Update(Key{Kind: KWheelDown}) // Voltar, pt, en
+		tapOn(t, a, "Enter")            // pede confirmação
+		if tapOn(t, a, "Enter") != ActApply || a.Value != "en" {
+			t.Fatalf("h=%d: deveria aplicar en:\n%s", h, a.View())
+		}
+		if n := len(strings.Split(a.View(), "\n")); n > h {
+			t.Fatalf("h=%d: %d linhas", h, n)
+		}
 	}
 }

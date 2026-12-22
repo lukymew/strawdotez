@@ -86,7 +86,7 @@ func (a *App) hint(p *page, s string) {
 
 // window mostra a parte da página que cabe nas linhas depois de top.
 func (a *App) window(p *page, top int) []string {
-	rows := max(a.bottom()-top, 1)
+	rows := max(a.bottom()-a.reserve-top, 1)
 	var all []string
 	var zones []zone
 	start, end := -1, 0
