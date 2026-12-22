@@ -1,5 +1,7 @@
 # strawdotez: instruções para o Claude Code
 
+Antes de mudar algo, leia `docs/dev/GUIA-IA.md`, `docs/dev/DECISOES.md` e `docs/dev/CODIGO.md`.
+
 ## Objetivo
 Configuração completa do **Termux** (celular e tablet) gerenciada com chezmoi.
 Quem clonar o repo instala tudo com um comando e personaliza na instalação.

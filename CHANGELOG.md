@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - More: GitHub SSH key and uninstall (backup in `~/straw-backup` and three confirmations; your settings stay).
 - Backups can be deleted from the menu.
 - `docs/MENU.md`, a guide to the menu.
+- Maintenance docs for people and AI assistants: `AGENTS.md`, `docs/dev/GUIA-IA.md`, `DECISOES.md` and `CODIGO.md`.
 
 ### Changed
 - The package list moved to the Store tab, with the search on top.

@@ -3,6 +3,7 @@ README.md
 README.pt-BR.md
 LICENSE
 CLAUDE.md
+AGENTS.md
 docs/
 {{- if not .hushlogin }}
 .hushlogin
