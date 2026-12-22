@@ -26,7 +26,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - `.chezmoidata/straw.yaml`: módulos (com `icon`, `group` cli/dev/net e pacotes por ambiente termux/apt/apk) e perfis (com `icon`) do comando `straw`.
 - `dot_local/bin/executable_straw`: o comando `straw` em bash (menu fzf, install, doctor, tools). É a base e o plano B.
 - `dot_local/share/strawdotez/`: dados gerados pelo chezmoi para o `straw`: `messages.sh`, `modules.tsv` (7 colunas), `profiles.tsv` (5 colunas) e `straw.json` (para o Go).
-- `cmd/straw-ui/` e `internal/{data,doctor,tools,pm}/`: parte em Go que **completa** o bash (`straw doctor` e `straw tools`). Lê o `straw.json`. Hoje completa o bash; a meta (ver `docs/dev/ARCHITECTURE.md`) é substituí-lo por partes, com o bash como plano B.
+- `cmd/straw/` e `internal/`: parte em Go (menu, `straw doctor` e `straw tools`). Lê o `straw.json`; a meta (ver `docs/dev/ARCHITECTURE.md`) é substituí-lo por partes, com o bash como plano B.
 
 ### Peças em `.chezmoitemplates/`
 - Comuns a bash e zsh: `env_common`, `aliases_common`, `aliases_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_termux`, `functions_ai_termux`, `shell_tools_termux` (fzf e zoxide). `shell_common_termux` só agrega as funções e aliases.
@@ -58,7 +58,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - `internal/ui`: interface de terminal própria (modo raw via `syscall`, teclas, tela com cores e emojis). Sem dependências externas: o sandbox não alcança `proxy.golang.org` nem `golang.org/x`. `STRAW_UI_SIMPLE=1` usa o modo simples (lista e prompt).
 - Antes de adicionar uma, meça o tempo de build no celular.
 - Código de sistema (`dpkg`, `apk`, `PATH`) fica atrás da interface `System` para os testes usarem um falso.
-- Teste: `gofmt -l .`, `go vet ./...` e `go test ./...` (o CI roda os três). Compilar no celular: `go build -o ~/.local/bin/straw-ui ./cmd/straw-ui`.
+- Teste: `gofmt -l .`, `go vet ./...` e `go test ./...` (o CI roda os três). Compilar no celular: `go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw`.
 - Colunas dos `.tsv` são conferidas em `scripts/ci-check.sh`: mudou a quantidade, ajuste lá e no bash.
 
 Organização (manter limpa e modular):

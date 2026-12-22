@@ -29,7 +29,7 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	for {
 		act, err := screen(fd, m, d, th)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "straw-ui:", err)
+			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
 		}
 		if act == ActQuit {

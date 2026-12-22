@@ -1,4 +1,4 @@
-// Package cli tem os subcomandos compartilhados pelos binários straw e straw-ui.
+// Package cli tem os subcomandos do binário straw (doctor, tools, version) e as ligações da tela.
 package cli
 
 import (
@@ -15,15 +15,10 @@ import (
 	"github.com/lukymew/strawdotez/internal/ui"
 )
 
-// Run executa o subcomando. prog é o nome mostrado nas mensagens; home roda sem argumentos
-// (nil mostra o uso).
-func Run(prog, version string, args []string, home func() int) int {
+// Run executa o subcomando; sem argumentos roda home.
+func Run(version string, args []string, home func() int) int {
 	if len(args) == 0 {
-		if home != nil {
-			return home()
-		}
-		fmt.Fprintln(os.Stderr, "uso: "+prog+" doctor [--quick] | tools [busca]")
-		return 2
+		return home()
 	}
 	switch args[0] {
 	case "version":
@@ -32,7 +27,7 @@ func Run(prog, version string, args []string, home func() int) int {
 	case "doctor":
 		d, err := data.Load(data.DefaultPath())
 		if err != nil {
-			fmt.Fprintln(os.Stderr, prog+":", err)
+			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
 		}
 		quick := len(args) > 1 && args[1] == "--quick"
@@ -41,9 +36,9 @@ func Run(prog, version string, args []string, home func() int) int {
 		color := os.Getenv("NO_COLOR") == "" && IsTTY()
 		return doctor.Print(os.Stdout, d, rs, color)
 	case "tools":
-		return RunTools(prog, args[1:])
+		return RunTools(args[1:])
 	}
-	fmt.Fprintln(os.Stderr, prog+": comando desconhecido:", args[0])
+	fmt.Fprintln(os.Stderr, "straw: comando desconhecido:", args[0])
 	return 2
 }
 
@@ -82,10 +77,10 @@ func Hooks(env string) ui.Hooks {
 }
 
 // RunTools lista, busca ou abre o navegador de ferramentas.
-func RunTools(prog string, args []string) int {
+func RunTools(args []string) int {
 	d, err := data.Load(data.DefaultPath())
 	if err != nil {
-		fmt.Fprintln(os.Stderr, prog+":", err)
+		fmt.Fprintln(os.Stderr, "straw:", err)
 		return 1
 	}
 	env := data.DetectEnv(os.Getenv, os.ReadFile)

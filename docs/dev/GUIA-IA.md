@@ -25,7 +25,6 @@ Dotfiles do Termux (celular e tablet), gerenciados com chezmoi, que também func
 | `~/.local/share/chezmoi` | cópia instalada, usada por `chezmoi update` e pelo menu |
 | `~/.local/share/strawdotez/bin/straw` | binário do menu em Go |
 | `~/.local/bin/straw` | script bash (chama o binário se existir) |
-| `~/.local/bin/straw-ui` | binário antigo de `doctor` e `tools` |
 | `~/.local/share/strawdotez/straw.json` | textos e catálogo que o Go lê, gerado pelo chezmoi |
 | `~/.local/share/strawdotez/backups/` | cópias feitas pelo menu (10 mais novas) |
 | `~/.config/chezmoi/chezmoi.toml` | escolhas do usuário (seção `[data]`) |

@@ -23,7 +23,7 @@ import (
 var version = "dev"
 
 func main() {
-	os.Exit(cli.Run("straw", version, os.Args[1:], home))
+	os.Exit(cli.Run(version, os.Args[1:], home))
 }
 
 // bashScript é o caminho do straw em bash.
@@ -56,7 +56,7 @@ func open(d *data.Data, item string) error {
 	}
 	switch item {
 	case "tools":
-		cli.RunTools("straw", nil)
+		cli.RunTools(nil)
 		return nil
 	case "about":
 		return about(d)

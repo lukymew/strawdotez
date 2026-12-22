@@ -125,6 +125,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
   - [x] Tela inicial e Tools em Go; "Versão e ajuda" (v1.7.0 e v1.8.0)
   - [x] `config` com prévia do tema (falta a da fonte)
   - [ ] Scripts e Perfis executando em Go (as telas já são em Go)
-  - [ ] `update` e `doctor` como subcomandos do binário `straw`; aposentar o `straw-ui`
+  - [x] `doctor` e `tools` no binário `straw`; `straw-ui` aposentado
+  - [ ] `update` como subcomando do binário `straw`
   - [x] Etapa 2 (esqueleto): `cmd/straw` com a tela inicial; telas ainda em bash são chamadas pelo binário (release, instalação e `straw update` do binário `straw` feitos)
 - [x] Teste do instalador em contêineres Debian e Ubuntu no CI

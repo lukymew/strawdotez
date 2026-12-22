@@ -14,7 +14,7 @@ chezmoi init -S ~/strawdotez && chezmoi apply -S ~/strawdotez
 Then open a new session (or run `reload`).
 
 ## `straw doctor` or `straw tools` says the binary is missing
-`straw-ui` could not be downloaded (offline, or the release has no binary for your architecture). Everything else keeps working in bash. To try again, run the installer again, or pin a version:
+The `straw` binary could not be downloaded (offline, or the release has no binary for your architecture). Everything else keeps working in bash. To try again, run `straw update` or the installer, or pin a version:
 
 ```
 bash install.sh --version vX.Y.Z
@@ -49,7 +49,7 @@ The `fzf` menu uses half of the screen at the bottom. Change it in `FZF_DEFAULT_
 ## `pkg` fails with 429 or `CANNOT LINK EXECUTABLE`
 The Termux mirror is out of sync or rate-limited. Run `termux-change-repo`, pick the main repository and a single mirror (for example `packages.termux.dev`), then `pkg update && pkg upgrade`.
 
-## `straw-ui` dies with `bad system call`
+## `straw doctor` or `straw tools` dies with `bad system call`
 Older versions (before v1.4.1) crash on Android devices that block the `faccessat2` call. Install again to get the fixed binary: `curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash`.
 
 ## Debian/Ubuntu: `open /data/local/tmp/...: no such file or directory`

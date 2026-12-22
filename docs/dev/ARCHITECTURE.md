@@ -17,7 +17,7 @@ Como o strawdotez está organizado. O `straw` está passando do bash para o Go; 
 | Instalador | `install.sh` | bash |
 | Configuração do chezmoi | `.chezmoi*`, `dot_*`, `private_dot_*` | templates e bash |
 | Menu `straw` | `cmd/straw`, `internal/ui`, `internal/app`, `internal/cli` | Go |
-| `straw doctor` e `straw tools` | `cmd/straw-ui`, `internal/{doctor,tools,pm,data}` | Go |
+| `straw doctor` e `straw tools` | `cmd/straw`, `internal/{cli,doctor,tools,pm,data}` | Go |
 | Plano B e o que ainda não foi portado | `dot_local/bin/executable_straw` | bash |
 | Scripts para quem usa | `dot_local/share/strawdotez/scripts/` | bash |
 | Ferramentas de desenvolvimento | `scripts/` | bash e Python |
@@ -65,7 +65,7 @@ O `straw.json` leva um número de versão do formato. Se o binário encontrar um
 
 ## O que falta migrar
 
-- `update` e `doctor` como subcomandos do binário `straw`, aposentando o `straw-ui`;
+- `update` como subcomando do binário `straw`;
 - Perfis, Scripts e addons ainda rodam pelo bash;
 - com o binário único, o bash deixa de ser requisito no Alpine.
 

@@ -22,7 +22,6 @@
 ## `cmd/`
 
 - `straw/main.go`: menu. `open` faz backup antes do que muda arquivos; `delegate` chama o bash com `STRAW_NO_BIN=1` para não voltar em círculo; `simple` é o menu numerado para quando não há terminal (ou `STRAW_UI_SIMPLE=1`).
-- `straw-ui/main.go`: entrada de `doctor` e `tools`, usada pelo bash.
 
 ## `internal/app` (mexe no sistema)
 
@@ -90,4 +89,4 @@ Telas:
 - `*_test.go`: telas testadas sem terminal, com dependências falsas.
 - `tests/*.bats`: templates, instalador e `straw` em bash.
 - `scripts/testar.sh`: formatação, vet, testes e medidas. `ci-check.sh`: renderiza os templates. `check-i18n.py`: pt e en iguais. `bench.sh`: abertura do shell.
-- `.github/workflows/release.yml`: ao publicar uma release, anexa `straw`, `straw-ui`, `install.sh` e `SHA256SUMS`, com atestado de origem.
+- `.github/workflows/release.yml`: ao publicar uma release, anexa `straw`, `install.sh` e `SHA256SUMS`, com atestado de origem.
