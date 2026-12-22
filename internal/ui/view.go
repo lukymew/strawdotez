@@ -42,12 +42,12 @@ func (t Theme) label(s string) string {
 	return StripEmoji(s)
 }
 
-// StripEmoji remove emojis (menos o de pasta) e o espaço que vem depois deles.
+// StripEmoji remove emojis e o espaço que vem depois deles.
 func StripEmoji(s string) string {
 	var b strings.Builder
 	skip := false
 	for _, r := range s {
-		if r >= 0x1F000 && r != folderIcon || r == 0xFE0F {
+		if r >= 0x1F000 || r == 0xFE0F {
 			skip = true
 			continue
 		}

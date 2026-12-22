@@ -86,13 +86,13 @@ func TestPreviaDePacotes(t *testing.T) {
 	}
 }
 
-// Na lista de arquivos o dedo leva o destaque, e as pastas têm um sinal mesmo sem emojis.
+// Na lista de arquivos o dedo leva o destaque, e sem emojis ligados nenhum aparece.
 func TestArquivosDedoEPastas(t *testing.T) {
 	a := newApp(46, 40)
 	a.Repo = fakeRepo{}
 	a.activate("managed")
-	if !strings.Contains(a.View(), "📁 ~/.config/nvim") {
-		t.Fatalf("pasta sem sinal:\n%s", a.View())
+	if strings.Contains(a.View(), "📁") {
+		t.Fatalf("emoji com os emojis desligados:\n%s", a.View())
 	}
 	a.Update(Key{Kind: KWheelDown})
 	if a.files.cursor != 1 {
