@@ -58,12 +58,6 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 					paused, pause = a.Tools, keyboardPause(a.Tools, time.Now)
 				}
 				return pause()
-			},
-			func(h int) int {
-				if a.inTools() && a.Tools.Bottom {
-					return h // a busca fica colada no teclado
-				}
-				return 1
 			})
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "straw:", err)

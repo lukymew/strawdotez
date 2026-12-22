@@ -11,13 +11,32 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	for i, t := range appTabs {
-		if t.ID == id && (id == "home" || id == "more" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil || a.hasCatalog(id) && t.ID == id) {
+		if t.ID == id && a.hasScreen(id) {
+			a.cmd.addons = false // tocar na aba volta à lista dela
 			a.show(i)
 			return ActNone
 		}
 	}
+	if id == "store" { // sem a lista em Go, abre a do terminal
+		id = "tools"
+	}
 	a.Open = id
 	return ActOpen
+}
+
+// hasScreen diz se a aba tem tela própria em Go.
+func (a *App) hasScreen(id string) bool {
+	switch id {
+	case "home", "tools", "more":
+		return true
+	case "store":
+		return a.NewTools != nil
+	case "backup":
+		return a.Backups != nil
+	case "config":
+		return a.Config != nil
+	}
+	return a.Catalog != nil // perfis e scripts
 }
 
 // Update aplica uma tecla ou um toque.
@@ -38,13 +57,16 @@ func (a *App) Update(k Key) Action {
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
 				if n, ok := strings.CutPrefix(z.id, "item:"); ok {
 					i, _ := strconv.Atoi(n)
+					if a.ID() == "tools" && !a.cmd.addons {
+						return a.chooseCommand(i)
+					}
 					if a.ID() == "more" {
 						return a.chooseMore(i)
 					}
 					if a.ID() == "config" {
 						return a.chooseConfig(i)
 					}
-					if a.hasCatalog(a.ID()) {
+					if a.hasCatalog() {
 						return a.chooseCatalog(i)
 					}
 					a.chooseBackup(i)
@@ -75,8 +97,12 @@ func (a *App) Update(k Key) Action {
 	}
 	switch k.Kind {
 	case KEsc:
-		if a.hasCatalog(a.ID()) && a.cat.open > 0 {
+		if a.hasCatalog() && a.cat.open > 0 {
 			a.closeItem()
+			return ActNone
+		}
+		if a.ID() == "tools" && a.cmd.addons {
+			a.cmd.addons = false
 			return ActNone
 		}
 		if a.ID() == "config" && a.cfg.key != "" {
@@ -97,10 +123,13 @@ func (a *App) Update(k Key) Action {
 		a.updateBackup(k)
 		return ActNone
 	}
+	if a.ID() == "tools" && !a.cmd.addons && k.Kind != KRune {
+		return a.updateCommands(k)
+	}
 	if a.ID() == "more" && k.Kind != KRune {
 		return a.updateMore(k)
 	}
-	if a.hasCatalog(a.ID()) && k.Kind != KRune {
+	if a.hasCatalog() && k.Kind != KRune {
 		return a.updateCatalog(k)
 	}
 	if a.ID() == "config" && a.Config != nil && k.Kind != KRune {

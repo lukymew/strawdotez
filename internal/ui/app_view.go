@@ -45,11 +45,13 @@ func (a *App) View() string {
 		lines = append(lines, a.viewTools()...)
 	case a.Tab == 0:
 		lines = append(lines, a.viewHome(len(lines))...)
+	case a.ID() == "tools" && !a.cmd.addons:
+		lines = append(lines, a.viewCommands(len(lines))...)
 	case a.ID() == "more":
 		lines = append(lines, a.viewMore(len(lines))...)
 	case a.ID() == "backup" && a.Backups != nil:
 		lines = append(lines, a.viewBackup(len(lines))...)
-	case a.hasCatalog(a.ID()):
+	case a.hasCatalog():
 		lines = append(lines, a.viewCatalog(len(lines))...)
 	case a.ID() == "config" && a.Config != nil:
 		title := ""

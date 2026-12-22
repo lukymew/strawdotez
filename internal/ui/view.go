@@ -137,17 +137,11 @@ func View(m *Model, d *data.Data, th Theme) string {
 		lines = append(lines, th.c("2", strings.Repeat("─", w)))
 	}
 	search := " " + th.c("33", "🔎 ") + string(m.Query) + th.c("7", " ")
-	if !m.Bottom {
-		lines = append(lines, search)
-	}
+	lines = append(lines, search)
 
 	rows := m.Rows()
 	for _, r := range m.listRows(vis) {
 		i := r.item
-		if i == blankRow {
-			lines = append(lines, "")
-			continue
-		}
 		e := vis[r.group]
 		if i < 0 {
 			lines = append(lines, th.c("1;35", " "+fit(th.label(d.M("group_"+e.Group)), w-2)))
@@ -168,9 +162,6 @@ func View(m *Model, d *data.Data, th Theme) string {
 		lines = append(lines, line)
 	}
 	if len(vis) == 0 {
-		if m.Bottom && len(lines) > 0 {
-			lines = lines[:len(lines)-1] // o aviso fica logo acima da busca
-		}
 		msg := d.M("tools_none")
 		if len(m.Query) > 0 && m.NameQuery() != "" {
 			if !m.SearchedRepo() && m.Search != nil {
@@ -186,9 +177,6 @@ func View(m *Model, d *data.Data, th Theme) string {
 	}
 	if !m.compact() {
 		lines = append(lines, th.c("2", strings.Repeat("─", w)))
-	}
-	if m.Bottom {
-		lines = append(lines, m.searchLine(th, w))
 	}
 	m.backW, m.actionW = cells(m.backButton(d)), cells(m.actionButton(d))
 	footer := " " + th.c("36", m.backButton(d))
@@ -225,3 +213,6 @@ func stripMark(m *Model, pkg string) string {
 	}
 	return "  "
 }
+
+// plain tira as cores de uma linha.
+func plain(s string) string { return ansi.ReplaceAllString(s, "") }

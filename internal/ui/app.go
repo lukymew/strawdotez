@@ -46,21 +46,22 @@ type App struct {
 	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
 	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
-	more       int        // item escolhido na aba Mais
+	more       int // item escolhido na aba Mais
+	cmd        commandPane
 	Run        app.Choice // o que executar (quando Update devolve ActRun)
 }
 
 // ID devolve a aba atual.
 func (a *App) ID() string { return appTabs[a.Tab].ID }
 
-func (a *App) inTools() bool { return a.ID() == "tools" && a.Tools != nil }
+func (a *App) inTools() bool { return a.ID() == "store" && a.Tools != nil }
 
 func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 
-// top é quantas linhas as abas ocupam. Na lista de ferramentas em pé elas somem,
-// para a busca ficar junto do teclado (o botão Voltar continua lá).
+// top é quantas linhas as abas ocupam. Com pouca altura elas somem na lista de
+// pacotes, para sobrar espaço (o botão Voltar continua lá).
 func (a *App) top() int {
-	if a.inTools() && (!a.wide() || a.H < 14) { // a lista usa a tela toda
+	if a.inTools() && a.H < 14 {
 		return 0
 	}
 	return a.barHeight()
@@ -81,15 +82,17 @@ func (a *App) Resize(w, h int) {
 	a.W, a.H = w, h
 	if a.Tools != nil {
 		a.Tools.W, a.Tools.H = a.toolsWidth(), a.bodyHeight()
-		a.Tools.Bottom = !a.wide()
 		a.Tools.clamp(len(a.Tools.Visible()))
 	}
 }
 
 // show troca de aba, criando a lista de ferramentas na primeira vez.
 func (a *App) show(i int) {
+	if i != a.Tab {
+		a.cmd = commandPane{}
+	}
 	a.Tab, a.confirm, a.seen = i, "", nil
-	if a.ID() == "tools" && a.Tools == nil && a.NewTools != nil {
+	if a.ID() == "store" && a.Tools == nil && a.NewTools != nil {
 		a.Tools = a.NewTools()
 		a.Tools.CanQuit = true
 		a.Resize(a.W, a.H)
@@ -101,7 +104,7 @@ func (a *App) show(i int) {
 	if a.ID() == "config" {
 		a.cfg = configPane{}
 	}
-	if a.hasCatalog(a.ID()) {
-		a.cat = catalogPane{items: a.Catalog.Items(a.ID())}
+	if a.hasCatalog() {
+		a.cat = catalogPane{items: a.Catalog.Items(a.catID())}
 	}
 }

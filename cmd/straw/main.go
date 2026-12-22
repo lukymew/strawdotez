@@ -64,6 +64,18 @@ func open(d *data.Data, item string) error {
 		return delegate("config")
 	case "doctor":
 		return pause(d, delegate("doctor"))
+	case "data": // só leitura
+		return pause(d, run("chezmoi", "data"))
+	case "git-status":
+		return pause(d, run("chezmoi", "git", "status"))
+	case "verify": // sai com erro quando há diferenças: não é falha
+		fmt.Println()
+		if run("chezmoi", "verify") != nil {
+			fmt.Println(d.M("verify_diff"))
+		} else {
+			fmt.Println(d.M("verify_ok"))
+		}
+		return pause(d, nil)
 	case "diff":
 		return diff(d)
 	case "update":

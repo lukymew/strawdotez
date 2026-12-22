@@ -17,9 +17,20 @@ type catalogPane struct {
 	confirm int // ação esperando o 2º toque (índice+1)
 }
 
-func (a *App) hasCatalog(id string) bool {
-	return a.Catalog != nil && (id == "store" || id == "profiles" || id == "scripts")
+// catID é o catálogo que a tela atual mostra ("" = nenhum).
+func (a *App) catID() string {
+	switch a.ID() {
+	case "profiles", "scripts":
+		return a.ID()
+	case "tools":
+		if a.cmd.addons {
+			return "store"
+		}
+	}
+	return ""
 }
+
+func (a *App) hasCatalog() bool { return a.Catalog != nil && a.catID() != "" }
 
 // itemLabel é o texto da linha na lista.
 func (a *App) itemLabel(it app.Item) string {

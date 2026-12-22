@@ -5,6 +5,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- The package list moved to the Store tab, as "Packages", with the search on top.
+- The Tools tab now lists straw and chezmoi commands; shell addons open from `straw store` there.
+- Lists use one compact row per item.
+
 ## [1.9.0] - 2026-12-22
 
 ### Added

@@ -8,8 +8,7 @@ type appTab struct {
 	ID, Key string
 }
 
-// appTabs são as abas do menu. Só "home" e "tools" são telas em Go; as outras abrem
-// o menu antigo e voltam.
+// appTabs são as abas do menu: "tools" são os comandos do straw e "store", os pacotes.
 var appTabs = []appTab{
 	{"home", "tab_home"}, {"tools", "tab_tools"}, {"store", "tab_store"},
 	{"profiles", "tab_profiles"}, {"scripts", "tab_scripts"}, {"config", "tab_config"},

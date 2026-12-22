@@ -45,9 +45,9 @@ func tapOn(t *testing.T, a *App, s string) Action {
 func TestAppAbas(t *testing.T) {
 	for _, size := range [][2]int{{40, 24}, {40, 14}, {110, 30}} {
 		a := newApp(size[0], size[1])
-		tapOn(t, a, "Ferr.")
+		tapOn(t, a, "Loja")
 		if !a.inTools() {
-			t.Fatal("deveria abrir as ferramentas")
+			t.Fatal("deveria abrir os pacotes")
 		}
 		tapOn(t, a, "nmap")
 		if !a.Tools.Marked["nmap"] {
@@ -72,8 +72,9 @@ func TestAppAbas(t *testing.T) {
 func TestAppTeclado(t *testing.T) {
 	a := newApp(40, 24)
 	a.Update(Key{Kind: KRight})
+	a.Update(Key{Kind: KRight})
 	if !a.inTools() {
-		t.Fatal("seta direita vai para as ferramentas")
+		t.Fatal("duas setas à direita vão para os pacotes")
 	}
 	a.Update(Key{Kind: KEsc})
 	a.Update(Key{Kind: KLeft})

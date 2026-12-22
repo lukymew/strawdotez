@@ -19,7 +19,7 @@ func (fakeCat) Items(tab string) []app.Item {
 
 func TestAbasCatalogo(t *testing.T) {
 	for _, size := range [][2]int{{40, 24}, {110, 8}} {
-		for _, tab := range []string{"Loja", "Perfis", "Scripts"} {
+		for _, tab := range []string{"Perfis", "Scripts"} {
 			a := newApp(size[0], size[1])
 			a.Catalog = fakeCat{}
 			for k, v := range map[string]string{"new_store": "Criar", "new_profiles": "Criar", "new_scripts": "Criar",

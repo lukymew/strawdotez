@@ -37,7 +37,6 @@ type Model struct {
 	Extra    []tools.Entry // tudo o que já foi achado no repositório (para MarkedList)
 	Custom   string        // nome digitado para instalar direto
 
-	Bottom   bool // busca embaixo, lista crescendo para cima
 	Keyboard bool // toque desligado para o Android poder abrir o teclado
 	Confirm  bool // o 1º toque em Instalar pede um 2º
 	CanQuit  bool // mostra o botão Sair ao lado do Voltar (dentro do menu)
@@ -102,7 +101,7 @@ func (m *Model) searchRepo() {
 }
 
 // compact: tela baixa (celular deitado com o teclado aberto). Ficam só busca, lista e rodapé.
-func (m *Model) compact() bool { return m.H < 10 || m.Bottom }
+func (m *Model) compact() bool { return m.H < 10 }
 
 // Rows é quantas linhas da lista cabem na tela.
 func (m *Model) Rows() int {
@@ -118,9 +117,6 @@ func (m *Model) Rows() int {
 
 // searchY, listY e footerY são as linhas da busca, do começo da lista e dos botões.
 func (m *Model) searchY() int {
-	if m.Bottom {
-		return m.listY() + m.Rows()
-	}
 	if m.compact() {
 		return 0
 	}
@@ -128,16 +124,10 @@ func (m *Model) searchY() int {
 }
 
 func (m *Model) listY() int {
-	if m.Bottom {
-		return 0
-	}
 	return m.searchY() + 1
 }
 
 func (m *Model) footerY() int {
-	if m.Bottom {
-		return m.searchY() + 1
-	}
 	if m.compact() {
 		return m.listY() + m.Rows()
 	}
@@ -149,9 +139,6 @@ type listRow struct{ item, group int }
 
 // listRows diz o que aparece em cada linha da lista. View e toque usam o mesmo resultado.
 func (m *Model) listRows(vis []tools.Entry) []listRow {
-	if m.Bottom {
-		return m.bottomRows(vis)
-	}
 	rows := m.Rows()
 	var out []listRow
 	for i := m.Offset; i < len(vis) && len(out) < rows; i++ {
@@ -245,9 +232,6 @@ func (m *Model) actionX() int {
 
 // Update aplica uma tecla ou um toque.
 func (m *Model) Update(k Key) Action {
-	if m.Bottom {
-		k.Kind = flip(k.Kind)
-	}
 	switch k.Kind {
 	case KNone:
 		return ActNone

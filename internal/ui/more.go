@@ -31,10 +31,5 @@ func (a *App) viewMore(top int) []string {
 	for i, it := range moreItems {
 		labels[i] = a.D.M(it.title)
 	}
-	// o aparelho aparece em cima quando sobra altura
-	var lines []string
-	if a.bottom()-top >= len(moreItems)+2 {
-		lines = []string{" " + a.deviceRows(a.W - 2)[0], ""}
-	}
-	return append(lines, a.listView(top+len(lines), "", labels, a.more)...)
+	return a.listView(top, "", labels, a.more)
 }

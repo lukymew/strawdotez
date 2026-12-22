@@ -33,7 +33,7 @@ var homeButtons = []homeButton{
 	{"diff", "menu_diff", "37", false},
 	{"apply", "menu_apply", "32", true},
 	{"undo", "menu_undo", "33", true},
-	{"tools", "btn_tools", "37", false},
+	{"store", "btn_tools", "37", false},
 	{"about", "btn_about", "37", false},
 	{"quit", "quit", "31", false},
 }
