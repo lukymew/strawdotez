@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>strawdotez — protótipo da interface (Go)</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#111821; --panel2:#0e141b; --border:#2a3644;
+    --fg:#d7e0ea; --dim:#7b8a9a; --accent:#5cc8ff; --accent2:#9d7bff;
+    --ok:#5fd08a; --warn:#e6c07b; --bad:#ff6b6b; --sel:#1b2a3a;
+    --mono:"JetBrains Mono","Fira Code","DejaVu Sans Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:13px;line-height:1.45}
+  body{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:8px;gap:6px}
+  .term{width:100%;max-width:460px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:calc(100vh - 40px)}
+  body.wide .term{max-width:none;width:100%;min-height:calc(100vh - 16px)}
+  .term-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--border);font-size:12px;color:var(--dim);flex:0 0 auto}
+  .term-bar .dots{display:flex;gap:4px}
+  .term-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2a3644;display:block}
+  .term-bar .dots i:nth-child(1){background:#ff6b6b}
+  .term-bar .dots i:nth-child(2){background:#e6c07b}
+  .term-bar .dots i:nth-child(3){background:#5fd08a}
+  .term-bar .title{flex:1;text-align:center;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .sim{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:10px;color:var(--warn);border-bottom:1px solid var(--border)}
+  .sim button{width:auto;flex:0 0 auto;margin-left:auto}
+  .term{position:relative}
+  .top-tabs{display:grid;gap:4px;padding:6px;background:var(--panel);border-bottom:1px solid var(--border);flex:0 0 auto}
+  .top-tabs.blocks{grid-template-columns:repeat(5,1fr)}
+  body.wide .top-tabs.blocks{grid-template-columns:repeat(10,1fr)}
+  .top-tabs.row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 6px}
+  .top-tabs.row::-webkit-scrollbar{display:none}
+  .top-tabs button{font-family:inherit;border:1px solid var(--border);border-radius:6px;padding:7px 3px;font-size:10px;color:var(--dim);background:var(--panel2);text-align:center;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;width:100%}
+  .top-tabs button.on{color:var(--accent);border-color:var(--accent);background:var(--sel);font-weight:600}
+  .top-tabs button:hover{color:var(--fg);border-color:var(--accent)}
+  .top-tabs.row button{flex:0 0 auto;width:auto;padding:8px 10px}
+  .top-tabs .lbl{display:block;font-size:9px;color:var(--dim);margin-top:1px;overflow:hidden;text-overflow:ellipsis}
+  .top-tabs button.on .lbl{color:var(--accent)}
+  .screen{flex:1;padding:8px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .panel{border:1px solid var(--border);border-radius:4px;background:var(--panel);position:relative;min-width:0;margin-top:6px}
+  .panel > .panel-title{position:absolute;top:-9px;left:10px;background:var(--panel);padding:0 6px;font-size:10px;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}
+  .panel-body{padding:12px 10px 10px;min-width:0}
+  button{font-family:inherit;font-size:13px;color:var(--fg);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:11px 12px;cursor:pointer;text-align:left;width:100%;transition:background .12s,border-color .12s;min-width:0}
+  button:hover{background:var(--sel);border-color:var(--accent)}
+  button:active{transform:translateY(1px)}
+  button.primary{border-color:var(--accent);color:var(--accent)}
+  button.danger{border-color:var(--bad);color:var(--bad)}
+  button.ok{border-color:var(--ok);color:var(--ok)}
+  button.warn{border-color:var(--warn);color:var(--warn)}
+  button.small{font-size:11px;padding:7px 9px}
+  button.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+  button.ghost:hover{color:var(--fg)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button .muted{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row{display:flex;gap:8px;min-width:0}
+  .row > *{flex:1;min-width:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .screen-head{display:flex;align-items:center;gap:8px;min-width:0}
+  .back-btn{width:auto;flex:0 0 auto;padding:9px 11px;font-size:12px;white-space:nowrap}
+  .screen-head h1{font-size:14px;margin:0;font-weight:600;color:var(--fg);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .badge{display:inline-block;font-size:9px;padding:2px 5px;border-radius:3px;border:1px solid var(--border);color:var(--dim);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  .badge.ok{border-color:var(--ok);color:var(--ok)}
+  .badge.warn{border-color:var(--warn);color:var(--warn)}
+  .badge.bad{border-color:var(--bad);color:var(--bad)}
+  .badge.accent{border-color:var(--accent);color:var(--accent)}
+  .badge.future{border-color:var(--accent2);color:var(--accent2)}
+  .muted{color:var(--dim);font-size:11px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)} .accent{color:var(--accent)} .accent2{color:var(--accent2)}
+  pre{margin:0;font-family:inherit;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--fg);max-width:100%}
+  .kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #1c2632;font-size:11px;min-width:0}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--dim);flex:0 0 auto;white-space:nowrap}
+  .kv .v{color:var(--fg);text-align:right;overflow-wrap:anywhere;min-width:0}
+  .list{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .item{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);cursor:pointer;min-width:0}
+  .item:hover{border-color:var(--accent);background:var(--sel)}
+  .item .ico{width:20px;text-align:center;color:var(--accent);flex:0 0 auto}
+  .item .txt{flex:1;font-size:12px;min-width:0;overflow-wrap:anywhere}
+  .item .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .status{margin-top:auto;display:flex;justify-content:space-between;font-size:10px;color:var(--dim);border-top:1px solid var(--border);padding-top:6px;gap:8px;flex:0 0 auto}
+  .status .left{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .palette{position:absolute;inset:0;background:rgba(5,8,12,.78);display:flex;flex-direction:column;padding:10px;z-index:10}
+  .palette input{width:100%;font-family:inherit;font-size:13px;background:var(--panel);border:1px solid var(--accent);border-radius:6px;color:var(--fg);padding:9px;outline:none}
+  .palette .cmds{margin-top:8px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+  .palette .cmd{padding:7px 9px;border-radius:5px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+  .palette .cmd:hover{background:var(--sel);color:var(--accent)}
+  .palette .cmd .tag{font-size:9px;color:var(--dim);flex:0 0 auto}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--accent);color:var(--fg);padding:9px 14px;border-radius:8px;font-size:12px;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+  .toast.hide{display:none}
+  .logo{color:var(--accent);font-size:10px;line-height:1.15;white-space:pre-wrap;text-align:center;overflow:hidden;font-weight:bold}
+  .theme-prev{border:1px solid var(--border);border-radius:4px;padding:8px;font-size:11px}
+  .table{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}
+  .table th,.table td{border:1px solid var(--border);padding:5px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  .table th{color:var(--accent);font-weight:600;background:var(--panel)}
+  .table td.m{color:var(--ok)} .table td.e{color:var(--warn)}
+  .seg{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .seg button{border:0;border-radius:0;padding:9px;text-align:center;flex:1}
+  .seg button.on{background:var(--sel);color:var(--accent);border-bottom:2px solid var(--accent)}
+  .hint{font-size:10px;color:var(--dim);margin-top:4px}
+  .split{display:flex;gap:8px;min-width:0}
+  .split .left{flex:0 0 38%;max-width:38%;min-width:0}
+  .split .right{flex:1;min-width:0}
+  .single .right{display:none}
+  .confirm{margin-top:8px;border:1px solid var(--warn);border-radius:6px;padding:8px;background:#1a1508}
+  .credit{font-size:9px;color:var(--dim);text-align:center;padding:6px;border-top:1px solid var(--border);flex:0 0 auto}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--panel2)}
+  .switch .lbl{font-size:12px}
+  .switch .lbl .sub{font-size:10px;color:var(--dim)}
+  .switch .state{font-size:11px;padding:6px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;flex:0 0 auto}
+  .switch .state.on{border-color:var(--ok);color:var(--ok)}
+  .switch .state.off{border-color:var(--bad);color:var(--bad)}
+  .crumb{font-size:10px;color:var(--dim);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .folder{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);cursor:pointer}
+  .folder:hover{border-color:var(--accent);background:var(--sel)}
+  .folder .ico{font-size:14px;color:var(--accent2);flex:0 0 auto}
+  .folder .name{flex:1;font-size:12px;min-width:0;overflow-wrap:anywhere}
+  .folder .count{font-size:10px;color:var(--dim);flex:0 0 auto}
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tool{border:1px solid var(--border);border-radius:6px;background:var(--panel2);padding:8px;cursor:pointer;min-width:0}
+  .tool:hover{border-color:var(--accent);background:var(--sel)}
+  .tool .t{font-size:11px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+  .tool .d{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .out{border:1px solid var(--border);border-radius:4px;background:#070a0e;padding:8px;font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow-y:auto}
+  .pkg-toolbar{display:flex;flex-direction:column;gap:6px}
+  .pkg-search{width:100%;font-family:inherit;font-size:12px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:9px;outline:none}
+  .pkg-search:focus{border-color:var(--accent)}
+  .pkg-areas{display:flex;flex-wrap:wrap;gap:4px}
+  .pkg-area{font-size:10px;padding:5px 8px;border-radius:14px;border:1px solid var(--border);background:var(--panel2);color:var(--dim);cursor:pointer;white-space:nowrap}
+  .pkg-area.on{border-color:var(--accent);color:var(--accent);background:var(--sel)}
+  .pkg{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);cursor:pointer;min-width:0}
+  .pkg:hover{border-color:var(--accent);background:var(--sel)}
+  .pkg.marked{border-color:var(--ok);background:#0f1a12}
+  .pkg .chk{flex:0 0 auto;font-size:13px;color:var(--dim)}
+  .pkg.marked .chk{color:var(--ok)}
+  .pkg .txt{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .pkg .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .pkg .area{font-size:9px;color:var(--accent2);flex:0 0 auto}
+  .detail-extra{margin-top:8px;border-top:1px dashed #1c2632;padding-top:6px}
+  .detail-extra .kv .k{color:var(--accent2)}
+  .addon{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);min-width:0}
+  .addon .txt{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .addon .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .addon .st{font-size:10px;padding:4px 8px;border-radius:12px;border:1px solid var(--border);flex:0 0 auto;width:auto;cursor:pointer}
+  .addon.on .st{border-color:var(--ok);color:var(--ok)}
+  .addon.off .st{border-color:var(--bad);color:var(--bad)}
+  .proj{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);min-width:0}
+  .proj .txt{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .proj .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .proj .act{flex:0 0 auto;display:flex;gap:4px}
+  .proj .act button{width:auto;padding:6px 8px;font-size:10px}
+  .dev{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);min-width:0}
+  .dev.on{border-color:var(--accent);background:var(--sel)}
+  .dev .txt{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .dev .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .dev .st{font-size:10px;padding:4px 8px;border-radius:12px;border:1px solid var(--border);flex:0 0 auto;cursor:pointer;width:auto}
+  .dev.on .st{border-color:var(--accent);color:var(--accent)}
+  .file-row{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);min-width:0}
+  .file-row.marked{border-color:var(--ok);background:#0f1a12}
+  .file-row .chk{flex:0 0 auto;font-size:12px;color:var(--dim)}
+  .file-row.marked .chk{color:var(--ok)}
+  .file-row .txt{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .file-row .sub{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+  .readonly-banner{border:1px solid var(--warn);border-radius:6px;padding:8px;background:#1a1508;font-size:11px;color:var(--warn)}
+  textarea.ascii{width:100%;min-height:80px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;color:var(--fg);font-family:var(--mono);font-size:11px;padding:8px;outline:none}
+  textarea.ascii:focus{border-color:var(--accent)}
+  .group{border:1px solid var(--border);border-radius:6px;background:var(--panel);min-width:0}
+  .group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;cursor:pointer;font-size:12px;color:var(--accent)}
+  .group-head:hover{background:var(--sel)}
+  .group-body{padding:0 10px 10px;display:flex;flex-direction:column;gap:6px}
+  .group.closed .group-body{display:none}
+  .addon-cmds{margin-top:4px;font-size:10px;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}
+  .addon-cmds b{color:var(--fg);font-weight:600}
+  .warn-inline{font-size:10px;color:var(--warn)}
+  body.wide .grid2{grid-template-columns:1fr 1fr 1fr}
+  body.wide .tool-grid{grid-template-columns:1fr 1fr 1fr 1fr}
+  body.wide .split .left{flex:0 0 34%;max-width:34%}
+  body.wide .screen{padding:12px 16px}
+  @media (max-width:480px){
+    .grid2{grid-template-columns:1fr}
+    .grid3{grid-template-columns:1fr 1fr}
+    .split{flex-direction:column}
+    .split .left{flex:1 1 auto;max-width:100%}
+    .kv{flex-direction:column;align-items:flex-start;gap:0}
+    .kv .v{text-align:left}
+    .logo{font-size:9px}
+    .tool-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="term">
+  <div class="term-bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="title" id="term-title">strawdotez — ~ (simulação)</div>
+  </div>
+  <div class="sim">SIMULAÇÃO: nada é executado. Comandos, arquivos e dados são ilustrativos.
+    <button class="small" onclick="openPalette()">Ações</button></div>
+  <div class="top-tabs blocks" id="top-tabs"></div>
+  <div class="screen" id="screen"></div>
+  <div class="credit">Inspirado em chezmoi-tui (MIT, tetsuya-dev-jp) e clin-rs; protótipo de simulação — nada é executado.</div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+/* ============================================================
+   Estado global — tudo simulado
+   ============================================================ */
+const state = {
+  view:"home", mode:"portrait", selected:0,
+  folder:null, toolOutput:null,
+  lang:"pt", shell:"zsh", theme:"dracula", font:"JetBrains Mono",
+  prompt:"straw", promptMode:"own", logo:"straw", customLogo:"",
+  profile:"cell", gitName:"Lukymew", gitEmail:"lukymew@users.noreply.github.com",
+  history:["home"], palette:false, paletteQuery:"",
+  undoAvailable:false, lastBackupId:null,
+  log:["✓ protótipo iniciado (simulação)"],
+  emojis:true, ownerConfig:null, ownerApplied:false,
+  fontSize:13, cursor:"bloco", historySize:10000, accent:"#5cc8ff",
+  notifications:true, autoUpdate:false, autoBackup:true,
+  editor:"nvim", scriptsDir:"~/Scripts", extraKeys:true, hushlogin:true,
+  statusBar:true, logLevel:"info", tabsStyle:"blocks", detalhado:false,
+  readOnly:false,
+  distro:"Termux (Android)",
+  storeSeg:"pacotes", pkgQuery:"", pkgArea:"todos", pkgMarked:new Set(),
+  /* addons reais do repo (nomes conforme README) */
+  addons:[
+    {n:"utils", src:"projeto", on:true,  cmds:[
+      ["extract", "extrai arquivos de vários formatos"],
+      ["genpasswd", "gera senha aleatória"],
+      ["mkcd", "cria pasta e entra nela"],
+      ["his", "busca no histórico"],
+      ["xtop", "monitor de processos"],
+    ]},
+    {n:"net", src:"projeto", on:true, cmds:[
+      ["myip", "mostra o IP público"],
+      ["ports", "lista portas em uso"],
+      ["dns", "consulta DNS rápida"],
+    ]},
+    {n:"ai", src:"projeto", on:false, cmds:[
+      ["ask", "atalho para ferramentas de IA"],
+      ["chat", "abre sessão de conversa"],
+    ]},
+  ],
+  addonConfirm:null,
+  addonCreateName:"",
+  /* backups (cada Aplicar cria um item) */
+  backups:[],
+  backupConfirm:null,
+  configRows:[
+    {k:"shell", v:"zsh", src:"do dono"},
+    {k:"theme", v:"dracula", src:"seu"},
+    {k:"font", v:"JetBrains Mono", src:"default"},
+    {k:"fontSize", v:"13", src:"default"},
+    {k:"prompt", v:"straw", src:"do dono"},
+    {k:"promptMode", v:"own", src:"default"},
+    {k:"lang", v:"pt", src:"default"},
+    {k:"logo", v:"straw", src:"do dono"},
+    {k:"profile", v:"cell", src:"default"},
+    {k:"readOnly", v:"off", src:"seu"},
+    {k:"detalhado", v:"off", src:"seu"},
+    {k:"emojis", v:"on", src:"seu"},
+    {k:"tabsStyle", v:"blocks", src:"seu"},
+  ],
+  /* grupos da config (abrem/fecham) */
+  configGroups:{ "Aparência":true, "Comportamento":true, "Extras":true },
+  /* sync — só aparelho atual, com o perfil dele */
+  syncFiles:new Set(), syncPreview:null, syncLast:null,
+  /* perfis e scripts reais do repo */
+  profiles:[
+    {id:"minimal",   d:"bash + git + fzf + zoxide", pkgs:["bash","git","fzf","zoxide","eza"]},
+    {id:"standard",  d:"minimal + zsh + tmux + neovim + bat", pkgs:["zsh","tmux","neovim","bat","ripgrep","fd"]},
+    {id:"developer", d:"standard + nodejs, python, go, lazygit, gh", pkgs:["nodejs","python","go","lazygit","gh","openssh"]},
+  ],
+  profileConfirm:null,
+  scripts:["sysinfo","ports","cleanup","backup-config"],
+  /* atualização seletiva: só comandos reais */
+  updateSeg:"areas",
+  updateMarked:new Set(),
+  updatePreview:null,
+  /* ferramentas futuras */
+  toolsFuture:[
+    {n:"tmux",   d:"sem configuração no repo ainda"},
+    {n:"neovim", d:"sem configuração no repo ainda"},
+    {n:"lazygit",d:"sem configuração no repo ainda"},
+  ],
+};
+
+const THEMES = {
+  dracula:   {bg:"#0b0f14", fg:"#d7e0ea", p1:"#5cc8ff", p2:"#9d7bff", p3:"#5fd08a", name:"Dracula"},
+  argonaut:  {bg:"#0b0f14", fg:"#d7e0ea", p1:"#5cc8ff", p2:"#9d7bff", p3:"#5fd08a", name:"Argonaut"},
+  gruvbox:   {bg:"#1d2121", fg:"#ebdbb2", p1:"#83a598", p2:"#d3869b", p3:"#b8bb26", name:"Gruvbox"},
+  catppuccin:{bg:"#1e1e2e", fg:"#cdd6f4", p1:"#89b4fa", p2:"#cba6f7", p3:"#a6e3a1", name:"Catppuccin"},
+  solarized: {bg:"#002b36", fg:"#839496", p1:"#268bd2", p2:"#6c71c4", p3:"#859900", name:"Solarized"},
+  nord:      {bg:"#2e3440", fg:"#d8dee9", p1:"#88c0d0", p2:"#b48ead", p3:"#a3be8c", name:"Nord"},
+};
+const OWNER_CONFIG = {gitName:"Lukymew", gitEmail:"lukymew@users.noreply.github.com", shell:"zsh", theme:"dracula", font:"JetBrains Mono", prompt:"straw", logo:"straw", lang:"pt", profile:"cell"};
+const DISTROS = {
+  "Termux (Android)": {termux:true,  pkg:"pkg",    skipped:[]},
+  "Debian/Ubuntu":    {termux:false, pkg:"apt",    skipped:["cores do Termux","fonte do Termux","teclas extras",".termux/"]},
+  "Alpine":           {termux:false, pkg:"apk",    skipped:["cores do Termux","fonte do Termux","teclas extras",".termux/"]},
+  "Fedora (proot)":   {termux:false, pkg:"dnf",    skipped:["cores do Termux","fonte do Termux","teclas extras",".termux/"]},
+  "Arch (proot)":     {termux:false, pkg:"pacman", skipped:["cores do Termux","fonte do Termux","teclas extras",".termux/"]},
+};
+const SYNC_FILES = [
+  {p:"~/.bashrc", termux:false},
+  {p:"~/.zshrc", termux:false},
+  {p:"~/.gitconfig", termux:false},
+  {p:"~/.config/strawdotez/local.sh", termux:false},
+  {p:"~/.termux/colors.properties", termux:true},
+  {p:"~/.termux/font.ttf", termux:true},
+];
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.remove("hide");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hide"),2200)}
+function logAdd(m){state.log.push(m); if(state.log.length>30) state.log.shift()}
+function go(view){state.history.push(state.view);state.view=view;render()}
+function back(){if(state.history.length>1){state.view=state.history.pop();render()}else{state.view="home";render()}}
+function e(s){return state.emojis ? s + " " : ""}
+function head(title){return `<div class="screen-head"><button class="back-btn ghost" onclick="back()">← Voltar</button><h1>${e("🧭")}${title}</h1></div>`}
+function statusBar(left){return state.statusBar?`<div class="status"><div class="left">${left}</div><div>Ctrl+P: ações</div></div>`:""}
+function isNarrow(){return window.innerWidth < 520}
+function isWide(){return window.innerWidth >= 820}
+function ro(){return state.readOnly}
+function roBanner(){return ro()?`<div class="readonly-banner">${e("🔒")}Modo somente leitura/diagnóstico: ações de escrita desabilitadas. Desligue em Configurações.</div>`:""}
+function escapeHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function isTyping(e){
+  const el = e.target || document.activeElement;
+  if(!el) return false;
+  const tag = (el.tagName||"").toLowerCase();
+  return tag==="input" || tag==="textarea" || el.isContentEditable;
+}
+
+/* ============================================================
+   Dados das abas
+   ============================================================ */
+const DATA = {
+  status: [
+    {p:"~/.bashrc", d:"modificado", diff:"- export EDITOR=vim\n+ export EDITOR=nvim"},
+    {p:"~/.zshrc", d:"modificado", diff:"- alias ll='ls -la'\n+ alias ll='eza -la'"},
+    {p:"~/.config/nvim/init.lua", d:"novo", diff:"+ arquivo novo"},
+  ],
+  managed: [
+    {p:"~/.bashrc", d:"arquivo gerenciado", diff:"conteúdo renderizado (simulado)"},
+    {p:"~/.zshrc", d:"arquivo gerenciado", diff:"conteúdo renderizado (simulado)"},
+    {p:"~/.gitconfig", d:"arquivo gerenciado", diff:"user.name / user.email"},
+    {p:"~/.tmux.conf", d:"arquivo gerenciado", diff:"prefixo, splits, tema"},
+    {p:"~/.config/nvim/init.lua", d:"arquivo gerenciado", diff:"plugins, LSP, tema"},
+    {p:"~/.config/lazygit/config.yml", d:"arquivo gerenciado", diff:"atalhos, tema"},
+    {p:"~/.config/strawdotez/local.sh", d:"arquivo gerenciado", diff:"pessoal (nunca sobrescrito)"},
+    {p:"~/.termux/colors.properties", d:"arquivo gerenciado", diff:"cores do terminal"},
+    {p:"~/.termux/font.ttf", d:"arquivo gerenciado", diff:"fonte do terminal"},
+  ],
+  source: [
+    {p:".chezmoi.toml.tmpl", d:"fonte", diff:"perguntas de instalação"},
+    {p:".chezmoidata/packages.yaml", d:"fonte", diff:"lista de pacotes"},
+    {p:"dot_bashrc.tmpl", d:"fonte", diff:"gera ~/.bashrc"},
+    {p:"dot_zshrc.tmpl", d:"fonte", diff:"gera ~/.zshrc"},
+    {p:"private_dot_termux/", d:"fonte", diff:"propriedades, cores e fonte"},
+  ],
+};
+function groupByFolder(items){
+  const groups = {};
+  for(const it of items){
+    const p = it.p; let key = "outros";
+    if(p.startsWith("~/.config/")){key="~/.config/"+p.slice("~/.config/".length).split("/")[0]}
+    else if(p.startsWith("~/.termux/")){key="~/.termux"}
+    else if(p.startsWith("~/")){key="~/ (raiz)"}
+    if(!groups[key]) groups[key]=[];
+    groups[key].push(it);
+  }
+  return Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));
+}
+
+/* ============================================================
+   Pacotes / Projetos
+   ============================================================ */
+const PKG_AREAS = ["todos","dev","rede","mídia","sistema","terminal","segurança","diversão"];
+const PACKAGES = [
+  {n:"git", a:"dev", d:"controle de versão"},
+  {n:"neovim", a:"dev", d:"editor modal"},
+  {n:"nodejs", a:"dev", d:"runtime JavaScript"},
+  {n:"python", a:"dev", d:"linguagem Python"},
+  {n:"go", a:"dev", d:"compilador Go"},
+  {n:"rust", a:"dev", d:"toolchain Rust"},
+  {n:"curl", a:"rede", d:"cliente HTTP"},
+  {n:"openssh", a:"rede", d:"cliente SSH"},
+  {n:"gh", a:"rede", d:"GitHub CLI"},
+  {n:"nmap", a:"rede", d:"scanner de portas"},
+  {n:"ffmpeg", a:"mídia", d:"áudio/vídeo"},
+  {n:"mpv", a:"mídia", d:"player de mídia"},
+  {n:"imagemagick", a:"mídia", d:"imagens"},
+  {n:"tmux", a:"terminal", d:"multiplexador"},
+  {n:"fzf", a:"terminal", d:"busca difusa"},
+  {n:"ripgrep", a:"terminal", d:"grep rápido"},
+  {n:"fd", a:"terminal", d:"find rápido"},
+  {n:"bat", a:"terminal", d:"cat com cor"},
+  {n:"eza", a:"terminal", d:"ls moderno"},
+  {n:"zoxide", a:"terminal", d:"cd inteligente"},
+  {n:"lazygit", a:"dev", d:"git TUI"},
+  {n:"micro", a:"dev", d:"editor simples"},
+  {n:"htop", a:"sistema", d:"monitor"},
+  {n:"rsync", a:"sistema", d:"sincronização"},
+  {n:"jq", a:"sistema", d:"JSON CLI"},
+  {n:"pass", a:"segurança", d:"gerenciador de senhas"},
+  {n:"age", a:"segurança", d:"criptografia"},
+  {n:"gnupg", a:"segurança", d:"PGP"},
+  {n:"cmatrix", a:"diversão", d:"chuva de letras"},
+  {n:"cowsay", a:"diversão", d:"vaca falante"},
+  {n:"lolcat", a:"diversão", d:"arco-íris"},
+];
+function filteredPackages(){
+  const q = state.pkgQuery.toLowerCase();
+  return PACKAGES.filter(p=>{
+    const okArea = state.pkgArea==="todos" || p.a===state.pkgArea;
+    const okQ = !q || p.n.toLowerCase().includes(q) || p.d.toLowerCase().includes(q);
+    return okArea && okQ;
+  });
+}
+const PROJECTS = [
+  {n:"lukymew/strawdotez", d:"seu projeto principal", src:"dono", url:"https://github.com/lukymew/strawdotez"},
+  {n:"lukymew/dotfiles", d:"seus dotfiles pessoais", src:"dono", url:"https://github.com/lukymew/dotfiles"},
+  {n:"tetsuya-dev-jp/chezmoi-tui", d:"inspiração desta TUI", src:"comunidade", url:"https://github.com/tetsuya-dev-jp/chezmoi-tui"},
+  {n:"reekta92/clin-rs", d:"notas em TUI", src:"comunidade", url:"https://github.com/reekta92/clin-rs"},
+  {n:"", d:"adicionar por URL…", src:"url", url:""},
+];
+
+/* ============================================================
+   Abas do topo
+   ============================================================ */
+const TOP_TABS = [
+  {id:"home", ico:"🏠", lbl:"Início", view:"home"},
+  {id:"status", ico:"◉", lbl:"Status", view:"status"},
+  {id:"managed", ico:"📁", lbl:"Ger.", view:"managed"},
+  {id:"source", ico:"▦", lbl:"Fonte", view:"source"},
+  {id:"store", ico:"📦", lbl:"Loja", view:"store"},
+  {id:"sync", ico:"🔄", lbl:"Sync", view:"sync"},
+  {id:"tools", ico:"🛠", lbl:"Ferr.", view:"strawtools"},
+  {id:"config", ico:"⚙", lbl:"Config", view:"config"},
+  {id:"backup", ico:"💾", lbl:"Backup", view:"backup"},
+  {id:"more", ico:"…", lbl:"Mais", view:"more"},
+];
+function renderTopTabs(){
+  const el = $("top-tabs");
+  el.className = "top-tabs " + (state.tabsStyle==="row"?"row":"blocks");
+  el.innerHTML = TOP_TABS.map(t=>{
+    const on = state.view===t.view
+      || (t.id==="managed" && (state.view==="managedFolder" || state.view==="managedDetail"))
+      || (t.id==="config" && state.view==="configAddons");
+    const ico = state.emojis ? t.ico : t.ico.replace(/[^\x00-\x7F]/g,"•");
+    return `<button class="${on?'on':''}" onclick="go('${t.view}')">
+      <span style="font-size:13px">${ico}</span>
+      <span class="lbl">${t.lbl}</span>
+    </button>`;
+  }).join("");
+}
+
+/* ============================================================
+   Modo detalhado — sem medição escreve "não medido"
+   ============================================================ */
+function detailExtra(item){
+  if(!state.detalhado) return "";
+  return `<div class="detail-extra">
+    <div class="kv"><span class="k">tamanho</span><span class="v">não medido</span></div>
+    <div class="kv"><span class="k">RAM</span><span class="v">não medido</span></div>
+    <div class="kv"><span class="k">tempo de abertura</span><span class="v">não medido</span></div>
+    <div class="kv"><span class="k">tipo</span><span class="v">${item.p.includes("font")?"fonte":"arquivo"} (inferido do caminho)</span></div>
+  </div>`;
+}
+
+/* ============================================================
+   Home / Mais
+   ============================================================ */
+function viewHome(){
+  return `
+    ${head("strawdotez")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">logo ${state.logo==="custom"?"(custom)":""}</div><div class="panel-body">
+      ${state.logo==="custom" && state.customLogo
+        ? `<div class="logo">${escapeHtml(state.customLogo)}</div>`
+        : `<div class="logo">███████ ████████ ██████
+██      ██    ██ ██  ██ ██
+███████ ██    ██████  ██  ██
+     ██ ██    ██  ██ ██ ███ ██
+███████ ██    ██  ██  ██████</div>`}
+      <div class="muted" style="text-align:center;margin-top:6px">${e("🌿")}Termux completo em um comando · Go</div>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("🔧")}git</div><div class="panel-body">
+      <div class="kv"><span class="k">nome</span><span class="v">${state.gitName}</span></div>
+      <div class="kv"><span class="k">e-mail</span><span class="v">${state.gitEmail}</span></div>
+      <div class="kv"><span class="k">origem</span><span class="v">~/.gitconfig (aproveitado)</span></div>
+    </div></div>
+    <div class="grid2">
+      <button class="primary" onclick="askUpdate()" ${ro()?"disabled":""}>${e("⟳")}Atualizar<span class="muted">chezmoi update</span></button>
+      <button onclick="go('diff')">${e("👁")}Ver o que muda<span class="muted">chezmoi diff</span></button>
+      <button class="ok" onclick="applyStep()" ${ro()?"disabled":""}>${e("✔")}Aplicar<span class="muted">com backup automático</span></button>
+      <button class="warn" onclick="go('undo')" ${(!state.undoAvailable||ro())?"disabled":""}>${e("↺")}Desfazer<span class="muted">restaura backup</span></button>
+    </div>
+    ${statusBar(`${e("📱")}modo: ${state.mode} · perfil: ${state.profile} · shell: ${state.shell}${state.detalhado?" · detalhado":""}${ro()?" · somente leitura":""}`)}
+  `;
+}
+function viewMore(){
+  return `
+    ${head("mais")}
+    ${roBanner()}
+    <div class="list">
+      <div class="item" onclick="go('tools')"><span class="ico">${e("🧰")}</span><div class="txt">Ferramentas (tmux, neovim, lazygit)<div class="sub">status no repo e SSH</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('strawtools')"><span class="ico">${e("🛠")}</span><div class="txt">Ferramentas da ferramenta<div class="sub">doctor, data, cat, git-status…</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('distro')"><span class="ico">${e("🐧")}</span><div class="txt">Distro detectada<div class="sub">${state.distro} · o que foi pulado</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('profiles')"><span class="ico">${e("🎚")}</span><div class="txt">Perfis<div class="sub">minimal, standard, developer</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('update')"><span class="ico">${e("⬆")}</span><div class="txt">Atualização seletiva<div class="sub">comandos reais, com explicação</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('scripts')"><span class="ico">${e("📜")}</span><div class="txt">Scripts próprios<div class="sub">sysinfo, ports, cleanup, backup-config</div></div><span class="accent">›</span></div>
+      <div class="item" onclick="go('ssh')"><span class="ico">${e("🔑")}</span><div class="txt">Chave SSH do GitHub</div><span class="accent">›</span></div>
+      <div class="item" onclick="go('build')"><span class="ico">${e("🔨")}</span><div class="txt">Go — build e distribuição</div><span class="accent">›</span></div>
+      <div class="item" onclick="go('uninstall')"><span class="ico">${e("🗑")}</span><div class="txt">Desinstalar</div><span class="bad">›</span></div>
+    </div>
+    ${statusBar("mais — simulação")}
+  `;
+}
+
+/* ============================================================
+   Abas chezmoi — com detalhe em tela própria no celular
+   ============================================================ */
+function viewTab(tab){
+  const list = DATA[tab];
+  const sel = Math.min(state.selected, list.length-1);
+  const item = list[sel];
+  const listHtml = `<div class="list">${list.map((it,i)=>`
+    <div class="item" style="${i===sel?'border-color:var(--accent);background:var(--sel)':''}" onclick="openDetail('${tab}',${i})">
+      <span class="ico">${e(tab==='status'?'◉':'▦')}</span>
+      <div class="txt">${it.p}<div class="sub">${it.d}</div></div>
+      <span class="accent">›</span>
+    </div>`).join("")}</div>`;
+  const detailHtml = item ? detailPanel(tab, item) : `<div class="panel"><div class="panel-body muted">nada selecionado</div></div>`;
+  const narrow = isNarrow();
+  return `
+    ${head("chezmoi — " + tab)}
+    ${roBanner()}
+    <div class="split ${narrow?'single':''}">
+      <div class="left">${listHtml}</div>
+      <div class="right">${detailHtml}</div>
+    </div>
+    <div class="panel"><div class="panel-title">${e("📜")}log</div><div class="panel-body">
+      <pre class="muted">${state.log.slice(-4).join("\n")}</pre>
+    </div></div>
+    <div class="row">
+      <button class="primary" onclick="askUpdate()" ${ro()?"disabled":""}>${e("⟳")}Atualizar</button>
+      <button onclick="go('diff')">${e("👁")}Diff</button>
+      <button class="ok" onclick="applyStep()" ${ro()?"disabled":""}>${e("✔")}Aplicar</button>
+      <button class="warn" onclick="go('undo')" ${(!state.undoAvailable||ro())?"disabled":""}>${e("↺")}Desfazer</button>
+    </div>
+    ${statusBar(`${e("📑")}aba: ${tab} · item ${sel+1}/${list.length} · ${narrow?'toque abre detalhe':'lista+detalhe'}`)}
+  `;
+}
+function detailPanel(tab, item){
+  return `
+    <div class="panel"><div class="panel-title">${e("🔍")}detalhe</div><div class="panel-body">
+      <div class="kv"><span class="k">caminho</span><span class="v">${item.p}</span></div>
+      <div class="kv"><span class="k">estado</span><span class="v">${item.d}</span></div>
+      <pre style="margin-top:8px">${item.diff}</pre>
+      ${detailExtra(item)}
+      <div class="row" style="margin-top:10px">
+        <button class="small" onclick="toast('Editar (simulado): ${item.p}')" ${ro()?"disabled":""}>${e("✎")}Editar</button>
+        <button class="small" onclick="toast('Cat simulado: ${item.p}')">${e("▤")}Cat</button>
+      </div>
+    </div></div>`;
+}
+function openDetail(tab, i){
+  state.selected = i;
+  if(isNarrow()){ state.detailTab = tab; state.detailIdx = i; go("detail"); }
+  else render();
+}
+function viewDetail(){
+  const list = DATA[state.detailTab] || DATA.status;
+  const item = list[Math.min(state.detailIdx||0, list.length-1)];
+  return `
+    ${head("detalhe — " + state.detailTab)}
+    ${roBanner()}
+    ${detailPanel(state.detailTab, item)}
+    <button class="ghost small" onclick="back()">← Voltar à lista</button>
+    ${statusBar("detalhe — simulação")}
+  `;
+}
+function viewStatus(){return viewTab("status")}
+function viewSource(){return viewTab("source")}
+
+function viewManagedFolders(){
+  const groups = groupByFolder(DATA.managed);
+  return `
+    ${head("gerenciados")}
+    ${roBanner()}
+    <div class="crumb">${e("📁")}~/.config/ · ~/.termux · ~/ (agrupado por app)</div>
+    <div class="list">
+      ${groups.map(([name, files])=>`
+        <div class="folder" onclick="state.folder='${name}';state.selected=0;go('managedFolder')">
+          <span class="ico">${e("📁")}</span>
+          <div class="name">${name}</div>
+          <div class="count">${files.length} ${state.emojis?"📄":""}</div>
+        </div>`).join("")}
+    </div>
+    <div class="panel"><div class="panel-title">${e("📜")}log</div><div class="panel-body">
+      <pre class="muted">${state.log.slice(-4).join("\n")}</pre>
+    </div></div>
+    <div class="row">
+      <button class="primary" onclick="askUpdate()" ${ro()?"disabled":""}>${e("⟳")}Atualizar</button>
+      <button onclick="go('diff')">${e("👁")}Diff</button>
+      <button class="ok" onclick="applyStep()" ${ro()?"disabled":""}>${e("✔")}Aplicar</button>
+      <button class="warn" onclick="go('undo')" ${(!state.undoAvailable||ro())?"disabled":""}>${e("↺")}Desfazer</button>
+    </div>
+    ${statusBar(`${e("📁")}${groups.length} pastas · modo ${state.mode}`)}
+  `;
+}
+function viewManagedFolder(){
+  const groups = groupByFolder(DATA.managed);
+  const g = groups.find(([n])=>n===state.folder) || groups[0];
+  const [name, files] = g;
+  const sel = Math.min(state.selected, files.length-1);
+  const item = files[sel];
+  const listHtml = `<div class="list">${files.map((it,i)=>`
+    <div class="item" style="${i===sel?'border-color:var(--accent);background:var(--sel)':''}" onclick="openManagedDetail(${i})">
+      <span class="ico">${e("📄")}</span>
+      <div class="txt">${it.p.split("/").pop()}<div class="sub">${it.p}</div></div>
+      <span class="accent">›</span>
+    </div>`).join("")}</div>`;
+  const detailHtml = item ? detailPanel("managed", item) : `<div class="panel"><div class="panel-body muted">nada selecionado</div></div>`;
+  const narrow = isNarrow();
+  return `
+    ${head("pasta — " + name)}
+    ${roBanner()}
+    <div class="crumb">${e("📁")}${name} · ${files.length} arquivos</div>
+    <div class="split ${narrow?'single':''}">
+      <div class="left">${listHtml}</div>
+      <div class="right">${detailHtml}</div>
+    </div>
+    <div class="row">
+      <button class="small" onclick="go('managed')">${e("⬆")}Voltar às pastas</button>
+      <button class="small primary" onclick="askUpdate()" ${ro()?"disabled":""}>${e("⟳")}Atualizar</button>
+    </div>
+    ${statusBar(`${e("📁")}${name} · ${sel+1}/${files.length} · ${narrow?'toque abre detalhe':'lista+detalhe'}`)}
+  `;
+}
+function openManagedDetail(i){
+  state.selected = i;
+  if(isNarrow()){ state.detailTab = "managed"; state.detailIdx = i; go("detail"); }
+  else render();
+}
+
+/* ============================================================
+   Loja (Pacotes / Projetos — Addons foi para Config)
+   ============================================================ */
+function viewStore(){
+  const seg = state.storeSeg === "addons" ? "pacotes" : state.storeSeg;
+  return `
+    ${head("loja")}
+    ${roBanner()}
+    <div class="seg">
+      <button class="${seg==='pacotes'?'on':''}" onclick="state.storeSeg='pacotes';render()">${e("📦")}Pacotes</button>
+      <button class="${seg==='projetos'?'on':''}" onclick="state.storeSeg='projetos';render()">${e("🌐")}Projetos</button>
+    </div>
+    ${seg==='pacotes'?storePacotes():storeProjetos()}
+    <div class="hint">Addons de shell ficam em Config → Extras do shell.</div>
+    ${statusBar(`${e("📦")}loja · ${seg}`)}
+  `;
+}
+function storePacotes(){
+  const list = filteredPackages();
+  const marked = state.pkgMarked.size;
+  const pkgMgr = DISTROS[state.distro].pkg;
+  return `
+    <div class="panel"><div class="panel-title">${e("🔎")}busca e áreas</div><div class="panel-body">
+      <div class="pkg-toolbar">
+        <input class="pkg-search" placeholder="Pesquisar pacote…" value="${state.pkgQuery}" oninput="pkgInput(this.value)">
+        <div class="pkg-areas">
+          ${PKG_AREAS.map(a=>`<span class="pkg-area ${state.pkgArea===a?'on':''}" onclick="state.pkgArea='${a}';render()">${a}</span>`).join("")}
+        </div>
+      </div>
+      <div class="hint">${list.length} pacotes · ${marked} marcados · gerenciador: ${pkgMgr}</div>
+    </div></div>
+    <div class="list">
+      ${list.map(p=>{
+        const on = state.pkgMarked.has(p.n);
+        return `<div class="pkg ${on?'marked':''}" onclick="togglePkg('${p.n}')">
+          <div class="chk">${on?"✔":"○"}</div>
+          <div class="txt">${e("📦")}${p.n}
+            <div class="sub">${p.d}${state.detalhado?` · tamanho: não medido`:""}</div>
+          </div>
+          <div class="area">${p.a}</div>
+        </div>`;
+      }).join("")}
+      ${list.length===0?'<div class="muted" style="padding:8px">nenhum pacote</div>':""}
+    </div>
+    <div class="row">
+      <button class="ok" onclick="previewPkgs()" ${(!marked||ro())?"disabled":""}>${e("👁")}Prévia (${marked})</button>
+      <button class="small" onclick="state.pkgMarked.clear();render()">Limpar</button>
+    </div>
+    ${state.pkgPreview?`<div class="panel"><div class="panel-title">${e("👁")}prévia</div><div class="panel-body">
+      <pre class="muted">${escapeHtml(state.pkgPreview)}</pre>
+      <div class="confirm">Confirmar instalação? Simulado.</div>
+      <div class="row"><button class="ok small" onclick="confirmPkgs()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button><button class="small" onclick="state.pkgPreview=null;render()">Cancelar</button></div>
+    </div></div>`:""}
+  `;
+}
+function previewPkgs(){
+  const mgr = DISTROS[state.distro].pkg;
+  const cmds = {
+    pkg:"pkg install -y", apt:"apt install -y", apk:"apk add",
+    dnf:"dnf install -y", pacman:"pacman -S --noconfirm"
+  };
+  state.pkgPreview = `gerenciador: ${mgr}\npacotes: ${[...state.pkgMarked].join(" ")}\n\nComando que seria executado:\n${cmds[mgr]} ${[...state.pkgMarked].join(" ")}`;
+  render();
+}
+function confirmPkgs(){ logAdd(`✓ instalar ${state.pkgMarked.size} pacotes (simulado)`); toast(`Instalação simulada: ${state.pkgMarked.size} pacotes`); state.pkgMarked.clear(); state.pkgPreview=null; render() }
+function togglePkg(n){ if(state.pkgMarked.has(n)) state.pkgMarked.delete(n); else state.pkgMarked.add(n); state.pkgPreview=null; render() }
+function pkgInput(v){ state.pkgQuery=v; render(); setTimeout(()=>{const el=document.querySelector(".pkg-search"); if(el){el.focus(); el.setSelectionRange(v.length,v.length)}},0) }
+
+function storeProjetos(){
+  return `
+    <div class="panel"><div class="panel-title">${e("🌐")}projetos do GitHub (lista curada)</div><div class="panel-body">
+      <div class="hint">Do dono, da comunidade e por URL. Sempre com prévia e confirmação — sem app store sem curadoria.</div>
+    </div></div>
+    <div class="list">
+      ${PROJECTS.map(p=> p.src==="url" ? `
+        <div class="proj">
+          <div class="txt">${e("🔗")}Adicionar por URL
+            <div class="sub"><input class="pkg-search" placeholder="https://github.com/usuario/repo" oninput="state._url=this.value" style="margin-top:4px;font-size:11px;padding:7px"></div>
+          </div>
+          <div class="act"><button class="small primary" onclick="previewProjUrl()">${e("👁")}Prévia</button></div>
+        </div>` : `
+        <div class="proj">
+          <div class="txt">${e(p.src==="dono"?"👤":"🌍")}${p.n}
+            <div class="sub">${p.d} · <span class="accent2">${p.src}</span></div>
+          </div>
+          <div class="act">
+            <button class="small" onclick="previewProj('${p.n}')">${e("👁")}Prévia</button>
+            <button class="small primary" onclick="installProj('${p.n}')" ${ro()?"disabled":""}>${e("⬇")}Baixar</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    ${state._projPreview?`<div class="panel"><div class="panel-title">${e("👁")}prévia</div><div class="panel-body"><pre class="muted">${escapeHtml(state._projPreview)}</pre>
+      <div class="confirm">Confirmar download? Simulado: nada será baixado de verdade.</div>
+      <div class="row"><button class="ok small" onclick="confirmProj()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button><button class="small" onclick="state._projPreview=null;render()">Cancelar</button></div>
+    </div></div>`:""}
+  `;
+}
+function previewProj(name){
+  const p = PROJECTS.find(x=>x.n===name);
+  state._projPreview = `projeto: ${p.n}\nurl: ${p.url}\norigem: ${p.src}\n\nComando que seria executado:\ngit clone ${p.url} ~/Projects/${p.n.split("/")[1]}`;
+  state._projName = p.n;
+  render();
+}
+function previewProjUrl(){
+  const u = state._url || "";
+  if(!u){ toast("Informe uma URL"); return; }
+  state._projPreview = `url: ${u}\norigem: url\n\nComando que seria executado:\ngit clone ${u} ~/Projects/$(basename ${u} .git)`;
+  state._projName = "url";
+  render();
+}
+function confirmProj(){ logAdd(`⬇ baixar projeto (simulado)`); toast("Download simulado"); state._projPreview=null; render() }
+function installProj(name){ if(ro()){toast("Modo somente leitura");return} previewProj(name) }
+
+/* ============================================================
+   Sync — só o aparelho atual, com o perfil dele
+   ============================================================ */
+function syncProfileLabel(){
+  return state.profile === "tablet" ? "tablet" : "celular";
+}
+function viewSync(){
+  return `
+    ${head("sync do aparelho")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("🔄")}aparelho atual</div><div class="panel-body">
+      <div class="kv"><span class="k">perfil</span><span class="v">${syncProfileLabel()}</span></div>
+      <div class="kv"><span class="k">distro</span><span class="v">${state.distro}</span></div>
+      <div class="kv"><span class="k">último sync</span><span class="v">${state.syncLast||"nunca"}</span></div>
+      <div class="hint">O Sync vale só para este aparelho. Não há como aplicar no tablet a partir do celular: cada aparelho roda seu próprio straw.</div>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("📄")}arquivos</div><div class="panel-body">
+      <div class="list">
+        ${SYNC_FILES.map(f=>{
+          const aplica = state.distro==="Termux (Android)" || !f.termux;
+          const on = state.syncFiles.has(f.p);
+          return `<div class="file-row ${on?'marked':''}" onclick="${aplica?`toggleSyncFile('${f.p}')`:""}">
+            <div class="chk">${aplica?(on?"✔":"○"):"–"}</div>
+            <div class="txt">${e("📄")}${f.p}
+              <div class="sub">${f.termux?"exclusivo Termux":"compartilhado"}${!aplica?" · pulado nesta distro":""}</div>
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="hint">Só os arquivos marcados serão aplicados neste aparelho.</div>
+    </div></div>
+    <div class="row">
+      <button class="primary" onclick="syncPreview()" ${state.syncFiles.size?"":"disabled"}>${e("👁")}Prévia (${state.syncFiles.size})</button>
+      <button class="ok" onclick="syncPreview()" ${(!state.syncFiles.size||ro())?"disabled":""}>${e("🔄")}Aplicar</button>
+    </div>
+    ${state.syncPreview?`<div class="panel"><div class="panel-title">${e("👁")}prévia</div><div class="panel-body"><pre class="muted">${escapeHtml(state.syncPreview)}</pre>
+      <div class="confirm">Confirmar? Simulado: nada será executado.</div>
+      <div class="row"><button class="ok small" onclick="confirmSync()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button><button class="small" onclick="state.syncPreview=null;render()">Cancelar</button></div>
+    </div></div>`:""}
+    ${statusBar(`${e("🔄")}sync · ${syncProfileLabel()} · último: ${state.syncLast||"nunca"}`)}
+  `;
+}
+function toggleSyncFile(p){ if(state.syncFiles.has(p)) state.syncFiles.delete(p); else state.syncFiles.add(p); state.syncPreview=null; render() }
+function syncPreview(){
+  const files = [...state.syncFiles];
+  state.syncPreview = `perfil: ${syncProfileLabel()}\ndistro: ${state.distro}\n\narquivos marcados (${files.length}):\n${files.map(f=>"  - "+f).join("\n")}\n\nComando que seria executado:\nchezmoi apply ${files.join(" ")}`;
+  render();
+}
+function confirmSync(){
+  const n = state.syncFiles.size;
+  state.syncPreview = null; state.syncLast = new Date().toLocaleString("pt-BR");
+  logAdd(`✓ sync: ${n} arquivos (simulado)`);
+  toast(`Sync simulado: ${n} arquivos`);
+  state.syncFiles.clear(); render();
+}
+
+/* ============================================================
+   Ferramentas da ferramenta
+   ============================================================ */
+const STRAW_TOOLS = [
+  {id:"doctor", ico:"🩺", t:"straw doctor", d:"diagnostica ambiente e listas", out:"$ straw doctor\n(Go; saída simulada)\n✓ bash ok\n✓ zsh ok\n✓ chezmoi ok"},
+  {id:"data", ico:"🗂", t:"straw data", d:"mostra dados do chezmoi", out:"$ straw data\n(simulado)"},
+  {id:"cat", ico:"▤", t:"straw cat", d:"lê conteúdo renderizado", out:"$ straw cat ~/.bashrc\n(simulado)"},
+  {id:"git-status", ico:"🌿", t:"straw git-status", d:"estado do repositório", out:"$ straw git-status\n(simulado)"},
+  {id:"verify", ico:"✅", t:"straw verify", d:"verifica fonte e destino", out:"$ straw verify\n(simulado)"},
+  {id:"update", ico:"⟳", t:"straw update", d:"puxa e aplica", out:"$ straw update\n(simulado)"},
+  {id:"tools", ico:"🧰", t:"straw tools", d:"busca interativa de pacotes (Go)", out:"$ straw tools\n(simulado)"},
+  {id:"profiles", ico:"🎚", t:"straw profiles", d:"perfis de pacotes", out:"$ straw profiles\n(simulado)"},
+  {id:"scripts", ico:"📜", t:"straw scripts", d:"scripts prontos e seus", out:"$ straw scripts\n(simulado)"},
+  {id:"store", ico:"🧩", t:"straw store", d:"addons de shell", out:"$ straw store\n(simulado)"},
+  {id:"config", ico:"⚙", t:"straw config", d:"muda shell, tema, fonte…", out:"$ straw config\n(simulado)"},
+];
+function viewStrawTools(){
+  return `
+    ${head("ferramentas da ferramenta")}
+    ${roBanner()}
+    <div class="hint" style="margin-bottom:6px">${e("🛠")}Comandos reais do straw (bash/Go). A TUI só chama; não reimplementa.</div>
+    <div class="tool-grid">
+      ${STRAW_TOOLS.map(t=>`
+        <div class="tool" onclick="runTool('${t.id}')">
+          <div class="t">${e(t.ico)}${t.t}</div>
+          <div class="d">${t.d}</div>
+        </div>`).join("")}
+    </div>
+    ${state.toolOutput?`<div class="panel"><div class="panel-title">${e("📤")}saída simulada</div><div class="panel-body"><div class="out">${escapeHtml(state.toolOutput)}</div></div></div>`:""}
+    ${statusBar(`${e("🛠")}${STRAW_TOOLS.length} comandos · simulação`)}
+  `;
+}
+function runTool(id){
+  const t = STRAW_TOOLS.find(x=>x.id===id);
+  state.toolOutput = t ? t.out : "";
+  logAdd(`▸ ${id} (simulado)`);
+  toast(`Executado (simulado): ${id}`);
+  render();
+}
+
+/* ============================================================
+   Backup — todo Aplicar cria um item; Desfazer restaura
+   ============================================================ */
+function viewBackup(){
+  return `
+    ${head("backups")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("💾")}backups</div><div class="panel-body">
+      <div class="hint">Todo "Aplicar" cria um item aqui. "Desfazer" restaura o último item criado.</div>
+    </div></div>
+    <div class="list">
+      ${state.backups.length ? state.backups.map((b,i)=>`
+        <div class="item">
+          <span class="ico">${e("💾")}</span>
+          <div class="txt">${b.id}<div class="sub">${b.when} · ${b.files} arquivos · ${b.note}</div></div>
+          <div class="row" style="flex:0 0 auto;gap:4px">
+            <button class="small" onclick="restoreBackup(${i})" ${ro()?"disabled":""}>${e("↺")}Restaurar</button>
+            <button class="small danger" onclick="pruneBackup(${i})" ${ro()?"disabled":""}>${e("🗑")}Limpar</button>
+          </div>
+        </div>`).join("") : `<div class="panel"><div class="panel-body muted">nenhum backup ainda</div></div>`}
+    </div>
+    ${state.backupConfirm!=null?`<div class="confirm">Restaurar <b>${state.backups[state.backupConfirm].id}</b>? (simulado)
+      <div class="row" style="margin-top:6px"><button class="small danger" onclick="confirmRestore()">Restaurar</button><button class="small" onclick="state.backupConfirm=null;render()">Cancelar</button></div>
+    </div>`:""}
+    ${statusBar(`${e("💾")}${state.backups.length} backups · simulação`)}
+  `;
+}
+function restoreBackup(i){ state.backupConfirm=i; render() }
+function confirmRestore(){
+  const i=state.backupConfirm; if(i==null) return;
+  const b=state.backups[i]; state.backupConfirm=null;
+  state.undoAvailable=false; state.lastBackupId=null;
+  logAdd(`✓ backup restaurado: ${b.id} (simulado)`);
+  toast(`Backup restaurado (simulado): ${b.id}`);
+  render();
+}
+function pruneBackup(i){ state.backups.splice(i,1); toast("Backup removido (simulado)"); render() }
+
+/* ============================================================
+   Config — grupos que abrem/fecham + Extras do shell
+   ============================================================ */
+function viewConfig(){
+  const t = THEMES[state.theme];
+  const g = state.configGroups;
+  return `
+    ${head("configurações")}
+    ${roBanner()}
+    <div class="group ${g["Aparência"]?"":"closed"}">
+      <div class="group-head" onclick="toggleGroup('Aparência')">
+        <span>${e("🎨")}Aparência</span><span>${g["Aparência"]?"▾":"▸"}</span>
+      </div>
+      <div class="group-body">
+        <div class="grid2">
+          <button onclick="cycle('shell',['bash','zsh'])">${e("🐚")}Shell: ${state.shell}</button>
+          <button onclick="cycle('theme',Object.keys(THEMES))">${e("🎨")}Tema: ${state.theme}</button>
+          <button onclick="cycle('font',['JetBrains Mono','Fira Code','DejaVu Sans Mono'])">${e("🔤")}Fonte: ${state.font}</button>
+          <button onclick="cycle('fontSize',[11,12,13,14,15,16])">${e("📐")}Fonte: ${state.fontSize}px</button>
+          <button onclick="cycle('cursor',['bloco','barra','sublinhado'])">${e("🖱")}Cursor: ${state.cursor}</button>
+          <button onclick="cycle('accent',['#5cc8ff','#9d7bff','#5fd08a','#e6c07b','#ff6b6b'])">${e("🎯")}Destaque</button>
+          <button onclick="cycle('prompt',['straw','minimal','rainbow'])">${e("💬")}Prompt: ${state.prompt}</button>
+          <button onclick="cycle('promptMode',['own','starship'])">${e("✨")}Prompt: ${state.promptMode==="starship"?"starship":"próprio"}</button>
+          <button onclick="cycle('lang',['pt','en'])">${e("🌐")}Idioma: ${state.lang}</button>
+          <button onclick="cycle('logo',['straw','obscure','termux','minimal','none','custom'])">${e("🖼")}Logo: ${state.logo}</button>
+          <button onclick="cycle('profile',['cell','tablet'])">${e("📱")}Perfil: ${state.profile}</button>
+        </div>
+        <div class="panel"><div class="panel-title">${e("👀")}prévia</div><div class="panel-body">
+          <div class="theme-prev" style="background:${t.bg};color:${t.fg};font-size:${state.fontSize-1}px">
+            <span style="color:${t.p1}">straw</span> <span style="color:${t.p2}">~</span> <span style="color:${t.p3}">$</span> echo "olá"
+          </div>
+        </div></div>
+        <div class="panel"><div class="panel-title">${e("🖼")}logo custom</div><div class="panel-body">
+          <textarea class="ascii" placeholder="Cole aqui seu ASCII art para o logo…" oninput="state.customLogo=this.value">${escapeHtml(state.customLogo)}</textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="small primary" onclick="useCustomLogo()" ${ro()?"disabled":""}>${e("✔")}Usar este logo</button>
+            <button class="small" onclick="state.logo='straw';render()">${e("↺")}Voltar ao padrão</button>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="group ${g["Comportamento"]?"":"closed"}">
+      <div class="group-head" onclick="toggleGroup('Comportamento')">
+        <span>${e("🧩")}Comportamento</span><span>${g["Comportamento"]?"▾":"▸"}</span>
+      </div>
+      <div class="group-body">
+        <div class="grid2">
+          <button onclick="cycle('editor',['nvim','micro','nano'])">${e("📝")}Editor: ${state.editor}</button>
+          <button onclick="cycle('scriptsDir',['~/Scripts','~/.config/strawdotez/scripts'])">${e("📂")}Scripts</button>
+          <button onclick="cycle('historySize',[1000,5000,10000,50000])">${e("📚")}Histórico</button>
+          <button onclick="cycle('logLevel',['info','debug','warn','error'])">${e("📊")}Log: ${state.logLevel}</button>
+          <button onclick="cycle('tabsStyle',['blocks','row'])">${e("🧱")}Abas: ${state.tabsStyle==="blocks"?"blocos":"linha"}</button>
+          <button onclick="toggle('autoBackup')">${e("💾")}Backup auto: ${state.autoBackup?"on":"off"}</button>
+          <button onclick="toggle('autoUpdate')">${e("🔄")}Auto update: ${state.autoUpdate?"on":"off"}</button>
+          <button onclick="toggle('notifications')">${e("🔔")}Notificações: ${state.notifications?"on":"off"}</button>
+          <button onclick="toggle('extraKeys')">${e("⌨")}Teclas extras: ${state.extraKeys?"on":"off"}</button>
+          <button onclick="toggle('hushlogin')">${e("🤫")}Hushlogin: ${state.hushlogin?"on":"off"}</button>
+          <button onclick="toggle('statusBar')">${e("📌")}Status bar: ${state.statusBar?"on":"off"}</button>
+        </div>
+      </div>
+    </div>
+    <div class="group ${g["Extras"]?"":"closed"}">
+      <div class="group-head" onclick="toggleGroup('Extras')">
+        <span>${e("🔧")}Extras</span><span>${g["Extras"]?"▾":"▸"}</span>
+      </div>
+      <div class="group-body">
+        <div class="grid2">
+          <button onclick="toggle('detalhado')">${e("🔍")}Detalhado: ${state.detalhado?"on":"off"}</button>
+          <button onclick="toggle('readOnly')">${e("🔒")}Somente leitura: ${state.readOnly?"on":"off"}</button>
+          <button onclick="toggleEmojis()">${e("🔣")}Emojis: ${state.emojis?"on":"off"}</button>
+          <button onclick="go('configlist')">${e("📋")}config list</button>
+          <button onclick="go('distro')">${e("🐧")}Distro</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-title">${e("🧩")}extras do shell (addons)</div><div class="panel-body">
+      <div class="hint">Addons do projeto (utils, net, ai) e os seus. Liga/desliga com um toque. Vale na próxima sessão.</div>
+      <div class="list" style="margin-top:8px">
+        ${state.addons.map((a,i)=>`
+          <div class="addon ${a.on?'on':'off'}">
+            <div class="txt">${e(a.on?"✅":"⬜")}${a.n}
+              <div class="sub">${a.src==="projeto"?"do projeto":"seu"} · ${a.on?"ligado":"desligado"}</div>
+              <div class="addon-cmds">${a.cmds.map(([c,f])=>`<b>${c}</b> — ${f}`).join("\n")}</div>
+            </div>
+            <button class="st" onclick="toggleAddon(${i})" ${ro()?"disabled":""}>${a.on?"ON":"OFF"}</button>
+          </div>`).join("")}
+        <div class="item" onclick="go('configAddons')"><span class="ico">${e("➕")}</span><div class="txt">Criar o meu<div class="sub">pede o nome e mostra o caminho</div></div><span class="accent">›</span></div>
+      </div>
+      <div class="hint warn-inline">Ao ligar/desligar, vale na próxima sessão.</div>
+    </div></div>
+    <div class="row">
+      <button class="ok" onclick="applyConfig()" ${ro()?"disabled":""}>${e("✔")}Aplicar</button>
+      <button onclick="back()">← Voltar</button>
+    </div>
+    ${statusBar("configurações — simulação")}
+  `;
+}
+function toggleGroup(name){ state.configGroups[name] = !state.configGroups[name]; render() }
+function useCustomLogo(){ if(!state.customLogo.trim()){toast("Cole um ASCII art primeiro");return} state.logo="custom"; toast("Logo custom aplicado (simulado)"); render() }
+function toggleEmojis(){ state.emojis=!state.emojis; toast(state.emojis?"Emojis ligados":"Emojis desligados"); render() }
+function toggle(key){ state[key]=!state[key]; if(key==="readOnly"){toast(state.readOnly?"Modo somente leitura ligado":"Modo somente leitura desligado")} render() }
+function cycle(key, opts){const i=opts.indexOf(state[key]); state[key]=opts[(i+1)%opts.length]; render()}
+function applyConfig(){ if(ro()){toast("Modo somente leitura");return} toast("Configurações aplicadas (simulado)"); logAdd("✓ configurações aplicadas (simulado)") }
+function toggleAddon(i){
+  if(ro()){toast("Modo somente leitura");return}
+  const a = state.addons[i];
+  a.on = !a.on;
+  logAdd(`✓ addon ${a.n} ${a.on?"ligado":"desligado"} (simulado)`);
+  toast(`${a.n} ${a.on?"ligado":"desligado"} (vale na próxima sessão)`);
+  render();
+}
+function viewConfigAddons(){
+  return `
+    ${head("criar addon")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("➕")}novo addon</div><div class="panel-body">
+      <div class="hint">Digite o nome do addon (sem .sh). O arquivo fica em ~/.config/strawdotez/addons/NOME.sh.</div>
+      <input class="pkg-search" placeholder="nome do addon" value="${escapeHtml(state.addonCreateName)}" oninput="state.addonCreateName=this.value" style="margin-top:8px">
+      <div class="kv" style="margin-top:8px"><span class="k">caminho</span><span class="v">~/.config/strawdotez/addons/${escapeHtml(state.addonCreateName||"NOME")}.sh</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="ok" onclick="createAddon()" ${ro()?"disabled":""}>${e("✔")}Criar</button>
+        <button onclick="back()">← Cancelar</button>
+      </div>
+    </div></div>
+    ${statusBar("criar addon — simulação")}
+  `;
+}
+function createAddon(){
+  const n = (state.addonCreateName||"").trim();
+  if(!n){ toast("Digite um nome"); return; }
+  state.addons.push({n, src:"seu", on:false, cmds:[]});
+  state.addonCreateName = "";
+  logAdd(`✓ addon criado: ${n} (simulado)`);
+  toast(`Addon criado (simulado): ~/.config/strawdotez/addons/${n}.sh`);
+  go("config");
+}
+
+/* ============================================================
+   Config list / Distro / Perfis / Update seletivo / Scripts
+   ============================================================ */
+function viewConfigList(){
+  return `
+    ${head("config list")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("📋")}configurações e origem</div><div class="panel-body">
+      <div class="hint">Mostra cada configuração e de onde ela veio (default, do dono ou sua).</div>
+    </div></div>
+    <div class="list">
+      ${state.configRows.map(r=>`
+        <div class="item">
+          <div class="txt">${r.k} = ${r.v}<div class="sub">origem: <span class="accent2">${r.src}</span></div></div>
+        </div>`).join("")}
+    </div>
+    ${statusBar("config list — simulação")}
+  `;
+}
+function viewDistro(){
+  const d = DISTROS[state.distro];
+  return `
+    ${head("distro detectada")}
+    <div class="panel"><div class="panel-title">${e("🐧")}ambiente</div><div class="panel-body">
+      <div class="kv"><span class="k">distro</span><span class="v">${state.distro}</span></div>
+      <div class="kv"><span class="k">gerenciador de pacotes</span><span class="v">${d.pkg}</span></div>
+      <div class="kv"><span class="k">Termux?</span><span class="v">${d.termux?"sim":"não"}</span></div>
+      <div class="kv"><span class="k">perfil</span><span class="v">${state.profile}</span></div>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("🚫")}o que foi pulado</div><div class="panel-body">
+      ${d.skipped.length? `<pre class="warn">${d.skipped.map(s=>"• "+s).join("\n")}</pre>` : `<div class="ok">nada pulado — tudo se aplica nesta distro.</div>`}
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("🔄")}simular outra distro</div><div class="panel-body">
+      <div class="grid2">
+        ${Object.keys(DISTROS).map(k=>`<button class="small ${state.distro===k?"primary":""}" onclick="setDistro('${k}')">${k}</button>`).join("")}
+      </div>
+      <div class="hint">Só simulação — o protótipo não detecta o sistema real.</div>
+    </div></div>
+    ${statusBar("distro — simulação")}
+  `;
+}
+function setDistro(d){ state.distro=d; toast("Distro simulada: "+d); logAdd("✓ distro simulada: "+d); render() }
+
+function viewProfiles(){
+  return `
+    ${head("perfis")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("🎚")}perfis de pacotes</div><div class="panel-body">
+      <div class="hint">Do repo: minimal, standard, developer. O comando real é <code>straw profiles install NOME</code> (não "apply").</div>
+    </div></div>
+    <div class="list">
+      ${state.profiles.map(p=>`
+        <div class="item">
+          <span class="ico">${e("🎚")}</span>
+          <div class="txt">${p.id}<div class="sub">${p.d}</div></div>
+          <div class="row" style="flex:0 0 auto;gap:4px">
+            <button class="small" onclick="previewProfile('${p.id}')">${e("👁")}Prévia</button>
+            <button class="small primary" onclick="previewProfile('${p.id}')" ${ro()?"disabled":""}>${e("⬇")}Instalar</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    ${state.profileConfirm?`<div class="panel"><div class="panel-title">${e("👁")}prévia do perfil</div><div class="panel-body">
+      <pre class="muted">${escapeHtml(state.profileConfirm.preview)}</pre>
+      <div class="confirm">Instalar o perfil <b>${state.profileConfirm.id}</b>? Simulado.</div>
+      <div class="row"><button class="ok small" onclick="confirmProfile()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button><button class="small" onclick="state.profileConfirm=null;render()">Cancelar</button></div>
+    </div></div>`:""}
+    ${statusBar("perfis — simulação")}
+  `;
+}
+function previewProfile(id){
+  const p = state.profiles.find(x=>x.id===id);
+  state.profileConfirm = {id:p.id, preview:`perfil: ${p.id}\n${p.d}\n\npacotes:\n${p.pkgs.map(x=>"  - "+x).join("\n")}\n\nComando que seria executado:\nstraw profiles install ${p.id}`};
+  render();
+}
+function confirmProfile(){
+  const id = state.profileConfirm.id; state.profileConfirm=null;
+  logAdd(`✓ perfil instalado: ${id} (simulado)`); toast("Perfil instalado (simulado): "+id); render();
+}
+
+/* ============================================================
+   Atualização seletiva — só comandos reais, com explicação
+   ============================================================ */
+const UPDATE_OPTIONS = [
+  {id:"update", cmd:"chezmoi update", d:"puxa e aplica as mudanças do repositório"},
+  {id:"apply",  cmd:"chezmoi apply",  d:"aplica o que já está no repositório local"},
+  {id:"diff",   cmd:"chezmoi diff",   d:"só mostra o que mudaria (não aplica)"},
+  {id:"update-straw", cmd:"straw update", d:"puxa e aplica pelo wrapper do straw"},
+  {id:"tools",  cmd:"straw tools",    d:"busca interativa de pacotes (Go)"},
+];
+function viewUpdate(){
+  const marked = state.updateMarked.size;
+  return `
+    ${head("atualização seletiva")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("⬆")}opções (comandos reais)</div><div class="panel-body">
+      <div class="hint">O chezmoi não tem "update --include". Aqui ficam só comandos que existem; cada um explica o que faz.</div>
+    </div></div>
+    <div class="list">
+      ${UPDATE_OPTIONS.map(o=>{
+        const on = state.updateMarked.has(o.id);
+        return `<div class="file-row ${on?'marked':''}" onclick="toggleUpdateOption('${o.id}')">
+          <div class="chk">${on?"✔":"○"}</div>
+          <div class="txt">${e("⬆")}<b>${o.cmd}</b><div class="sub">${o.d}</div></div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="row">
+      <button class="primary" onclick="previewUpdate()" ${marked?"":"disabled"}>${e("👁")}Prévia (${marked})</button>
+    </div>
+    ${state.updatePreview?`<div class="panel"><div class="panel-title">${e("👁")}prévia</div><div class="panel-body">
+      <pre class="muted">${escapeHtml(state.updatePreview)}</pre>
+      <div class="confirm">Confirmar? Simulado: nada será executado.</div>
+      <div class="row"><button class="ok small" onclick="confirmUpdate()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button><button class="small" onclick="state.updatePreview=null;render()">Cancelar</button></div>
+    </div></div>`:""}
+    ${statusBar("atualização seletiva — simulação")}
+  `;
+}
+function toggleUpdateOption(id){ if(state.updateMarked.has(id)) state.updateMarked.delete(id); else state.updateMarked.add(id); state.updatePreview=null; render() }
+function previewUpdate(){
+  const opts = UPDATE_OPTIONS.filter(o=>state.updateMarked.has(o.id));
+  state.updatePreview = opts.map(o=>`${o.cmd}\n  → ${o.d}`).join("\n\n");
+  render();
+}
+function confirmUpdate(){
+  const opts = UPDATE_OPTIONS.filter(o=>state.updateMarked.has(o.id));
+  state.updatePreview=null;
+  logAdd(`✓ atualização seletiva (simulado): ${opts.map(o=>o.id).join(", ")}`);
+  toast("Atualização simulada: "+opts.map(o=>o.id).join(", "));
+  render();
+}
+
+function viewScripts(){
+  return `
+    ${head("scripts próprios")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("📜")}~/Scripts e do projeto</div><div class="panel-body">
+      <div class="hint">Scripts reais do repo: sysinfo, ports, cleanup, backup-config. Rodar é sempre com confirmação.</div>
+    </div></div>
+    <div class="list">
+      ${state.scripts.map(s=>`
+        <div class="item">
+          <span class="ico">${e("📜")}</span>
+          <div class="txt">${s}<div class="sub">script do projeto (simulado)</div></div>
+          <div class="row" style="flex:0 0 auto;gap:4px">
+            <button class="small" onclick="toast('Ver script (simulado): ${s}')">${e("👁")}Ver</button>
+            <button class="small primary" onclick="toast('Rodar script (simulado): ${s}')" ${ro()?"disabled":""}>${e("▶")}Rodar</button>
+          </div>
+        </div>`).join("")}
+      <div class="item" onclick="toast('straw scripts new NOME (simulado)')"><span class="ico">${e("➕")}</span><div class="txt">Criar novo script<div class="sub">straw scripts new NOME</div></div><span class="accent">›</span></div>
+    </div>
+    ${statusBar("scripts — simulação")}
+  `;
+}
+
+/* ============================================================
+   Diff / Aplicar (cria item no Backup) / Desfazer
+   ============================================================ */
+function viewDiff(){
+  return `
+    ${head("ver o que muda")}
+    <div class="panel"><div class="panel-title">${e("👁")}diff simulado</div><div class="panel-body">
+      <pre><span class="dim">--- a/dot_bashrc.tmpl</span>
+<span class="dim">+++ b/dot_bashrc.tmpl</span>
+<span class="bad">- export EDITOR=vim</span>
+<span class="ok">+ export EDITOR=nvim</span>
+<span class="bad">- alias ll='ls -la'</span>
+<span class="ok">+ alias ll='eza -la'</span></pre>
+      <div class="confirm">Atenção: 2 arquivos já existem e serão sobrescritos (backup automático antes).</div>
+      <div class="hint">A TUI só chama <code>chezmoi diff</code>; não reimplementa o diff.</div>
+    </div></div>
+    <div class="row">
+      <button class="ok" onclick="applyStep()" ${ro()?"disabled":""}>${e("✔")}Aplicar agora</button>
+      <button onclick="back()">← Voltar</button>
+    </div>
+    ${statusBar("diff — simulação")}
+  `;
+}
+let backupSeq = 1;
+function applyStep(){
+  if(ro()){toast("Modo somente leitura");return}
+  const id = "backup-" + new Date().toISOString().slice(0,10) + "-" + String(backupSeq++).padStart(2,"0");
+  state.backups.unshift({id, when:new Date().toLocaleString("pt-BR"), files:3, note:"antes de aplicar"});
+  state.lastBackupId = id;
+  state.undoAvailable = true;
+  logAdd(`✓ backup criado: ${id} (simulado)`);
+  logAdd("✓ chezmoi apply (simulado)");
+  toast("Backup criado · aplicação simulada");
+  go("applied");
+}
+function viewApplied(){
+  return `
+    ${head("aplicado")}
+    <div class="panel"><div class="panel-title">${e("✅")}resultado</div><div class="panel-body">
+      <pre class="ok">✓ backup criado: ${state.lastBackupId}
+✓ chezmoi apply concluído (simulado)
+✓ 3 arquivos atualizados</pre>
+      <div class="kv"><span class="k">backup</span><span class="v">${state.lastBackupId}</span></div>
+      <div class="kv"><span class="k">desfazer</span><span class="v ok">disponível</span></div>
+    </div></div>
+    <div class="row">
+      <button class="warn" onclick="go('undo')" ${ro()?"disabled":""}>${e("↺")}Desfazer</button>
+      <button class="primary" onclick="go('backup')">${e("💾")}Ver backups</button>
+    </div>
+    ${statusBar("aplicação — simulação")}
+  `;
+}
+function viewUndo(){
+  return `
+    ${head("desfazer")}
+    <div class="panel"><div class="panel-title">${e("↺")}restaurar último backup</div><div class="panel-body">
+      <pre class="warn">Isto restaura o item criado pelo último "Aplicar".
+Backup: ${state.lastBackupId||"(nenhum)"}</pre>
+      <div class="confirm">Tem certeza? A ação é simulada, mas na vida real sobrescreve os arquivos atuais.</div>
+    </div></div>
+    <div class="row">
+      <button class="danger" onclick="undoConfirm()" ${ro()?"disabled":""}>${e("↺")}Restaurar backup</button>
+      <button onclick="back()">← Cancelar</button>
+    </div>
+    ${statusBar("desfazer — simulação")}
+  `;
+}
+function undoConfirm(){
+  if(ro()){toast("Modo somente leitura");return}
+  const id = state.lastBackupId;
+  if(id){
+    const idx = state.backups.findIndex(b=>b.id===id);
+    if(idx>=0) state.backups.splice(idx,1);
+  }
+  state.undoAvailable=false; state.lastBackupId=null;
+  logAdd("✓ backup restaurado (simulado)");
+  toast("Backup restaurado (simulado)");
+  go("home");
+}
+
+/* ============================================================
+   Atualizar — prévia e confirmação
+   ============================================================ */
+function askUpdate(){
+  if(ro()){toast("Modo somente leitura");return}
+  state.updateConfirm = true;
+  go("updateConfirm");
+}
+function viewUpdateConfirm(){
+  return `
+    ${head("atualizar")}
+    <div class="panel"><div class="panel-title">${e("⟳")}prévia</div><div class="panel-body">
+      <pre class="muted">Comando que seria executado:\n\nchezmoi update\n\n→ puxa as mudanças do repositório e aplica.</pre>
+      <div class="confirm">Confirmar atualização? Simulado.</div>
+      <div class="row">
+        <button class="ok" onclick="confirmUpdateRun()" ${ro()?"disabled":""}>${e("✔")}Confirmar</button>
+        <button onclick="back()">← Cancelar</button>
+      </div>
+    </div></div>
+    ${statusBar("atualizar — simulação")}
+  `;
+}
+function confirmUpdateRun(){
+  logAdd("✓ chezmoi update (simulado)");
+  toast("Atualização simulada");
+  go("status");
+}
+
+/* ============================================================
+   Ferramentas (tmux, nvim, lazygit — futuro) e SSH
+   ============================================================ */
+function viewTools(){
+  const owner = state.ownerConfig || OWNER_CONFIG;
+  const ownerApplied = state.ownerApplied;
+  return `
+    ${head("ferramentas")}
+    ${roBanner()}
+    <div class="panel"><div class="panel-title">${e("🪟")}tmux · neovim · lazygit</div><div class="panel-body">
+      <div class="hint">Estas ferramentas ainda não têm configuração no repositório. Marcadas como futuro.</div>
+      <div class="list" style="margin-top:8px">
+        ${state.toolsFuture.map(t=>`
+          <div class="item">
+            <span class="ico">${e("🪟")}</span>
+            <div class="txt">${t.n}<div class="sub">${t.d}</div></div>
+            <span class="badge future">futuro</span>
+          </div>`).join("")}
+      </div>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("🧬")}configs do dono do repositório</div><div class="panel-body">
+      <div class="hint" style="margin-bottom:8px">Não é aplicado automaticamente. Você escolhe se quer importar.</div>
+      <div class="kv"><span class="k">nome</span><span class="v">${owner.gitName}</span></div>
+      <div class="kv"><span class="k">e-mail</span><span class="v">${owner.gitEmail}</span></div>
+      <div class="kv"><span class="k">shell</span><span class="v">${owner.shell}</span></div>
+      <div class="kv"><span class="k">tema</span><span class="v">${owner.theme}</span></div>
+      <div class="kv"><span class="k">fonte</span><span class="v">${owner.font}</span></div>
+      <div class="kv"><span class="k">prompt</span><span class="v">${owner.prompt}</span></div>
+      <div class="kv"><span class="k">logo</span><span class="v">${owner.logo}</span></div>
+      <div class="kv"><span class="k">idioma</span><span class="v">${owner.lang}</span></div>
+      <div class="row" style="margin-top:10px">
+        <button class="small primary" onclick="importOwnerConfig()" ${(ownerApplied||ro())?"disabled":""}>${e("⬇")}Importar do dono</button>
+        <button class="small" onclick="toast('Prévia do que seria importado (simulado)')">${e("👁")}Prévia</button>
+      </div>
+      ${ownerApplied?`<div class="hint ok" style="margin-top:6px">✓ configurações do dono importadas (simulado)</div>`:""}
+    </div></div>
+    ${statusBar("ferramentas — simulação")}
+  `;
+}
+function importOwnerConfig(){
+  if(ro()){toast("Modo somente leitura");return}
+  const o=OWNER_CONFIG;
+  state.gitName=o.gitName; state.gitEmail=o.gitEmail; state.shell=o.shell;
+  state.theme=o.theme; state.font=o.font; state.prompt=o.prompt;
+  state.logo=o.logo; state.lang=o.lang; state.profile=o.profile;
+  state.ownerConfig=o; state.ownerApplied=true;
+  logAdd("✓ configs do dono importadas (simulado)");
+  toast("Configs do dono importadas (simulado)");
+  render();
+}
+function viewSsh(){
+  return `
+    ${head("chave SSH do GitHub")}
+    <div class="panel"><div class="panel-title">${e("🔑")}passo a passo</div><div class="panel-body">
+      <pre>1. ssh-keygen -t ed25519 -C "${state.gitEmail}"
+2. cat ~/.ssh/id_ed25519.pub
+3. Copie a chave e cole em GitHub → Settings → SSH keys
+4. ssh -T git@github.com   # testar</pre>
+      <div class="hint">Comandos apenas exibidos. Nada foi executado.</div>
+    </div></div>
+    <div class="row">
+      <button class="primary" onclick="toast('Copiar chave (simulado)')">${e("📋")}Copiar chave</button>
+      <button onclick="back()">← Voltar</button>
+    </div>
+    ${statusBar("SSH — simulação")}
+  `;
+}
+function viewUninstall(){
+  return `
+    ${head("desinstalar")}
+    <div class="panel"><div class="panel-title">${e("⚠")}atenção</div><div class="panel-body">
+      <pre class="bad">Isto remove o strawdotez e restaura os arquivos antigos
+a partir do backup automático mais recente.</pre>
+      <div class="kv"><span class="k">backup disponível</span><span class="v">${state.backups[0]?.id||"nenhum"}</span></div>
+    </div></div>
+    <div class="row">
+      <button class="danger" onclick="toast('Desinstalação simulada: arquivos antigos restaurados')" ${ro()?"disabled":""}>${e("🗑")}Desinstalar e restaurar</button>
+      <button onclick="back()">← Cancelar</button>
+    </div>
+    ${statusBar("desinstalar — simulação")}
+  `;
+}
+
+/* ============================================================
+   Go — build e distribuição
+   ============================================================ */
+function viewBuild(){
+  return `
+    ${head("Go — build e distribuição")}
+    <div class="panel"><div class="panel-title">${e("📊")}métricas</div><div class="panel-body">
+      <table class="table">
+        <tr><th>métrica</th><th>valor</th></tr>
+        <tr><td>tamanho do binário</td><td>não medido</td></tr>
+        <tr><td>tempo de abertura</td><td>não medido</td></tr>
+        <tr><td>uso de memória</td><td>não medido</td></tr>
+        <tr><td>bibliotecas</td><td>só a biblioteca padrão</td></tr>
+      </table>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("🛠")}compilar no Termux (opcional)</div><div class="panel-body">
+      <pre>pkg install golang
+go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw</pre>
+    </div></div>
+    <div class="panel"><div class="panel-title">${e("📦")}distribuir</div><div class="panel-body">
+      <pre>A release no GitHub publica straw-linux-ARCH.
+install.sh e straw update conferem o sha256.</pre>
+    </div></div>
+    ${statusBar("build — simulação")}
+  `;
+}
+
+/* ============================================================
+   Paleta
+   ============================================================ */
+const COMMANDS = [
+  {label:"Atualizar (chezmoi update)", action:"askUpdate"},
+  {label:"Ver o que muda (diff)", view:"diff"},
+  {label:"Aplicar (com backup)", action:"applyStep"},
+  {label:"Desfazer (restaurar backup)", view:"undo"},
+  {label:"Aba Status", view:"status"},
+  {label:"Aba Gerenciados (pastas)", view:"managed"},
+  {label:"Aba Fonte", view:"source"},
+  {label:"Loja — Pacotes", view:"store"},
+  {label:"Loja — Projetos", action:"storeProjetos"},
+  {label:"Sync do aparelho", view:"sync"},
+  {label:"Ferramentas da ferramenta", view:"strawtools"},
+  {label:"Configurações", view:"config"},
+  {label:"Extras do shell (addons)", action:"configAddons"},
+  {label:"Config list (origem)", view:"configlist"},
+  {label:"Distro detectada", view:"distro"},
+  {label:"Perfis", view:"profiles"},
+  {label:"Atualização seletiva", view:"update"},
+  {label:"Scripts próprios", view:"scripts"},
+  {label:"Backups", view:"backup"},
+  {label:"Ferramentas (tmux, nvim, lazygit)", view:"tools"},
+  {label:"Importar configs do dono", action:"importOwnerConfig"},
+  {label:"Chave SSH do GitHub", view:"ssh"},
+  {label:"Go — build e distribuição", view:"build"},
+  {label:"Desinstalar", view:"uninstall"},
+  {label:"Início", view:"home"},
+];
+function openPalette(){state.palette=true;state.paletteQuery="";render()}
+function closePalette(){state.palette=false;render()}
+function renderPalette(){
+  const q=state.paletteQuery.toLowerCase();
+  const list=COMMANDS.filter(c=>c.label.toLowerCase().includes(q));
+  return `<div class="palette">
+    <button class="small" style="margin-bottom:8px" onclick="closePalette()">✕ Fechar</button>
+    <input id="palette-input" placeholder="Digite um comando…" value="${state.paletteQuery}" oninput="paletteInput(this.value)" autofocus>
+    <div class="cmds">${list.map(c=>`<div class="cmd" onclick="runCmd('${c.view||''}','${c.action||''}')"><span>${e("▸")}${c.label}</span><span class="tag">${c.view||c.action}</span></div>`).join("")}${list.length===0?'<div class="muted" style="padding:8px">nenhum comando</div>':''}</div>
+  </div>`;
+}
+function paletteInput(v){state.paletteQuery=v;render();setTimeout(()=>{const i=$("palette-input");if(i){i.focus();i.setSelectionRange(v.length,v.length)}},0)}
+function runCmd(view,action){
+  state.palette=false;
+  if(action==="applyStep"){applyStep();return}
+  if(action==="askUpdate"){askUpdate();return}
+  if(action==="importOwnerConfig"){importOwnerConfig();return}
+  if(action==="storeProjetos"){state.storeSeg="projetos";go("store");return}
+  if(action==="configAddons"){go("config");return}
+  if(view){go(view)}
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
+const VIEWS={
+  home:viewHome, more:viewMore, status:viewStatus, managed:viewManagedFolders,
+  managedFolder:viewManagedFolder, source:viewSource, detail:viewDetail,
+  store:viewStore, sync:viewSync, backup:viewBackup,
+  configlist:viewConfigList, distro:viewDistro, profiles:viewProfiles,
+  update:viewUpdate, updateConfirm:viewUpdateConfirm, scripts:viewScripts,
+  diff:viewDiff, applied:viewApplied, undo:viewUndo,
+  config:viewConfig, configAddons:viewConfigAddons,
+  tools:viewTools, strawtools:viewStrawTools,
+  ssh:viewSsh, build:viewBuild, uninstall:viewUninstall,
+};
+function render(){
+  document.body.classList.toggle("wide", isWide());
+  renderTopTabs();
+  const s=$("screen");
+  s.innerHTML=(VIEWS[state.view]||viewHome)()+(state.palette?renderPalette():"");
+  $("term-title").textContent=`strawdotez — ${state.view} (simulação)`;
+  if(state.palette){setTimeout(()=>{const i=$("palette-input");if(i)i.focus()},0)}
+}
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape"){closePalette();return}
+  if((e.ctrlKey&&e.code==="Space")||e.key==="F6"||(e.ctrlKey&&e.key==="p")){e.preventDefault();state.palette?closePalette():openPalette();return}
+  if(isTyping(e)) return; /* ignora atalhos enquanto digita */
+  if(e.key==="?"){toast("Ajuda: use as abas em blocos ou Ctrl+P para a paleta")}
+  if(["1","2","3","4"].includes(e.key)&&["status","managed","managedFolder","source","detail"].includes(state.view)){
+    const map={"1":"status","2":"managed","3":"source"};
+    if(map[e.key]) go(map[e.key]);
+  }
+  if(e.key==="j"||e.key==="ArrowDown"){state.selected++;render()}
+  if(e.key==="k"||e.key==="ArrowUp"){state.selected=Math.max(0,state.selected-1);render()}
+});
+window.addEventListener("resize",()=>{
+  const w=window.innerWidth;
+  state.mode = w<520?"portrait": w<820?"landscape":"tablet";
+  render();
+});
+render();
+</script>
+</body>
+</html>
