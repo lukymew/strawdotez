@@ -36,7 +36,22 @@ func (a *App) headLines(top int) []string {
 	return []string{" " + a.Th.c("36", back) + "   " + a.Th.c("1;37", clip(title, a.W-cells(back)-5))}
 }
 
-// footerLines ocupa as últimas linhas: separação (se couber) e estado com Sair.
+// bar é uma barra de uma linha, como a de status do Neovim, mas discreta: só um
+// fundo um pouco diferente da tela, sem linhas em volta.
+func (t Theme) bar(line string, w int) string {
+	if !t.Color {
+		return line
+	}
+	code := t.Palette.bar
+	if code == "" {
+		code = "48;5;234"
+	}
+	bg := "\x1b[" + code + "m"
+	pad := strings.Repeat(" ", max(w-cells(plain(line)), 0))
+	return bg + strings.ReplaceAll(line, "\x1b[0m", "\x1b[0m"+bg) + pad + "\x1b[0m"
+}
+
+// footerLines é a última linha: estado e Sair.
 func (a *App) footerLines(y int) []string {
 	quit := "[ " + a.D.M("quit_btn") + " ]"
 	x := a.W - cells(quit) - 1
@@ -44,20 +59,17 @@ func (a *App) footerLines(y int) []string {
 	if !a.hasHead() { // sem a linha do título, o Voltar fica aqui
 		back := "← " + a.D.M("ui_back")
 		a.zones = append(a.zones, zone{1, 1 + cells(back), y, "back"})
-		return []string{" " + a.Th.c("36", back) + strings.Repeat(" ", max(x-1-cells(back), 1)) + a.Th.c("31", quit)}
+		return []string{a.Th.bar(" "+a.Th.c("36", back)+strings.Repeat(" ", max(x-1-cells(back), 1))+a.Th.c("31", quit), a.W)}
 	}
 	state := fill(a.Th.label(a.statusText()), max(x-2, 0))
-	return []string{" " + a.Th.c("2", state) + " " + a.Th.c("31", quit)}
+	return []string{a.Th.bar(" "+a.Th.c("2", state)+" "+a.Th.c("31", quit), a.W)}
 }
 
 func (a *App) footerHeight() int {
-	switch {
-	case !a.hasFooter():
-		return 0
-	case a.H >= 16:
-		return 2
+	if a.hasFooter() {
+		return 1
 	}
-	return 1
+	return 0
 }
 
 func (a *App) statusText() string {

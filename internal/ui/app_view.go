@@ -49,10 +49,10 @@ func (a *App) View() string {
 		lines = append(lines, "", " "+a.Th.c("1;33", label))
 	}
 	if a.Tab == 0 && a.statusBar() {
-		for len(lines) < a.H-2 {
+		for len(lines) < a.H-1 {
 			lines = append(lines, "")
 		}
-		lines = append(lines[:a.H-2], a.viewStatus()...)
+		lines = append(lines[:a.H-1], a.viewStatus())
 	}
 	if a.hasFooter() && !compact {
 		end := max(a.bottom(), 0)
@@ -60,18 +60,18 @@ func (a *App) View() string {
 			lines = append(lines, "")
 		}
 		lines = lines[:end]
-		if a.footerHeight() == 2 {
-			lines = append(lines, rule)
-		}
 		lines = append(lines, a.footerLines(len(lines))...)
 	}
 	for len(lines) < a.H {
 		lines = append(lines, "")
 	}
 	// nunca passar da altura: a tela rolaria e o toque cairia no lugar errado
-	lines = a.frameLines(lines[:max(a.H, 1)])
-	for i := range lines {
-		lines[i] = a.Th.paint(lines[i], a.W+2*a.pad)
+	lines = lines[:max(a.H, 1)]
+	for i, l := range lines {
+		if l == rule {
+			l = a.Th.c("90", strings.Repeat("─", a.W))
+		}
+		lines[i] = a.Th.paint(l, a.W)
 	}
 	return strings.Join(lines, "\n")
 }

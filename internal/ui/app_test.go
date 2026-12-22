@@ -123,8 +123,8 @@ func TestVoltarESairEmTodasAsAbas(t *testing.T) {
 	}
 }
 
-// Com a borda, nada passa do tamanho da tela e o toque continua no lugar.
-func TestBorda(t *testing.T) {
+// A barra de cima é a primeira linha: não há moldura em volta.
+func TestSemMoldura(t *testing.T) {
 	for _, size := range [][2]int{{44, 24}, {46, 40}, {80, 45}, {120, 30}} {
 		for i := range appTabs {
 			a := newApp(10, 10)
@@ -132,11 +132,11 @@ func TestBorda(t *testing.T) {
 			a.Resize(size[0], size[1])
 			a.show(i)
 			lines := strings.Split(a.View(), "\n")
-			if a.pad != 1 || len(lines) != size[1] || !strings.HasPrefix(lines[0], "╭") {
-				t.Fatalf("%v %s: %d linhas\n%s", size, a.ID(), len(lines), a.View())
+			if len(lines) != size[1] || !strings.Contains(lines[0], "strawdotez") {
+				t.Fatalf("%v %s: %d linhas, topo %q", size, a.ID(), len(lines), lines[0])
 			}
 			for _, l := range lines {
-				if cells(l) != size[0] {
+				if cells(l) > size[0] {
 					t.Fatalf("%v %s: largura %d: %q", size, a.ID(), cells(l), l)
 				}
 			}

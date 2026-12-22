@@ -5,6 +5,8 @@ type Palette struct {
 	ID, Name string
 	colors   map[string]string // código ANSI padrão -> código do tema
 	base     string            // fundo e texto da tela inteira ("" = os do terminal)
+	screen   string            // cor do fundo para o terminal todo ("#rrggbb"; "" = a dele)
+	bar      string            // fundo da barra de baixo ("" = cinza bem escuro)
 }
 
 func rgb(r, g, b string) string { return "38;2;" + r + ";" + g + ";" + b }
@@ -22,6 +24,7 @@ func palette(id, name, title, accent, group, ok, sel string) Palette {
 func prototype() Palette {
 	accent := rgb("92", "200", "255")
 	return Palette{ID: "straw", Name: "Protótipo",
+		bar: "48;2;20;28;37", screen: "#0e141b",
 		base: rgb("215", "224", "234") + ";48;2;14;20;27",
 		colors: map[string]string{
 			"36": accent, "1;36": "1;" + accent, "1;33": "1;" + accent,

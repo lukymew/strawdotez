@@ -124,13 +124,13 @@ func (a *App) Update(k Key) Action {
 		a.show((a.Tab + 1) % len(appTabs))
 		return ActNone
 	case KClick:
-		for _, z := range a.zones { // as zonas já estão em coordenadas da tela toda
+		for _, z := range a.zones {
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
 				return a.tap(z.id)
 			}
 		}
-		if y := k.Y - a.pad - a.top(); a.compactStore() && y >= 0 {
-			k.X, k.Y = k.X-a.pad, y
+		if y := k.Y - a.top(); a.compactStore() && y >= 0 {
+			k.Y = y
 			return a.compactKey(k)
 		}
 		return ActNone

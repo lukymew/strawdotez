@@ -90,8 +90,7 @@ func (a *App) tabBar() []string {
 	var lines []string
 	cw := a.cellWidth()
 	if a.titleBar() {
-		lines = append(lines, " "+a.Th.c("31", "●")+" "+a.Th.c("33", "●")+" "+a.Th.c("32", "●")+
-			a.Th.c("2", center("strawdotez — "+a.screenName(), a.W-8)), rule)
+		lines = append(lines, a.Th.c("2", center("strawdotez — "+a.screenName(), a.W)), rule)
 	}
 	for _, row := range a.barRows() {
 		if a.boxedTabs() {

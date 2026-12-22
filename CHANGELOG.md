@@ -6,7 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- The menu follows the prototype: a frame with a title bar, ten tabs with icons, separators, "Back" and a title on each screen.
+- The menu follows the prototype: a title bar, a thin status bar at the bottom, the theme background covering the whole Termux window, ten tabs with icons, separators, "Back" and a title on each screen.
 - Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.
 - Store: Packages (search, areas, preview before installing) and Projects (curated GitHub list or URL, preview before cloning).
 

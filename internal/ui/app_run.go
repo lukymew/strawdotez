@@ -44,7 +44,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	for {
 		act, err := loop(fd,
 			func(w, h int) bool {
-				if sw, sh := a.screen(); w == sw && h == sh {
+				if w == a.W && h == a.H {
 					return false
 				}
 				a.Resize(w, h)
@@ -60,7 +60,8 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 					paused, pause = a.Tools, keyboardPause(a.Tools, time.Now)
 				}
 				return pause()
-			})
+			},
+			func() string { return a.Th.screenColor() })
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1

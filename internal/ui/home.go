@@ -210,7 +210,7 @@ func (a *App) viewHome(top int) []string {
 	}
 	room := a.bottom() - top
 	if a.statusBar() {
-		room -= 2
+		room--
 	}
 
 	var info []string
@@ -270,12 +270,12 @@ func prefix(lines []string) []string {
 // statusBar: o rodapé do Início, quando há altura.
 func (a *App) statusBar() bool { return a.H >= 24 }
 
-func (a *App) viewStatus() []string {
+func (a *App) viewStatus() string {
 	line := a.Info.Env
 	if a.Config != nil && a.Info.Env == "Termux" {
 		line += " · shell: " + a.setting("shell")
 	}
-	return []string{rule, a.Th.c("2", " "+clip(line, a.W-2))}
+	return a.Th.bar(a.Th.c("2", " "+clip(line, a.W-2)), a.W)
 }
 
 // homeID lê o botão tocado numa zona do Início.

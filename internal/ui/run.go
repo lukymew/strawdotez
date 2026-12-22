@@ -75,7 +75,8 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 		},
 		func() string { return View(m, d, th) },
 		m.Update,
-		keyboardPause(m, time.Now))
+		keyboardPause(m, time.Now),
+		th.screenColor)
 }
 
 // OpenFunc é chamada quando o usuário escolhe um item da tela inicial (tools, profiles, ...).
@@ -141,14 +142,14 @@ func frame(view, prev string, wipe bool, w, height int) string {
 // loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
 // resize recebe o tamanho atual e diz se a tela precisa ser redesenhada.
 // O defer garante que o terminal volta ao normal mesmo se houver um pânico.
-func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action, touch func() bool) (act Action, err error) {
+func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action, touch func() bool, color func() string) (act Action, err error) {
 	old, err := MakeRaw(fd)
 	if err != nil {
 		return ActQuit, err
 	}
 	fmt.Print("\x1b[?1049h\x1b[?25l") // tela alternativa e cursor escondido
 	defer func() {
-		fmt.Print(mouseOff + "\x1b[?25h\x1b[?1049l")
+		fmt.Print(mouseOff + screenReset + "\x1b[?25h\x1b[?1049l")
 		Restore(fd, old)
 	}()
 
@@ -161,7 +162,8 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 	buf := make([]byte, 1024)
 	var pending []byte // sequência de mouse ainda incompleta
 	draw, wipe, mouseActive := true, true, false
-	var shown string // o que está na tela agora
+	var shown string   // o que está na tela agora
+	var painted string // fundo pedido ao terminal (o tema pode mudar no menu)
 	var sw, sh int
 	allowMouse := os.Getenv("STRAW_NO_MOUSE") != "1"
 	for {
@@ -179,6 +181,10 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 		if draw {
 			if w != sw || h != sh {
 				shown, sw, sh = "", w, h
+			}
+			if c := color(); c != painted {
+				fmt.Print(c)
+				painted = c
 			}
 			view := render()
 			fmt.Print(frame(view, shown, wipe, w, h))

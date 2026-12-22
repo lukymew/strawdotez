@@ -4,6 +4,9 @@ import "strings"
 
 // Peças visuais do protótipo: caixas com borda arredondada e título.
 
+// rule marca uma linha de separação; View a desenha na largura da tela.
+const rule = "\x00"
+
 // center centraliza s em w colunas.
 func center(s string, w int) string {
 	s = clip(s, w)
