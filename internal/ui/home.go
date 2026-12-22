@@ -23,19 +23,19 @@ var HomeItems = []HomeItem{
 }
 
 type homeButton struct {
-	id, key, sub, color string
-	ask                 bool // muda arquivos: pede um segundo toque
+	id, key, color string
+	ask            bool // muda arquivos: pede um segundo toque
 }
 
 // homeButtons são os botões da aba Início; os quatro primeiros são os principais.
 var homeButtons = []homeButton{
-	{"update", "menu_update", "sub_update", "36", true},
-	{"diff", "menu_diff", "sub_diff", "37", false},
-	{"apply", "menu_apply", "sub_apply", "32", true},
-	{"undo", "menu_undo", "sub_undo", "33", true},
-	{"tools", "btn_tools", "", "37", false},
-	{"about", "btn_about", "", "37", false},
-	{"quit", "quit", "", "31", false},
+	{"update", "menu_update", "36", true},
+	{"diff", "menu_diff", "37", false},
+	{"apply", "menu_apply", "32", true},
+	{"undo", "menu_undo", "33", true},
+	{"tools", "btn_tools", "37", false},
+	{"about", "btn_about", "37", false},
+	{"quit", "quit", "31", false},
 }
 
 const mainButtons = 4
@@ -63,9 +63,8 @@ func (a *App) homeZone(x, y, w, h int, id string) {
 	}
 }
 
-// cards desenha os botões em duas colunas (principais) e três (os outros).
-// sub mostra a explicação de cada botão principal.
-func (a *App) cards(top, x, w int, sub, tall bool) []string {
+// cards desenha os botões baixos: duas colunas (principais) e três (os outros).
+func (a *App) cards(top, x, w int) []string {
 	var lines []string
 	row := func(ids []int, cw int) {
 		var cols [][]string
@@ -77,9 +76,6 @@ func (a *App) cards(top, x, w int, sub, tall bool) []string {
 			border := borderOf(color)
 			if i == a.Cursor {
 				color, border = "1;33", "1;33"
-			}
-			if sub && i < mainButtons {
-				text = append(text, center(a.D.M(b.sub), cw-4))
 			}
 			if a.confirm == b.id {
 				text[0] = center(a.D.M("confirm_btn"), cw-4)
@@ -100,15 +96,9 @@ func (a *App) cards(top, x, w int, sub, tall bool) []string {
 			lines = append(lines, line)
 		}
 	}
-	if tall { // um botão por linha, como o protótipo no celular
-		for i := range mainButtons {
-			row([]int{i}, w-2)
-		}
-	} else {
-		cw := (w - 2) / 2
-		row([]int{0, 1}, cw)
-		row([]int{2, 3}, cw)
-	}
+	cw := (w - 2) / 2
+	row([]int{0, 1}, cw)
+	row([]int{2, 3}, cw)
 	row([]int{4, 5, 6}, (w-2)/3)
 	return lines
 }
@@ -152,14 +142,13 @@ func (a *App) setting(key string) string {
 	return v
 }
 
-// deviceRows são as linhas do painel do aparelho.
+// deviceRows é a linha do painel do aparelho.
 func (a *App) deviceRows(w int) []string {
-	rows := []string{a.Th.pair(w, a.D.M("home_system"), a.Info.Env)}
+	parts := []string{a.Info.Env}
 	if a.Config != nil && a.Info.Env == "Termux" {
-		rows = append(rows, a.Th.pair(w, "shell", a.setting("shell")),
-			a.Th.pair(w, a.D.M("home_profile"), a.setting("device")))
+		parts = append(parts, a.setting("shell"), a.setting("device"))
 	}
-	return rows
+	return []string{a.Th.c("37", center(strings.Join(parts, " · "), w))}
 }
 
 // flat é o plano B para telas pequenas: um botão por linha, rolando até o cursor.
@@ -245,12 +234,8 @@ func (a *App) viewHome(top int) []string {
 	}
 	var buttons []string
 	switch {
-	case w >= 38 && left >= 19:
-		buttons = a.cards(start, x, w, true, true)
-	case w >= 38 && left >= 11:
-		buttons = a.cards(start, x, w, true, false)
 	case w >= 38 && left >= 9:
-		buttons = a.cards(start, x, w, false, false)
+		buttons = a.cards(start, x, w)
 	case w >= 22 && left >= 3*len(homeButtons): // tela estreita e alta: uma coluna
 		buttons = a.column(start, x, w)
 	default:
