@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/lukymew/strawdotez/internal/app"
@@ -48,4 +49,25 @@ func TestAbaConfig(t *testing.T) {
 			t.Fatal("mais opções")
 		}
 	}
+}
+
+// Na Config não há caixas; o toque vale nas três linhas de cada opção.
+func TestConfigSemCaixas(t *testing.T) {
+	a := newApp(60, 40)
+	a.Config = &fakeCfg{"pt"}
+	tapOn(t, a, "Config")
+	lines := strings.Split(a.View(), "\n")
+	for y, l := range lines {
+		if strings.Contains(l, "cfg_lang") {
+			if strings.ContainsAny(lines[y-1]+l+lines[y+1], "╭╮╰╯│") {
+				t.Fatalf("com caixa:\n%s", a.View())
+			}
+			a.Update(Key{Kind: KClick, X: 10, Y: y + 1})
+			if a.cfg.key != "lang" {
+				t.Fatal("a linha de baixo também deveria abrir a opção")
+			}
+			return
+		}
+	}
+	t.Fatalf("sem a opção:\n%s", a.View())
 }
