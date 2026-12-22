@@ -41,6 +41,7 @@ var configKeys = []struct{ key, group, icon string }{
 	{"shell", "look", "🐚"}, {"theme", "look", "🎨"}, {"font", "look", "🔤"},
 	{"logo", "look", "🌄"}, {"prompt", "look", "💬"}, {"lang", "look", "🌐"},
 	{"device", "look", "📱"}, {"banner", "behavior", "📢"}, {"hushlogin", "behavior", "🤫"},
+	{"keyboard", "behavior", "🔠"},
 }
 
 // value mostra o valor de uma opção em texto legível.

@@ -16,7 +16,7 @@ func TestConfig(t *testing.T) {
 	if c.Get("lang") != "pt" || c.Get("shell") != "bash" {
 		t.Fatal(c.Get("lang"), c.Get("shell"))
 	}
-	for _, kv := range [][2]string{{"lang", "en"}, {"shell", "zsh"}, {"banner", "false"}} {
+	for _, kv := range [][2]string{{"lang", "en"}, {"shell", "zsh"}, {"banner", "false"}, {"keyboard", "true"}} {
 		if err := c.Apply(map[string]string{kv[0]: kv[1]}); err != nil || c.Get(kv[0]) != kv[1] {
 			t.Fatal(kv, err, get(toml))
 		}
@@ -25,7 +25,10 @@ func TestConfig(t *testing.T) {
 	if !strings.Contains(s, "banner = false") || !strings.Contains(s, "command = \"micro\"") || strings.Index(s, "shell") > strings.Index(s, "[edit]") {
 		t.Fatalf("arquivo errado:\n%s", s)
 	}
-	if len(ran) != 3 || ran[0] != "chezmoi apply" {
+	if !strings.Contains(get(toml), "keyboard = true") {
+		t.Fatal("keyboard sem aspas:", get(toml))
+	}
+	if len(ran) != 4 || ran[0] != "chezmoi apply" {
 		t.Fatal(ran)
 	}
 	if list, _ := b.List(); len(list) == 0 {

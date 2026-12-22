@@ -28,15 +28,15 @@ func (c *Config) share() string { return filepath.Join(c.Home, ".local", "share"
 // Keys são as opções que fazem sentido no ambiente.
 func (c *Config) Keys() []string {
 	if c.Env == "termux" {
-		return []string{"lang", "shell", "theme", "font", "logo", "prompt", "device", "banner", "hushlogin"}
+		return []string{"lang", "shell", "theme", "font", "logo", "prompt", "device", "banner", "hushlogin", "keyboard"}
 	}
 	return []string{"lang", "prompt"}
 }
 
 var defaults = map[string]string{"shell": "bash", "font": "default", "theme": "default",
-	"prompt": "default", "logo": "obscure", "device": "cell", "banner": "true", "hushlogin": "true"}
+	"prompt": "default", "logo": "obscure", "device": "cell", "banner": "true", "hushlogin": "true", "keyboard": "false"}
 
-func isBool(key string) bool { return key == "banner" || key == "hushlogin" }
+func isBool(key string) bool { return key == "banner" || key == "hushlogin" || key == "keyboard" }
 
 // dataLines devolve as linhas do arquivo e o intervalo [início, fim) da seção [data].
 func dataLines(content string) (lines []string, start, end int) {
@@ -105,7 +105,7 @@ func (c *Config) Options(key string) []Option {
 		return plainOptions("cell", "tablet")
 	case "prompt":
 		return plainOptions("default", "starship")
-	case "banner", "hushlogin":
+	case "banner", "hushlogin", "keyboard":
 		return plainOptions("true", "false")
 	case "theme":
 		return c.tsv("themes.tsv")

@@ -8,6 +8,8 @@ set -euo pipefail
 {{- $font := index . "font" | default "default" }}
 # fonte escolhida: {{ $font }}{{ range .fonts }}{{ if and (eq .id $font) (hasKey . "sha256") }} {{ .sha256 }}{{ end }}{{ end }}
 
+# teclado ao abrir: {{ index . "keyboard" | default false }}
+
 profile="$HOME/.termux/termux.properties.{{ .device }}"
 active="$HOME/.termux/termux.properties"
 applied="$HOME/.local/share/strawdotez/properties.applied"
@@ -25,8 +27,12 @@ if [ -f "$profile" ]; then
         fi
     fi
     cp "$profile" "$active"
+{{- if index . "keyboard" }}
+    # straw config: subir o teclado assim que o Termux abre
+    sed -i 's/^hide-soft-keyboard-on-startup *=.*/hide-soft-keyboard-on-startup = false/' "$active"
+{{- end }}
     mkdir -p "$(dirname "$applied")"
-    cp "$profile" "$applied"
+    cp "$active" "$applied"
 fi
 
 {{- $theme := index . "theme" | default "default" }}

@@ -53,6 +53,7 @@
 {{- $prompt := index . "prompt" | default "default" -}}
 {{- $logo := index . "logo" | default "obscure" -}}
 {{- $addonsOff := index . "addons_off" | default "" -}}
+{{- $keyboard := index . "keyboard" | default false -}}
 
 [data]
     target = {{ $target | quote }}
@@ -68,3 +69,4 @@
     addons_off = {{ $addonsOff | quote }}
     banner = {{ $banner }}
     hushlogin = {{ $hush }}
+    keyboard = {{ $keyboard }}
