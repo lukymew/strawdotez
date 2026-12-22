@@ -51,7 +51,7 @@ func TestAbaConfig(t *testing.T) {
 	}
 }
 
-// Na Config não há caixas; as opções ficam próximas, com duas linhas de toque.
+// Na Config não há caixas; uma opção por linha, sem espaço entre elas.
 func TestConfigSemCaixas(t *testing.T) {
 	a := newApp(60, 40)
 	a.Config = &fakeCfg{"pt"}
@@ -59,12 +59,12 @@ func TestConfigSemCaixas(t *testing.T) {
 	lines := strings.Split(a.View(), "\n")
 	for y, l := range lines {
 		if strings.Contains(l, "cfg_lang") {
-			if strings.ContainsAny(l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+2], "cfg_menu_theme") {
+			if strings.ContainsAny(l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+1], "cfg_menu_theme") {
 				t.Fatalf("com caixa:\n%s", a.View())
 			}
-			a.Update(Key{Kind: KClick, X: 10, Y: y + 1})
+			a.Update(Key{Kind: KClick, X: 10, Y: y})
 			if a.cfg.key != "lang" {
-				t.Fatal("a linha de baixo também deveria abrir a opção")
+				t.Fatal("a linha toda deveria abrir a opção")
 			}
 			return
 		}

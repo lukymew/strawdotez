@@ -31,8 +31,8 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 	return a.window(p, top)
 }
 
-// openList é a lista da Config: sem caixas, cada item com duas linhas de altura para
-// o dedo, e o escolhido com o fundo forte. Em tela baixa, vira a lista comum.
+// openList é a lista da Config: sem caixas, um item por linha, sem espaço entre eles,
+// e o escolhido com o fundo forte. Em tela baixa, vira a lista comum.
 func (a *App) openList(top int, msg string, labels []string, cursor int) []string {
 	if a.H < 16 {
 		return a.listView(top, msg, labels, cursor)
@@ -49,7 +49,7 @@ func (a *App) openList(top int, msg string, labels []string, cursor int) []strin
 			text = a.Th.c("37", text)
 		}
 		b := block{
-			lines: []string{" " + text, ""},
+			lines: []string{" " + text},
 			focus: i == cursor,
 		}
 		for y := range b.lines {
