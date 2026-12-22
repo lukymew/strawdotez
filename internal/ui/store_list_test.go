@@ -82,3 +82,11 @@ type fakeSettings struct{}
 func (fakeSettings) Keys() []string              { return nil }
 func (fakeSettings) Get(string) string           { return "" }
 func (fakeSettings) Options(string) []app.Option { return nil }
+
+func TestAreaPequena(t *testing.T) {
+	a := newApp(45, 40)
+	a.activate("store")
+	if !strings.Contains(a.View(), "ᶜˡⁱ") || !strings.Contains(a.View(), "ⁿᵉᵗ") {
+		t.Fatalf("a área do pacote deveria ser pequena:\n%s", a.View())
+	}
+}
