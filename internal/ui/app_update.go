@@ -198,8 +198,9 @@ func (a *App) listKey(k Key, n int, choose func(int) Action) Action {
 	return ActNone
 }
 
-// compactStore: com o teclado aberto e a tela baixa, a Loja vira a lista enxuta.
-func (a *App) compactStore() bool { return a.packages() && a.H < 16 }
+// compactStore: com o teclado aberto (ou tela baixa) os Pacotes viram a lista enxuta,
+// com a busca no alto; sem isso as abas empurram o campo para fora da tela.
+func (a *App) compactStore() bool { return a.packages() && (a.H < 16 || a.keyboardOpen()) }
 
 func (a *App) compactKey(k Key) Action {
 	switch act := a.Tools.Update(k); act {

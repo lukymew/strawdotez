@@ -28,6 +28,7 @@ type App struct {
 	Th     Theme
 	Info   AppInfo
 	W, H   int
+	fullH  int // maior altura já vista nesta largura (tela sem o teclado)
 	Tab    int
 	Cursor int    // botão da aba Início
 	Tools  *Model // nil até a aba Ferr. ser aberta
@@ -65,10 +66,10 @@ func (a *App) inTools() bool { return a.ID() == "store" && a.sub == "" && a.Tool
 
 func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 
-// top é quantas linhas as abas ocupam. Com pouca altura elas somem na lista de
-// pacotes, para sobrar espaço (o botão Voltar continua lá).
+// top é quantas linhas as abas ocupam. Com o teclado aberto ou pouca altura elas
+// somem na lista de pacotes, para sobrar espaço (o botão Voltar continua lá).
 func (a *App) top() int {
-	if a.inTools() && a.H < 14 {
+	if a.compactStore() || a.inTools() && a.H < 14 {
 		return 0
 	}
 	return a.barHeight()
@@ -77,8 +78,18 @@ func (a *App) top() int {
 // bodyHeight é o que sobra abaixo das abas.
 func (a *App) bodyHeight() int { return max(a.H-a.top(), 1) }
 
+// keyboardRows: quantas linhas a tela precisa perder para ser o teclado, e não só
+// uma fileira de botões do Termux.
+const keyboardRows = 8
+
+func (a *App) keyboardOpen() bool { return a.fullH-a.H >= keyboardRows }
+
 // Resize guarda o novo tamanho da tela.
 func (a *App) Resize(w, h int) {
+	if w != a.W { // girou o aparelho ou mudou o zoom
+		a.fullH = 0
+	}
+	a.fullH = max(a.fullH, h)
 	a.W, a.H = w, h
 	if a.Tools != nil {
 		a.Tools.W, a.Tools.H = a.W, a.bodyHeight()
