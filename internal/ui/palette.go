@@ -15,7 +15,7 @@ func palette(id, name, title, accent, group, ok, sel string) Palette {
 	return Palette{ID: id, Name: name, colors: map[string]string{
 		"1;36": "1;" + title, "36": title,
 		"33": accent, "1;33": "1;" + accent,
-		"1;35": "1;" + group, "32": ok, "35": group, "7;35": "1;7;" + group,
+		"1;35": "1;" + group, "32": ok, "35": group,
 		"7": "38;2;0;0;0;48;2;" + sel,
 	}}
 }
@@ -30,7 +30,7 @@ func prototype() Palette {
 			"36": accent, "1;36": "1;" + accent, "1;33": "1;" + accent,
 			"37": rgb("215", "224", "234"), "2": rgb("123", "138", "154"),
 			"90": rgb("42", "54", "68"), "1;35": "1;" + rgb("157", "123", "255"),
-			"35": rgb("157", "123", "255"), "7;35": "1;" + rgb("14", "20", "27") + ";48;2;157;123;255",
+			"35": rgb("157", "123", "255"),
 			"32": rgb("95", "208", "138"), "33": rgb("230", "192", "123"), "31": rgb("255", "107", "107"),
 			"7": "1;" + accent + ";48;2;27;42;58",
 		}}

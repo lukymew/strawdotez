@@ -152,8 +152,8 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		// na Config e no Backup o dedo leva o destaque junto, como no Início; o resto só rola
-		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" {
+		// na Config, no Backup e nos Pacotes o dedo leva o destaque junto, como no Início; o resto só rola
+		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && !(a.packages() && a.sub == "") {
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step

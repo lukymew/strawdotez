@@ -87,9 +87,9 @@ func (a *App) searchPanel(p *page) {
 		if x+cells(chip) > w && x > 0 {
 			flush()
 		}
-		color := "35" // roxo; a área escolhida fica com o fundo roxo
+		color := "2"
 		if g == m.Area {
-			color = "7;35"
+			color = "1;36"
 		}
 		zones = append(zones, zone{3 + x, 3 + x + cells(chip), 1 + len(body), "area:" + g})
 		line += a.Th.c(color, chip) + " "
@@ -109,8 +109,7 @@ func (a *App) viewPackages(p *page) {
 	vis := m.Visible()
 	for i, e := range vis {
 		head := a.Th.checkMark(m.Installed[e.Pkg], m.Marked[e.Pkg]) + " " + a.Th.label("📦 ") + e.Pkg
-		head = fill(head, max(a.W-9-cells(e.Group), 0)) + " " + e.Group
-		a.card(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, head, "  "+e.Label())
+		a.pkgRow(p, i, head, e.Group, e.Label())
 	}
 	if len(vis) == 0 {
 		a.hint(p, a.D.M("no_pkg"))
@@ -127,6 +126,40 @@ func (a *App) viewPackages(p *page) {
 	if a.shop.preview {
 		a.confirmPanel(p, a.Info.Manager+" "+strings.Join(m.MarkedList(), " "))
 	}
+}
+
+// pkgRow é uma linha da lista, sem caixa: nome e área. Só a escolhida fica
+// destacada e mostra a descrição.
+func (a *App) pkgRow(p *page, i int, head, area, desc string) {
+	w := a.W - 2
+	on := i == a.Tools.Cursor
+	color := "37"
+	if on {
+		color = "7"
+	}
+	name := fill(" "+head, max(w-cells(area)-2, 0))
+	b := block{focus: on, lines: []string{" " + a.Th.c(color, name) + " " + a.Th.c("35", area)}}
+	if on {
+		b.lines = append(b.lines, " "+a.Th.c("2", fill("     "+a.Th.label(desc), w)))
+	}
+	for y := range b.lines {
+		b.zones = append(b.zones, zone{1, 1 + w, y, "pkg:" + strconv.Itoa(i)})
+	}
+	p.add(b)
+}
+
+// swipePackages: o dedo leva o destaque de pacote em pacote, como no Início. Nas
+// pontas, a página rola para mostrar a busca (em cima) ou os botões (embaixo).
+func (a *App) swipePackages(k Key) {
+	m, step := a.Tools, 1
+	if k.Kind == KWheelUp {
+		step = -1
+	}
+	if next := m.Cursor + step; next >= 0 && next < len(m.Visible()) {
+		m.Cursor, a.free = next, false
+		return
+	}
+	a.scroll, a.free = a.scroll+2*step, true
 }
 
 // checkMark é a bolinha do pacote; com emojis ligados ela ganha cor.
@@ -277,6 +310,10 @@ func (a *App) storeKey(k Key) Action {
 		return a.enterPackages()
 	}
 	a.shop.preview = false
+	if k.Kind == KWheelUp || k.Kind == KWheelDown {
+		a.swipePackages(k)
+		return ActNone
+	}
 	m.Update(k)
 	return ActNone
 }
