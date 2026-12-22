@@ -76,6 +76,15 @@ func (a *App) inTools() bool { return a.ID() == "tools" && a.Tools != nil }
 
 func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 
+var tabIcons = map[string]string{"home": "🏠", "tools": "🔨", "store": "📦", "profiles": "🎭",
+	"scripts": "📜", "config": "🔧", "backup": "💾", "about": "💬"}
+
+// titleBar: a barra de cima do protótipo, quando há altura.
+func (a *App) titleBar() bool { return a.H >= 24 && a.W >= 30 }
+
+// tallTabs: abas com ícone em cima do nome.
+func (a *App) tallTabs() bool { return !a.Th.Plain && a.boxedTabs() && a.H >= 36 }
+
 // barRows distribui as abas em linhas: blocos iguais quando a largura deixa.
 func (a *App) barRows() [][]int {
 	if cw := a.cellWidth(); cw > 0 {
@@ -121,25 +130,44 @@ func (a *App) boxedTabs() bool { return a.cellWidth() > 0 && a.H >= 30 }
 
 // barHeight é quantas linhas as abas e o separador ocupam.
 func (a *App) barHeight() int {
+	n := len(a.barRows()) + 1
 	if a.boxedTabs() {
-		return 3 * len(a.barRows())
+		n = 3 * len(a.barRows())
 	}
-	return len(a.barRows()) + 1
+	if a.tallTabs() {
+		n += len(a.barRows())
+	}
+	if a.titleBar() {
+		n++
+	}
+	return n
 }
 
 // tabBar desenha as abas e marca onde tocar.
 func (a *App) tabBar() []string {
 	var lines []string
 	cw := a.cellWidth()
+	if a.titleBar() {
+		lines = append(lines, " "+a.Th.c("31", "●")+" "+a.Th.c("33", "●")+" "+a.Th.c("32", "●")+
+			a.Th.c("2", center("strawdotez — ~", a.W-8)))
+	}
 	for _, row := range a.barRows() {
 		if a.boxedTabs() {
 			boxes := make([]string, 3)
+			if a.tallTabs() {
+				boxes = make([]string, 4)
+			}
 			for n, i := range row {
-				color, text := "2", "36"
+				border, text := "90", "2"
 				if i == a.Tab {
-					color, text = "1;33", "7"
+					border, text = "36", "7"
 				}
-				for l, s := range a.Th.box(cw, "", color, text, center(a.D.M(appTabs[i].Key), cw-4)) {
+				var body []string
+				if a.tallTabs() {
+					body = append(body, a.Th.c(text, center(tabIcons[appTabs[i].ID], cw-4)))
+				}
+				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-4)))
+				for l, s := range a.Th.frameBox(cw, "", border, body) {
 					boxes[l] += s
 					a.zones = append(a.zones, zone{n * cw, (n + 1) * cw, len(lines) + l, appTabs[i].ID})
 				}
@@ -164,7 +192,7 @@ func (a *App) tabBar() []string {
 		lines = append(lines, line)
 	}
 	if !a.boxedTabs() {
-		lines = append(lines, a.Th.c("2", strings.Repeat("─", a.W)))
+		lines = append(lines, a.Th.c("90", strings.Repeat("─", a.W)))
 	}
 	return lines
 }
@@ -400,15 +428,18 @@ func (a *App) View() string {
 	}
 	// nunca passar da altura: a tela rolaria e o toque cairia no lugar errado
 	lines = lines[:max(a.H, 1)]
+	for i := range lines {
+		lines[i] = a.Th.paint(lines[i], a.W)
+	}
 	return strings.Join(lines, "\n")
 }
 
 var logo = []string{
-	"███████ ████████ ██████",
-	"██      ██    ██ ██  ██",
-	"███████ ██    ██ ██████",
-	"     ██ ██    ██ ██  ██",
-	"███████ ████████ ██████",
+	"█████ █████ ████   ███  █   █",
+	"█       █   █   █ █   █ █   █",
+	"█████   █   ████  █████ █ █ █",
+	"    █   █   █  █  █   █ ██ ██",
+	"█████   █   █   █ █   █ █   █",
 }
 
 // viewTools mostra a lista e, em tela larga, o detalhe do item ao lado.

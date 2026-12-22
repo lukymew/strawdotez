@@ -23,7 +23,7 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 	rows := max(a.bottom()-top-len(lines), 1)
 	if len(labels)*3 <= rows && a.W >= 20 { // cabem todas: cada uma na sua caixa
 		for i, l := range labels {
-			color, text := "36", "36"
+			color, text := "90", "37"
 			if i == cursor {
 				color, text = "1;33", "7"
 			}

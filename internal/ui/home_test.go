@@ -46,3 +46,14 @@ func TestInicioTodosOsTamanhos(t *testing.T) {
 		}
 	}
 }
+
+// Com o tema do protótipo, a linha inteira é pintada sem passar da largura.
+func TestFundoPintado(t *testing.T) {
+	a := newApp(46, 44)
+	a.Th = Theme{Color: true, Plain: true, Palette: PaletteByID("")}
+	for i, l := range strings.Split(a.View(), "\n") {
+		if n := cells(ansi.ReplaceAllString(l, "")); n != 46 || !strings.Contains(l, "48;2;14;20;27") {
+			t.Fatalf("linha %d: %d colunas: %q", i, n, l)
+		}
+	}
+}

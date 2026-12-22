@@ -28,8 +28,8 @@ func TestAbaConfig(t *testing.T) {
 		theme := ""
 		a.SetTheme = func(id string) error { theme = id; return nil }
 		tapOn(t, a, "Config")
-		tapOn(t, a, "Tema do menu: Terminal")
-		if theme != "dracula" || a.Th.Palette.ID != "dracula" {
+		tapOn(t, a, "Tema do menu: Protótipo")
+		if theme != "default" || a.Th.Palette.ID != "default" {
 			t.Fatal("o toque deveria trocar o tema:", theme)
 		}
 		tapOn(t, a, "Emojis: desligado")

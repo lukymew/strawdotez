@@ -4,12 +4,13 @@ package ui
 type Palette struct {
 	ID, Name string
 	colors   map[string]string // código ANSI padrão -> código do tema
+	base     string            // fundo e texto da tela inteira ("" = os do terminal)
 }
 
 func rgb(r, g, b string) string { return "38;2;" + r + ";" + g + ";" + b }
 
 func palette(id, name, title, accent, group, ok, sel string) Palette {
-	return Palette{id, name, map[string]string{
+	return Palette{ID: id, Name: name, colors: map[string]string{
 		"1;36": "1;" + title, "36": title,
 		"33": accent, "1;33": "1;" + accent,
 		"1;35": "1;" + group, "32": ok,
@@ -17,8 +18,23 @@ func palette(id, name, title, accent, group, ok, sel string) Palette {
 	}}
 }
 
-// Palettes são os temas do menu; o primeiro usa as cores do próprio terminal.
+// prototype usa as mesmas cores de docs/prototipo/interface.html.
+func prototype() Palette {
+	accent := rgb("92", "200", "255")
+	return Palette{ID: "straw", Name: "Protótipo",
+		base: rgb("215", "224", "234") + ";48;2;14;20;27",
+		colors: map[string]string{
+			"36": accent, "1;36": "1;" + accent, "1;33": "1;" + accent,
+			"37": rgb("215", "224", "234"), "2": rgb("123", "138", "154"),
+			"90": rgb("42", "54", "68"), "1;35": "1;" + rgb("157", "123", "255"),
+			"32": rgb("95", "208", "138"), "33": rgb("230", "192", "123"), "31": rgb("255", "107", "107"),
+			"7": "1;" + accent + ";48;2;27;42;58",
+		}}
+}
+
+// Palettes são os temas do menu; o primeiro é o padrão.
 var Palettes = []Palette{
+	prototype(),
 	{ID: "default", Name: "Terminal"},
 	palette("dracula", "Dracula", rgb("139", "233", "253"), rgb("241", "250", "140"), rgb("255", "121", "198"), rgb("80", "250", "123"), "189;147;249"),
 	palette("gruvbox", "Gruvbox", rgb("131", "165", "152"), rgb("250", "189", "47"), rgb("211", "134", "155"), rgb("184", "187", "38"), "254;128;25"),

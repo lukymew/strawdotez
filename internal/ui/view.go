@@ -24,6 +24,16 @@ func (t Theme) c(code, s string) string {
 	return "\x1b[" + code + "m" + s + "\x1b[0m"
 }
 
+// paint pinta o fundo da linha inteira, quando o tema tem fundo próprio.
+func (t Theme) paint(line string, w int) string {
+	if !t.Color || t.Palette.base == "" {
+		return line
+	}
+	base := "\x1b[" + t.Palette.base + "m"
+	pad := max(w-cells(ansi.ReplaceAllString(line, "")), 0)
+	return base + strings.ReplaceAll(line, "\x1b[0m", "\x1b[0m"+base) + strings.Repeat(" ", pad) + "\x1b[0m"
+}
+
 // label tira os emojis do texto quando o tema é plain.
 func (t Theme) label(s string) string {
 	if !t.Plain {
