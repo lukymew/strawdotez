@@ -6,7 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- Store, Profiles and Scripts are now screens inside the Go menu (tap an item, then confirm). Creating and editing still open your editor.
+- Store, Profiles and Scripts are now screens inside the Go menu (tap an item, then confirm). Creating and editing still open your editor. Every tab has "Back" and "Quit" at the bottom, and Home no longer shows the git name and email.
 - Settings inside the Go menu (language, shell, theme, font, logo, prompt, profile, banner, welcome message), with a backup before applying. Emojis in the Go screens are now off by default and can be turned on there. "Menu theme" changes only the colors of the straw screens; "Termux theme" changes the terminal.
 - The logo choice now also applies to the Termux bash.
 - Backup tab in the Go menu: save the files chezmoi manages (plus `chezmoi.toml`), list and restore them (the current state is saved first). A backup is also made before opening Config or Store from the menu. The last 10 are kept in `~/.local/share/strawdotez/backups`.

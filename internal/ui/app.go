@@ -39,7 +39,7 @@ var homeButtons = []appTab{
 
 // AppInfo é o que a aba Início mostra.
 type AppInfo struct {
-	Env, GitName, GitEmail string
+	Env string
 }
 
 type zone struct {
@@ -129,6 +129,7 @@ func (a *App) show(i int) {
 	a.Tab = i
 	if a.ID() == "tools" && a.Tools == nil && a.NewTools != nil {
 		a.Tools = a.NewTools()
+		a.Tools.CanQuit = true
 		a.Resize(a.W, a.H)
 	}
 	if a.ID() == "backup" && a.Backups != nil {
@@ -196,6 +197,9 @@ func (a *App) Update(k Key) Action {
 	}
 	if a.inTools() {
 		act := a.Tools.Update(k)
+		if act == ActExit { // botão Sair
+			return ActQuit
+		}
 		if act == ActQuit { // Voltar ou Esc: volta ao Início
 			a.show(0)
 			return ActNone
@@ -250,6 +254,32 @@ func (a *App) Update(k Key) Action {
 	return ActNone
 }
 
+// hasFooter: toda aba fora o Início tem Voltar e Sair embaixo (a lista de ferramentas
+// já tem os seus).
+func (a *App) hasFooter() bool { return a.Tab != 0 && !a.inTools() }
+
+func (a *App) addFooter(lines []string) []string {
+	line, x := " ", 1
+	for _, b := range []struct{ id, key, color string }{{"home", "ui_back", "36"}, {"quit", "quit_btn", "31"}} {
+		label := "[ " + a.D.M(b.key) + " ]"
+		a.zones = append(a.zones, zone{x, x + cells(label), len(lines), b.id})
+		if b.id != "home" {
+			line += "  "
+		}
+		line += a.Th.c(b.color, label)
+		x += cells(label) + 2
+	}
+	return append(lines, line)
+}
+
+// bottom é a primeira linha depois da área do conteúdo.
+func (a *App) bottom() int {
+	if a.hasFooter() {
+		return a.H - 1
+	}
+	return a.H
+}
+
 // View monta a tela inteira: abas, linha e o conteúdo da aba.
 func (a *App) View() string {
 	a.zones = a.zones[:0]
@@ -295,6 +325,12 @@ func (a *App) View() string {
 		a.zones = append(a.zones, zone{1, 1 + cells(label), len(lines) + 1, a.ID()})
 		lines = append(lines, "", " "+a.Th.c("1;33", label))
 	}
+	if a.hasFooter() {
+		for len(lines) < a.H-1 {
+			lines = append(lines, "")
+		}
+		lines = a.addFooter(lines[:max(a.H-1, 0)])
+	}
 	for len(lines) < a.H {
 		lines = append(lines, "")
 	}
@@ -326,10 +362,6 @@ func (a *App) viewHome(top int) []string {
 		info = append(info, "")
 	}
 	info = append(info, " "+clip(a.D.M("home_env", a.Info.Env), w-2))
-	if a.Info.GitName != "" || a.Info.GitEmail != "" {
-		info = append(info, " "+a.Th.c("2", clip("git: "+a.Info.GitName, w-2)))
-		info = append(info, " "+a.Th.c("2", clip(a.Info.GitEmail, w-2)))
-	}
 
 	// botões com uma linha de folga, se couber
 	step := 2

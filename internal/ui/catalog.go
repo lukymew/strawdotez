@@ -68,7 +68,7 @@ func (a *App) viewCatalog(top int) []string {
 		}
 	}
 	// com pouca altura, o texto cede lugar aos botões
-	if a.H-top < len(labels)+4 {
+	if a.bottom()-top < len(labels)+4 {
 		msg = it.Title
 	}
 	return a.listView(top, msg, labels, p.cursor)

@@ -13,12 +13,12 @@ func appData() *data.Data {
 		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais",
 		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_about": "Versão",
 		"quit": "Sair", "open_btn": "Abrir", "home_env": "Ambiente: %s",
-		"ui_title": "tools", "ui_back": "Voltar", "ui_install": "Instalar %d", "group_cli": "CLI", "group_net": "Rede",
+		"ui_title": "tools", "ui_back": "Voltar", "quit_btn": "Fechar", "ui_install": "Instalar %d", "group_cli": "CLI", "group_net": "Rede",
 	}}
 }
 
 func newApp(w, h int) *App {
-	a := &App{D: appData(), Th: Theme{Plain: true}, Info: AppInfo{Env: "Termux", GitName: "Luky"}, W: w, H: h}
+	a := &App{D: appData(), Th: Theme{Plain: true}, Info: AppInfo{Env: "Termux"}, W: w, H: h}
 	a.NewTools = func() *Model {
 		m := sample()
 		m.W, m.H = a.toolsWidth(), a.bodyHeight()
@@ -96,6 +96,23 @@ func TestAppLargura(t *testing.T) {
 				if cells(l) > a.W {
 					t.Errorf("%v %s: linha larga (%d): %q", size, a.ID(), cells(l), l)
 				}
+			}
+		}
+	}
+}
+
+func TestVoltarESairEmTodasAsAbas(t *testing.T) {
+	for _, size := range [][2]int{{40, 24}, {44, 16}, {110, 8}} {
+		for i := 1; i < len(appTabs); i++ {
+			a := newApp(size[0], size[1])
+			a.Catalog, a.Config, a.Backups = fakeCat{}, &fakeCfg{"pt"}, &fakeBkp{}
+			a.show(i)
+			if tapOn(t, a, "[ Fechar ]") != ActQuit {
+				t.Fatalf("%v aba %s: Sair não fecha", size, appTabs[i].ID)
+			}
+			tapOn(t, a, "[ Voltar ]")
+			if a.ID() != "home" {
+				t.Fatalf("%v aba %s: Voltar não volta", size, appTabs[i].ID)
 			}
 		}
 	}

@@ -171,6 +171,13 @@ func View(m *Model, d *data.Data, th Theme) string {
 	m.backW, m.actionW = cells(m.backButton(d)), cells(m.actionButton(d))
 	footer := " " + th.c("36", m.backButton(d))
 	used := 1 + cells(m.backButton(d))
+	m.quitW = 0
+	if m.CanQuit {
+		quit := "[ " + d.M("quit_btn") + " ]"
+		m.quitW = cells(quit)
+		footer += "  " + th.c("31", quit)
+		used += 2 + m.quitW
+	}
 	if b := m.actionButton(d); b != "" {
 		footer += "  " + th.c("1;33", b)
 		used += 2 + cells(b)

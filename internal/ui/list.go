@@ -20,8 +20,8 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 	if line != "" {
 		lines = append(lines, " "+a.Th.c("33", clip(line, a.W-2)))
 	}
-	rows := max(a.H-top-len(lines), 1)
-	for i := max(cursor-rows+1, 0); i < len(labels) && len(lines) < a.H-top; i++ {
+	rows := max(a.bottom()-top-len(lines), 1)
+	for i := max(cursor-rows+1, 0); i < len(labels) && len(lines) < a.bottom()-top; i++ {
 		label := " " + clip(a.Th.label(labels[i]), a.W-3) + " "
 		a.zones = append(a.zones, zone{1, 1 + cells(label), top + len(lines), "item:" + strconv.Itoa(i)})
 		if i == cursor {

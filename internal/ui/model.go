@@ -14,6 +14,7 @@ const (
 	ActNone Action = iota
 	ActQuit
 	ActInstall
+	ActExit // fechar o menu (botão Sair dentro das ferramentas)
 )
 
 // Model é o estado da tela (sem nada de terminal, para ser testável).
@@ -38,7 +39,9 @@ type Model struct {
 
 	Keyboard bool // toque desligado para o Android poder abrir o teclado
 	Confirm  bool // o 1º toque em Instalar pede um 2º
-	backW    int  // largura dos botões do rodapé, para o toque
+	CanQuit  bool // mostra o botão Sair ao lado do Voltar (dentro do menu)
+	quitW    int
+	backW    int // largura dos botões do rodapé, para o toque
 	actionW  int
 }
 
@@ -174,7 +177,9 @@ func (m *Model) tap(x, y int) Action {
 		m.Keyboard = true
 	case y == footer && x >= 1 && x < 1+m.backW:
 		return ActQuit
-	case y == footer && m.actionW > 0 && x >= 3+m.backW && x < 3+m.backW+m.actionW:
+	case y == footer && m.quitW > 0 && x >= 3+m.backW && x < 3+m.backW+m.quitW:
+		return ActExit
+	case y == footer && m.actionW > 0 && x >= m.actionX() && x < m.actionX()+m.actionW:
 		search := len(m.Marked) == 0 && !m.SearchedRepo() && m.Search != nil
 		if !confirm && !search {
 			m.Confirm = true
@@ -209,6 +214,14 @@ func (m *Model) scroll(delta int) {
 			m.Cursor = last
 		}
 	}
+}
+
+// actionX é a coluna onde começa o botão Instalar.
+func (m *Model) actionX() int {
+	if m.quitW > 0 {
+		return 5 + m.backW + m.quitW
+	}
+	return 3 + m.backW
 }
 
 // Update aplica uma tecla ou um toque.

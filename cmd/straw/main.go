@@ -106,23 +106,6 @@ func diff(d *data.Data) error {
 	return err
 }
 
-// gitUser lê nome e e-mail do git, se houver.
-func gitUser() (name, email string) {
-	out, err := proc.Command("git", "config", "--get-regexp", "^user\\.(name|email)$").Output()
-	if err != nil {
-		return "", ""
-	}
-	for _, ln := range strings.Split(string(out), "\n") {
-		switch k, v, _ := strings.Cut(ln, " "); k {
-		case "user.name":
-			name = v
-		case "user.email":
-			email = v
-		}
-	}
-	return name, email
-}
-
 func home() int {
 	d, err := data.Load(data.DefaultPath())
 	if err != nil {
@@ -138,7 +121,6 @@ func home() int {
 	}
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain(), Palette: cli.Palette()}
 	info := ui.AppInfo{Env: env.Name}
-	info.GitName, info.GitEmail = gitUser()
 	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)
