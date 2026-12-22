@@ -13,12 +13,12 @@ type appTab struct {
 var appTabs = []appTab{
 	{"home", "tab_home"}, {"tools", "tab_tools"}, {"store", "tab_store"},
 	{"profiles", "tab_profiles"}, {"scripts", "tab_scripts"}, {"config", "tab_config"},
-	{"backup", "tab_backup"}, {"about", "tab_more"},
+	{"backup", "tab_backup"}, {"more", "tab_more"},
 }
 
 var tabIcons = map[string]string{"home": "🏠", "tools": "🔨", "store": "📦", "profiles": "🎭",
 
-	"scripts": "📜", "config": "🔧", "backup": "💾", "about": "💬"}
+	"scripts": "📜", "config": "🔧", "backup": "💾", "more": "💬"}
 
 // titleBar: a barra de cima do protótipo, quando há altura.
 func (a *App) titleBar() bool { return a.H >= 24 && a.W >= 30 }

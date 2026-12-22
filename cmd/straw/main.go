@@ -46,7 +46,7 @@ func delegate(sub ...string) error {
 // open abre o item escolhido na tela inicial.
 func open(d *data.Data, item string) error {
 	// Config e Loja mudam arquivos: sem backup, não abre.
-	if item == "config" || item == "config-bash" || item == "store" || item == "update" || item == "apply" {
+	if item == "config" || item == "config-bash" || item == "store" || item == "update" || item == "apply" || item == "menu" {
 		if _, err := backups().Create(); err != nil {
 			fmt.Println("\n" + d.M("bkp_fail", err.Error()))
 			fmt.Print(d.M("continue") + " ")
@@ -62,6 +62,8 @@ func open(d *data.Data, item string) error {
 		return about(d)
 	case "config-bash":
 		return delegate("config")
+	case "doctor":
+		return pause(d, delegate("doctor"))
 	case "diff":
 		return diff(d)
 	case "update":

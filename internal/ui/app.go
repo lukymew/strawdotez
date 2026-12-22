@@ -46,6 +46,8 @@ type App struct {
 	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
 	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
+	typing     typing
+	more       int        // item escolhido na aba Mais
 	Run        app.Choice // o que executar (quando Update devolve ActRun)
 }
 
@@ -59,7 +61,7 @@ func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 // top é quantas linhas as abas ocupam. Com pouca altura elas somem na lista de
 // ferramentas, para sobrar espaço (o botão Voltar continua lá).
 func (a *App) top() int {
-	if a.inTools() && a.H < 14 {
+	if a.inTools() && (a.H < 14 || a.typing.h != 0) {
 		return 0
 	}
 	return a.barHeight()
@@ -77,9 +79,13 @@ func (a *App) toolsWidth() int {
 
 // Resize guarda o novo tamanho da tela.
 func (a *App) Resize(w, h int) {
+	a.endTyping(w, h)
 	a.W, a.H = w, h
 	if a.Tools != nil {
 		a.Tools.W, a.Tools.H = a.toolsWidth(), a.bodyHeight()
+		if a.typing.h != 0 {
+			a.Tools.H = a.typingRows()
+		}
 		a.Tools.clamp(len(a.Tools.Visible()))
 	}
 }
@@ -87,6 +93,7 @@ func (a *App) Resize(w, h int) {
 // show troca de aba, criando a lista de ferramentas na primeira vez.
 func (a *App) show(i int) {
 	a.Tab, a.confirm, a.seen = i, "", nil
+	a.typing = typing{}
 	if a.ID() == "tools" && a.Tools == nil && a.NewTools != nil {
 		a.Tools = a.NewTools()
 		a.Tools.CanQuit = true

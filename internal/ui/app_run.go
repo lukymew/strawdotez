@@ -107,7 +107,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			if err := h.Open(a.Open); err != nil {
 				fmt.Fprintln(os.Stderr, "straw:", err)
 			}
-			a.Tab = 0
+			a.show(a.Tab) // continua na aba de onde saiu
 			if nd, err := h.Reload(); err == nil {
 				d, a.D = nd, nd // atualizar e aplicar podem trocar os textos
 			}

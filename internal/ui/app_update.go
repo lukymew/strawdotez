@@ -11,7 +11,7 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	for i, t := range appTabs {
-		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil || a.hasCatalog(id) && t.ID == id) {
+		if t.ID == id && (id == "home" || id == "more" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil || a.hasCatalog(id) && t.ID == id) {
 			a.show(i)
 			return ActNone
 		}
@@ -38,6 +38,9 @@ func (a *App) Update(k Key) Action {
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
 				if n, ok := strings.CutPrefix(z.id, "item:"); ok {
 					i, _ := strconv.Atoi(n)
+					if a.ID() == "more" {
+						return a.chooseMore(i)
+					}
 					if a.ID() == "config" {
 						return a.chooseConfig(i)
 					}
@@ -61,6 +64,9 @@ func (a *App) Update(k Key) Action {
 	}
 	if a.inTools() {
 		act := a.Tools.Update(k)
+		if a.Tools.Keyboard { // tocou na busca
+			a.startTyping()
+		}
 		if act == ActExit { // botão Sair
 			return ActQuit
 		}
@@ -93,6 +99,9 @@ func (a *App) Update(k Key) Action {
 	if a.ID() == "backup" && a.Backups != nil && k.Kind != KRune {
 		a.updateBackup(k)
 		return ActNone
+	}
+	if a.ID() == "more" && k.Kind != KRune {
+		return a.updateMore(k)
 	}
 	if a.hasCatalog(a.ID()) && k.Kind != KRune {
 		return a.updateCatalog(k)
