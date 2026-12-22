@@ -59,6 +59,13 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - Teste: `gofmt -l .`, `go vet ./...` e `go test ./...` (o CI roda os três). Compilar no celular: `go build -o ~/.local/bin/straw-ui ./cmd/straw-ui`.
 - Colunas dos `.tsv` são conferidas em `scripts/ci-check.sh`: mudou a quantidade, ajuste lá e no bash.
 
+Organização (manter limpa e modular):
+
+- Camadas: `internal/ui` chama `internal/app`, que mexe no sistema. Tela não roda comando nem grava arquivo.
+- Um arquivo por assunto. Em `internal/ui`: `app.go` (estado), `app_update.go` (teclas e toques), `app_view.go` (desenho), `app_run.go` (laço), `tabs.go`, e um arquivo por aba (`home.go`, `config.go`, `backup.go`, `catalog.go`).
+- Arquivo passando de umas 300 linhas é sinal para dividir. Aba nova ganha o próprio arquivo e teste.
+- Separar arquivos é um commit; mudar comportamento é outro.
+
 ## Como testar (sempre antes de commitar)
     chezmoi -S ~/strawdotez diff
     chezmoi -S ~/strawdotez apply -v

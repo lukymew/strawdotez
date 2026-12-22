@@ -1,0 +1,119 @@
+package ui
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/lukymew/strawdotez/internal/app"
+	"github.com/lukymew/strawdotez/internal/data"
+	"github.com/lukymew/strawdotez/internal/tools"
+)
+
+// AppHooks liga o menu ao resto do programa.
+type AppHooks struct {
+	Tools    []tools.Entry
+	Hooks    *Hooks // nil: a aba Ferr. abre fora do menu
+	Open     OpenFunc
+	Backups  Backups
+	Config   Settings
+	SetEmoji func(on bool) error
+	SetTheme func(id string) error
+	// Apply aplica uma opção (mostra a saída); Reload relê os textos depois.
+	Apply   func(key, value string) error
+	Reload  func() (*data.Data, error)
+	Catalog Catalog
+	// Exec executa a ação escolhida no catálogo (mostrando a saída).
+	Exec func(app.Choice) error
+}
+
+// RunApp mostra o menu até o usuário sair. Devolve o código de saída.
+func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
+	fd := int(os.Stdin.Fd())
+	w, rows := Size(fd)
+	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, Catalog: h.Catalog}
+	if h.Hooks != nil {
+		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
+	}
+	var pause func() bool
+	var paused *Model
+	for {
+		act, err := loop(fd,
+			func(w, h int) bool {
+				if w == a.W && h == a.H {
+					return false
+				}
+				a.Resize(w, h)
+				return true
+			},
+			a.View,
+			a.Update,
+			func() bool {
+				if !a.inTools() {
+					return true
+				}
+				if paused != a.Tools {
+					paused, pause = a.Tools, keyboardPause(a.Tools, time.Now)
+				}
+				return pause()
+			})
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "straw:", err)
+			return 1
+		}
+		switch act {
+		case ActInstall:
+			pk := a.Tools.MarkedList()
+			fmt.Println(d.M("installing", strings.Join(pk, " ")))
+			if err := h.Hooks.Install(pk); err != nil {
+				fmt.Println(d.M("failed"), err)
+			} else {
+				fmt.Println(d.M("done"))
+			}
+			fmt.Print(d.M("continue") + " ")
+			var b [1]byte
+			syscall.Read(fd, b[:])
+			a.Tools = nil
+			a.show(a.Tab)
+		case ActApply:
+			fmt.Println(d.M("cfg_applying"))
+			if err := h.Apply(a.Key, a.Value); err != nil {
+				fmt.Println(d.M("cfg_noapply"))
+				fmt.Println(err)
+			} else {
+				fmt.Println(d.M("cfg_restart"))
+			}
+			fmt.Print(d.M("continue") + " ")
+			var b [1]byte
+			syscall.Read(fd, b[:])
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd // o idioma pode ter mudado
+			}
+		case ActRun:
+			if err := h.Exec(a.Run); err != nil {
+				fmt.Println(d.M("failed"), err)
+			}
+			fmt.Print("\n" + d.M("continue") + " ")
+			var b [1]byte
+			syscall.Read(fd, b[:])
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd
+			}
+			a.Tools = nil // pode ter instalado algo
+			a.show(a.Tab)
+		case ActOpen:
+			if err := h.Open(a.Open); err != nil {
+				fmt.Fprintln(os.Stderr, "straw:", err)
+			}
+			a.Tab = 0
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd // atualizar e aplicar podem trocar os textos
+			}
+		default:
+			return 0
+		}
+		a.Resize(Size(fd))
+	}
+}
