@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/lukymew/strawdotez/internal/app"
@@ -15,7 +16,7 @@ func (f *fakeCfg) Options(string) []app.Option {
 }
 
 func TestAbaConfig(t *testing.T) {
-	for _, size := range [][2]int{{40, 24}, {110, 8}} {
+	for _, size := range [][2]int{{40, 40}, {110, 8}} {
 		a := newApp(size[0], size[1])
 		a.Config = &fakeCfg{"pt"}
 		on := false
@@ -47,5 +48,26 @@ func TestAbaConfig(t *testing.T) {
 		if tapOn(t, a, "Mais (nome)") != ActOpen || a.Open != "config-bash" {
 			t.Fatal("mais opções")
 		}
+	}
+}
+
+// Na Config as caixas ficam unidas, com folga em volta do texto.
+func TestConfigCaixasUnidas(t *testing.T) {
+	a := newApp(60, 40)
+	a.Config = &fakeCfg{"pt"}
+	tapOn(t, a, "Config")
+	lines := strings.Split(a.View(), "\n")
+	start := -1
+	for i, l := range lines {
+		if strings.Contains(l, "cfg_lang") {
+			start = i
+		}
+	}
+	if start < 2 {
+		t.Fatalf("sem a opção:\n%s", a.View())
+	}
+	empty := func(l string) bool { return strings.Trim(l, " │") == "" && strings.Contains(l, "│") }
+	if !empty(lines[start-1]) || !empty(lines[start+1]) || !strings.Contains(lines[start+2], "├") {
+		t.Fatalf("esperava folga e divisória:\n%s", a.View())
 	}
 }
