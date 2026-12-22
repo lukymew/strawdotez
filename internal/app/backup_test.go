@@ -72,3 +72,23 @@ func TestLimiteECaminhos(t *testing.T) {
 		t.Fatal("caminho fora do HOME deveria falhar")
 	}
 }
+
+func TestRemoveSoApagaDaLista(t *testing.T) {
+	home := t.TempDir()
+	b := &Backups{Home: home, Dir: filepath.Join(home, "bkp"), Now: time.Now,
+		Files: func() ([]string, error) { return []string{"a"}, nil }}
+	os.WriteFile(filepath.Join(home, "a"), []byte("1"), 0o644)
+	if _, err := b.Create(); err != nil {
+		t.Fatal(err)
+	}
+	if b.Remove("../a") == nil {
+		t.Fatal("só o que está na lista pode ser apagado")
+	}
+	list, _ := b.List()
+	if len(list) != 1 || b.Remove(list[0].ID) != nil {
+		t.Fatal("deveria apagar:", list)
+	}
+	if list, _ = b.List(); len(list) != 0 {
+		t.Fatal("continua na lista")
+	}
+}

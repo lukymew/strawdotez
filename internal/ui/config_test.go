@@ -90,3 +90,32 @@ func TestConfigDedoEEnter(t *testing.T) {
 		}
 	}
 }
+
+// A prévia usa as cores do Termux e cabe na tela; o logo próprio abre no editor.
+func TestConfigPreviaELogo(t *testing.T) {
+	a := cfgApp(60)
+	a.Th.Color = true
+	a.Config = &logoCfg{fakeCfg{"pt"}}
+	a.D.Msg["cfg_preview"], a.D.Msg["cfg_b_logoedit"] = "prévia", "Editar logo"
+	a.TermColors = func() map[string]string {
+		return map[string]string{"background": "#000000", "foreground": "#ffffff", "color1": "#ff0000"}
+	}
+	a.show(7)
+	view := plain(a.View())
+	if !strings.Contains(view, "PRÉVIA") || !strings.Contains(view, "echo \"olá\"") {
+		t.Fatalf("sem a prévia:\n%s", view)
+	}
+	for _, l := range strings.Split(view, "\n") {
+		if cells(l) > 60 {
+			t.Fatalf("linha larga demais: %q", l)
+		}
+	}
+	a.Th.Color = false
+	if tapOn(t, a, "Editar logo") != ActOpen || a.Open != "logo-edit" {
+		t.Fatal("editar o logo")
+	}
+}
+
+type logoCfg struct{ fakeCfg }
+
+func (l *logoCfg) Keys() []string { return []string{"lang", "logo"} }

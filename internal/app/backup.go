@@ -137,6 +137,20 @@ func (b *Backups) List() ([]Backup, error) {
 	return out, nil
 }
 
+// Remove apaga uma cópia guardada (só uma que esteja na lista).
+func (b *Backups) Remove(id string) error {
+	list, err := b.List()
+	if err != nil {
+		return err
+	}
+	for _, bk := range list {
+		if bk.ID == id {
+			return os.Remove(filepath.Join(b.Dir, id+suffix))
+		}
+	}
+	return fmt.Errorf("backup não encontrado: %q", id)
+}
+
 // Create guarda uma cópia. Se nada mudou desde a última, não cria outra (created=false).
 func (b *Backups) Create() (created bool, err error) {
 	created, err = b.create()

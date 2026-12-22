@@ -25,6 +25,7 @@ type AppHooks struct {
 	Apply   func(changes map[string]string) error
 	Reload  func() (*data.Data, error)
 	Catalog Catalog
+	Colors  func() map[string]string
 	Repo    Repo
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
 	Exec func(app.Choice) error
@@ -34,7 +35,7 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, Catalog: h.Catalog}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog}
 	a.Resize(w, rows)
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }

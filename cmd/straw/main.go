@@ -116,6 +116,30 @@ func undo(d *data.Data) error {
 	return nil
 }
 
+// editLogo abre o logo próprio no editor.
+func editLogo(d *data.Data, cfg *app.Config) error {
+	fmt.Println()
+	if err := cfg.EditLogo(); err != nil {
+		return pause(d, err)
+	}
+	fmt.Println(d.M("cfg_logo_done"))
+	return pause(d, nil)
+}
+
+// sshKey mostra a chave do GitHub (criando, se faltar) e os passos.
+func sshKey(d *data.Data, cfg *app.Config) error {
+	fmt.Println()
+	key, err := cfg.SSHKey()
+	if err != nil {
+		return pause(d, err)
+	}
+	fmt.Println("\n" + key + "\n")
+	fmt.Println(d.M("ssh_steps"))
+	fmt.Println("https://github.com/settings/keys")
+	fmt.Println("ssh -T git@github.com")
+	return pause(d, nil)
+}
+
 // about mostra a versão (e o aviso de versão nova) e a ajuda, e espera Enter antes de voltar.
 func about(d *data.Data) error {
 	fmt.Println()
@@ -176,7 +200,7 @@ func home() int {
 		manager = "apt install"
 	}
 	info := ui.AppInfo{Env: env.Name, Manager: manager}
-	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
+	hooks := ui.AppHooks{Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)
 		hooks.Hooks, hooks.Tools = &h, tools.Build(d, env.Key)
@@ -186,10 +210,19 @@ func home() int {
 		Has:     func(p string) bool { _, err := proc.LookPath(p); return err == nil },
 		Install: func(p string) error { return pm.Install(env.Key, []string{p}) },
 	}
-	hooks.Config, hooks.Apply = cfg, cfg.Apply
+	hooks.Config, hooks.Apply, hooks.Colors = cfg, cfg.Apply, cfg.Colors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d
+	hooks.Open = func(id string) error {
+		switch id {
+		case "logo-edit":
+			return editLogo(current, cfg)
+		case "ssh":
+			return sshKey(current, cfg)
+		}
+		return open(current, id)
+	}
 	hooks.Reload = func() (*data.Data, error) {
 		nd, err := data.Load(data.DefaultPath())
 		if err == nil {

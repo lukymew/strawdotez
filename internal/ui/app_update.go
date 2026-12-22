@@ -93,6 +93,12 @@ func (a *App) tap(id string) Action {
 		a.chooseBackup(i)
 		return ActNone
 	}
+	if n, ok := strings.CutPrefix(id, "cfg:bkp:"); ok {
+		i, _ := strconv.Atoi(n)
+		a.free = true
+		a.chooseBackup(i)
+		return ActNone
+	}
 	if rest, ok := strings.CutPrefix(id, "cfg:"); ok {
 		a.free = true // o toque não move a tela
 		return a.configTap(rest)
@@ -137,8 +143,8 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		// na Config o dedo leva o destaque junto, como no Início; o resto só rola
-		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" {
+		// na Config e no Backup o dedo leva o destaque junto, como no Início; o resto só rola
+		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" {
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step

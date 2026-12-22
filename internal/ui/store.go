@@ -87,9 +87,9 @@ func (a *App) searchPanel(p *page) {
 		if x+cells(chip) > w && x > 0 {
 			flush()
 		}
-		color := "2"
+		color := "35" // roxo; a área escolhida fica com o fundo roxo
 		if g == m.Area {
-			color = "1;36"
+			color = "7;35"
 		}
 		zones = append(zones, zone{3 + x, 3 + x + cells(chip), 1 + len(body), "area:" + g})
 		line += a.Th.c(color, chip) + " "

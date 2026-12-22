@@ -35,29 +35,30 @@ type App struct {
 	Open   string // o que abrir fora do menu (quando Update devolve ActOpen)
 
 	// NewTools cria a lista de ferramentas; nil faz a aba abrir fora do menu.
-	NewTools func() *Model
-	Backups  Backups // nil esconde o conteúdo da aba Backup
-	bkp      backupPane
-	Config   Settings // nil: a aba Config abre o menu antigo
-	cfg      configPane
-	SetEmoji func(on bool) error
-	SetTheme func(id string) error
-	Changes  map[string]string // o que aplicar (quando Update devolve ActApply)
-	zones    []zone
-	confirm  string            // botão do Início esperando o 2º toque
-	seen     map[string]string // escolhas já lidas do arquivo (ver setting)
-	Catalog  Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
-	cat      catalogPane
-	cursorAt int    // item escolhido nas abas Ferr. e Mais
-	sub      string // tela aberta por cima da aba: profiles, scripts ou addons
-	shop     storePane
-	Repo     Repo // nil: Status, Ger., Fonte e Sync ficam vazias
-	files    filesPane
-	lists    map[string][]app.File // listas do chezmoi já lidas
-	scroll   int                   // primeira linha da página mostrada
-	free     bool                  // o dedo rolou: a página não segue o cursor
-	reserve  int                   // linhas guardadas embaixo da página (botão fixo)
-	Run      app.Choice            // o que executar (quando Update devolve ActRun)
+	NewTools   func() *Model
+	Backups    Backups // nil esconde o conteúdo da aba Backup
+	bkp        backupPane
+	Config     Settings // nil: a aba Config abre o menu antigo
+	cfg        configPane
+	SetEmoji   func(on bool) error
+	SetTheme   func(id string) error
+	Changes    map[string]string        // o que aplicar (quando Update devolve ActApply)
+	TermColors func() map[string]string // cores do Termux para a prévia (nil: sem prévia)
+	zones      []zone
+	confirm    string            // botão do Início esperando o 2º toque
+	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
+	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
+	cat        catalogPane
+	cursorAt   int    // item escolhido nas abas Ferr. e Mais
+	sub        string // tela aberta por cima da aba: profiles, scripts ou addons
+	shop       storePane
+	Repo       Repo // nil: Status, Ger., Fonte e Sync ficam vazias
+	files      filesPane
+	lists      map[string][]app.File // listas do chezmoi já lidas
+	scroll     int                   // primeira linha da página mostrada
+	free       bool                  // o dedo rolou: a página não segue o cursor
+	reserve    int                   // linhas guardadas embaixo da página (botão fixo)
+	Run        app.Choice            // o que executar (quando Update devolve ActRun)
 }
 
 // ID devolve a aba atual.

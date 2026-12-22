@@ -95,6 +95,9 @@ func (a *App) configGroups() []cfgGroup {
 	}
 	look.cells = append(look.cells, cfgCell{"menutheme",
 		"🎯 " + a.D.M("cfg_b_menu") + ": " + PaletteByID(a.Th.Palette.ID).Name, "37"})
+	if has["logo"] {
+		look.cells = append(look.cells, cfgCell{"logoedit", "📝 " + a.D.M("cfg_b_logoedit"), "37"})
+	}
 	state := a.D.M("cfg_off")
 	if !a.Th.Plain {
 		state = a.D.M("cfg_on")
@@ -212,6 +215,11 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 			}
 			p.add(a.configRow(g.cells[i:i+1], []int{inner}, focused, "│"))
 		}
+		if g.id == "look" {
+			if preview := a.previewBlock(w); preview != nil {
+				p.add(block{lines: preview})
+			}
+		}
 	}
 	p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
 }
@@ -280,6 +288,9 @@ func (a *App) configTap(id string) Action {
 		if a.SetEmoji != nil && a.SetEmoji(a.Th.Plain) == nil {
 			a.Th.Plain = !a.Th.Plain
 		}
+	case "logoedit":
+		a.Open = "logo-edit"
+		return ActOpen
 	case "more":
 		a.Open = "config-bash"
 		return ActOpen
