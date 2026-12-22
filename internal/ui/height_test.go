@@ -39,7 +39,7 @@ func TestRedesenhoSemTelaPreta(t *testing.T) {
 	if s := frame("a\nb", "", false, 10, 2); strings.Contains(s, "\x1b[2J") || strings.Contains(s, "\x1b[J") {
 		t.Fatalf("não deve apagar a tela: %q", s)
 	}
-	if s := frame("a", "", false, 10, 3); !strings.HasSuffix(s, "\x1b[2;1H\x1b[J") {
+	if s := frame("a", "", false, 10, 3); !strings.HasSuffix(s, "\x1b[2;1H\x1b[J\x1b[H") {
 		t.Fatalf("deve apagar a sobra: %q", s)
 	}
 }
@@ -48,7 +48,7 @@ func TestRedesenhaSoOQueMudou(t *testing.T) {
 	if s := frame("a\nb\nc", "a\nb\nc", false, 10, 3); s != "" {
 		t.Fatalf("nada mudou, nada deve ser escrito: %q", s)
 	}
-	if s := frame("a\nX\nc", "a\nb\nc", false, 10, 3); s != "\x1b[2;1HX\x1b[K" {
+	if s := frame("a\nX\nc", "a\nb\nc", false, 10, 3); s != "\x1b[2;1HX\x1b[K\x1b[H" {
 		t.Fatalf("só a linha 2: %q", s)
 	}
 	if s := frame("abc", "", false, 3, 1); strings.Contains(s, "\x1b[K") {

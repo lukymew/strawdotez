@@ -130,6 +130,11 @@ func frame(view, prev string, wipe bool, w, height int) string {
 	if len(lines) < height && (prev == "" || len(old) > len(lines)) {
 		fmt.Fprintf(&b, "\x1b[%d;1H\x1b[J", len(lines)+1) // apaga o que sobrou abaixo
 	}
+	// cursor no alto: quando o teclado abre, o Termux descarta primeiro as linhas
+	// vazias abaixo dele, e o desenho é empurrado menos para cima
+	if b.Len() > 0 {
+		b.WriteString("\x1b[H")
+	}
 	return b.String()
 }
 
