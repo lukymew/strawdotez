@@ -74,10 +74,16 @@ func (a *App) homeZone(x, y, w, h int, id string) {
 // cards desenha os botões baixos: duas colunas (principais) e três (os outros).
 func (a *App) cards(top, x, w int) []string {
 	var lines []string
-	row := func(ids []int, cw int) {
+	total := (w - 2) / 2 * 2 // todas as linhas terminam na mesma coluna
+	row := func(ids []int) {
 		var cols [][]string
+		left := 0
 		for n, i := range ids {
 			b := homeButtons[i]
+			cw := total / len(ids)
+			if n < total%len(ids) { // a sobra vai para os primeiros
+				cw++
+			}
 			label := a.buttonText(b)
 			text := []string{center(label, cw-4)}
 			color := b.color
@@ -94,7 +100,8 @@ func (a *App) cards(top, x, w int) []string {
 				textColor = "7"
 			}
 			cols = append(cols, a.Th.box(cw, "", border, textColor, text...))
-			a.homeZone(x+1+n*cw, top+len(lines), cw, len(text)+2, b.id)
+			a.homeZone(x+1+left, top+len(lines), cw, len(text)+2, b.id)
+			left += cw
 		}
 		for l := range cols[0] {
 			line := " "
@@ -104,10 +111,9 @@ func (a *App) cards(top, x, w int) []string {
 			lines = append(lines, line)
 		}
 	}
-	cw := (w - 2) / 2
-	row([]int{0, 1}, cw)
-	row([]int{2, 3}, cw)
-	row([]int{4, 5, 6}, (w-2)/3)
+	row([]int{0, 1})
+	row([]int{2, 3})
+	row([]int{4, 5, 6})
 	return lines
 }
 

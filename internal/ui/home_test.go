@@ -81,3 +81,17 @@ func TestInicioLeCadaEscolhaUmaVez(t *testing.T) {
 		t.Fatal("voltar ao Início relê:", c.reads)
 	}
 }
+
+// As três linhas de botões terminam na mesma coluna, em qualquer largura.
+func TestBotoesAlinhados(t *testing.T) {
+	for w := 40; w <= 89; w++ {
+		a := newApp(w, 40)
+		ends := map[int]bool{}
+		for _, l := range a.cards(0, 0, w) {
+			ends[cells(l)] = true
+		}
+		if len(ends) != 1 {
+			t.Fatalf("largura %d: %v", w, ends)
+		}
+	}
+}
