@@ -104,19 +104,33 @@ const (
 	mouseOff = "\x1b[?1006l\x1b[?1000l"
 )
 
-// frame prepara o redesenho. Limpa linha por linha, para a tela não piscar; a tela
-// inteira só é apagada na primeira vez. Quando o tamanho muda (teclado abrindo ou
-// fechando) o desenho vai por cima, sem passar por uma tela preta.
-func frame(view string, wipe bool, height int) string {
-	s := "\x1b[H"
+// frame monta só o que mudou desde o desenho anterior (prev), para não piscar nem
+// gastar bateria à toa. prev vazio redesenha tudo (primeira vez ou tamanho novo).
+// Nada é apagado antes de escrever: o resto da linha é limpo depois do texto.
+func frame(view, prev string, wipe bool, w, height int) string {
+	var b strings.Builder
 	if wipe {
-		s += "\x1b[2J"
+		b.WriteString("\x1b[2J")
 	}
-	s += "\x1b[K" + strings.ReplaceAll(view, "\n", "\r\n\x1b[K")
-	if strings.Count(view, "\n")+1 < height {
-		s += "\r\n\x1b[J" // apaga o que sobrou abaixo
+	lines := strings.Split(view, "\n")
+	var old []string
+	if prev != "" {
+		old = strings.Split(prev, "\n")
 	}
-	return s
+	for i, l := range lines {
+		if i < len(old) && old[i] == l {
+			continue
+		}
+		fmt.Fprintf(&b, "\x1b[%d;1H%s", i+1, l)
+		// com a linha cheia o cursor fica na última coluna, e limpar apagaria a letra dela
+		if cells(ansi.ReplaceAllString(l, "")) < w {
+			b.WriteString("\x1b[K")
+		}
+	}
+	if len(lines) < height && (prev == "" || len(old) > len(lines)) {
+		fmt.Fprintf(&b, "\x1b[%d;1H\x1b[J", len(lines)+1) // apaga o que sobrou abaixo
+	}
+	return b.String()
 }
 
 // loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
@@ -136,6 +150,8 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 	buf := make([]byte, 1024)
 	var pending []byte // sequência de mouse ainda incompleta
 	draw, wipe, mouseActive := true, true, false
+	var shown string // o que está na tela agora
+	var sw, sh int
 	allowMouse := os.Getenv("STRAW_NO_MOUSE") != "1"
 	for {
 		w, h := Size(fd)
@@ -150,8 +166,12 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 			}
 		}
 		if draw {
-			fmt.Print(frame(render(), wipe, h))
-			draw, wipe = false, false
+			if w != sw || h != sh {
+				shown, sw, sh = "", w, h
+			}
+			view := render()
+			fmt.Print(frame(view, shown, wipe, w, h))
+			shown, draw, wipe = view, false, false
 		}
 		n, rerr := syscall.Read(fd, buf)
 		if rerr == syscall.EINTR || (rerr == nil && n == 0) {
