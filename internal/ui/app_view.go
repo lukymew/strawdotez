@@ -40,7 +40,7 @@ func (a *App) View() string {
 		if a.cfg.key != "" {
 			title = a.D.M("cfg_" + a.cfg.key)
 		}
-		lines = append(lines, a.joinedView(len(lines), title, a.configItems(), a.cfg.cursor)...)
+		lines = append(lines, a.listView(len(lines), title, a.configItems(), a.cfg.cursor)...)
 	case isFiles(a.ID()):
 		lines = append(lines, a.viewFiles(len(lines))...)
 	default:
