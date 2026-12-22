@@ -45,7 +45,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Configuração do tmux
 - [ ] Configuração do neovim
 - [ ] Configuração do lazygit e extras do git (aliases, ignore global)
-- [ ] Ajuda para chaves SSH (gerar e cadastrar no GitHub)
+- [x] Ajuda para chaves SSH (gerar e cadastrar no GitHub)
 - [ ] Integração com Termux:API (bateria, notificações, área de transferência)
 - [ ] Scripts de inicialização com Termux:Boot e atalhos com Termux:Widget
 - [ ] Configuração do Termux:Styling
@@ -64,7 +64,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [x] Verificação de integridade do script de instalação em uma linha (`install.sh` e sha256 na release)
 
 ## Fase 7: experiência de uso
-- [x] Reavaliação do código (`docs/REVIEW.md`); correções dos achados em andamento
+- [x] Reavaliação do código (`docs/dev/REVIEW.md`); correções dos achados em andamento
 - [x] Comando `straw` com subcomandos `update`, `doctor`, `profiles`, `config`, `store` e `scripts` (o `bench` continua em `scripts/bench.sh`)
 - [x] `straw doctor` em Go: ambiente, ferramentas, PATH e pacotes que não existem (faltam plugins, identidade do git e permissões)
 - [x] `straw tools`: lista com busca, agrupada, em Go
@@ -72,7 +72,8 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [x] Release do binário `straw-ui` por CI (arm64 e x86_64) e `install.sh` baixando e conferindo o sha256 (sem rede, segue só com bash)
 - [x] Instalar pelo navegador em Go (`straw tools`: busca ao vivo, marcar várias, instalar; interface própria sem dependências)
 - [ ] Seção "Ferramentas específicas" com descrição por ferramenta
-- [ ] Desinstalação e volta ao estado anterior (backup automático dos arquivos substituídos)
+- [x] Desinstalação pelo menu, mantendo as configurações
+- [ ] Volta ao estado anterior à instalação (guardar os arquivos substituídos)
 - [ ] Mensagem final da instalação dizendo o que foi instalado e o que fazer depois
 - [x] Mensagens e documentação em português e inglês
 
@@ -122,8 +123,8 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Notificações de fim de comando longo
 - [ ] Migrar o `straw` (bash) para Go, por partes (`straw config` primeiro), para rodar também no Alpine sem bash
   - [x] Tela inicial e Tools em Go; "Versão e ajuda" (v1.7.0 e v1.8.0)
-  - [ ] `config` com prévia de tema e fonte
-  - [ ] Scripts e Perfis em Go
+  - [x] `config` com prévia do tema (falta a da fonte)
+  - [ ] Scripts e Perfis executando em Go (as telas já são em Go)
   - [ ] `update` e `doctor` como subcomandos do binário `straw`; aposentar o `straw-ui`
   - [x] Etapa 2 (esqueleto): `cmd/straw` com a tela inicial; telas ainda em bash são chamadas pelo binário (release, instalação e `straw update` do binário `straw` feitos)
 - [x] Teste do instalador em contêineres Debian e Ubuntu no CI

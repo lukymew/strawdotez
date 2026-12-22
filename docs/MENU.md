@@ -1,0 +1,52 @@
+# Menu `straw`
+
+Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e Enter).
+
+## Abas
+
+| Aba | O que faz |
+|---|---|
+| Início | Atualizar, ver o que muda, aplicar e desfazer |
+| Status | Arquivos diferentes do que o chezmoi guarda |
+| Ger. | Arquivos gerenciados, por pasta |
+| Fonte | Arquivos do repositório |
+| Loja | Pacotes (busca, áreas, prévia antes de instalar) e projetos do GitHub |
+| Sync | Marca arquivos e aplica só eles, com backup antes |
+| Ferr. | Comandos do straw e do chezmoi |
+| Config | Aparência, comportamento e extras do shell |
+| Backup | Cria, restaura e apaga cópias dos dotfiles |
+| Mais | Doctor, perfis, atualizar, scripts, chave SSH, extras, versão e desinstalar |
+
+## Config
+
+Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes.
+
+- **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
+- **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).
+- **Extras:** emojis, nome e e-mail, e os addons do shell.
+
+O tema do menu, a Loja e os emojis valem na hora. No Debian, Ubuntu e Alpine aparecem só as opções que fazem sentido lá.
+
+### Temas do menu
+
+Mudam só as telas do `straw`, não o terminal: Protótipo (padrão), Terminal, Argonaut, Dracula, Gruvbox (escuro e claro), Nord, Solarized (escuro e claro), Tomorrow Night, Material, Zenburn, Ubuntu e Matrix.
+
+### Loja
+
+- **Lista** (padrão): sem caixas, com a descrição de cada pacote.
+- **Lista curta:** a descrição só no pacote destacado.
+- **Caixas:** uma caixa por pacote.
+
+## Backup
+
+Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados. As 10 mais novas ficam guardadas. Restaurar e Limpar pedem um segundo toque.
+
+## Desinstalar
+
+Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Sai o comando `straw` e o menu; as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar o strawdotez não são recuperados.
+
+Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de novo.
+
+## Emojis
+
+Desligados por padrão. Ligue em **Config > Extras**.

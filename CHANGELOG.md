@@ -6,14 +6,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- The menu follows the prototype: a title bar, a thin status bar at the bottom, the theme background covering the whole Termux window, ten tabs with icons, separators, "Back" and a title on each screen.
+- The menu follows the prototype: a title bar, a thin status bar, the theme background covering the whole Termux window, ten tabs, "Back" and a title on each screen.
 - Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.
-- Store: Packages (search, areas, preview before installing) and Projects (curated GitHub list or URL, preview before cloning).
+- Store: Packages (search, areas, preview before installing) and Projects (curated GitHub list or URL). Three layouts: list (default), short list and boxes.
+- Config: groups that open and close, a preview of the Termux colors, an editor for your own logo, "keyboard on start" and a fixed Enter button.
+- Menu themes with their own background and colors: Argonaut, Dracula, Gruvbox (dark and light), Nord, Solarized (dark and light), Tomorrow Night, Material, Zenburn, Ubuntu and Matrix.
+- More: GitHub SSH key and uninstall (backup in `~/straw-backup` and three confirmations; your settings stay).
+- Backups can be deleted from the menu.
+- `docs/MENU.md`, a guide to the menu.
 
 ### Changed
-- The package list moved to the Store tab, as "Packages", with the search on top.
-- The Tools tab now lists straw and chezmoi commands; shell addons open from `straw store` there.
-- Lists use one compact row per item.
+- The package list moved to the Store tab, with the search on top.
+- The Tools tab now lists straw and chezmoi commands.
+- Swiping moves the highlight in Config, Backup, Store, file lists and Tools.
+- Documentation reorganized: developer files in `docs/dev/`, screenshots in `docs/img/`.
 
 ## [1.9.0] - 2026-12-22
 

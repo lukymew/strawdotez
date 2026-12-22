@@ -24,7 +24,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - `.chezmoidata/straw.yaml`: módulos (com `icon`, `group` cli/dev/net e pacotes por ambiente termux/apt/apk) e perfis (com `icon`) do comando `straw`.
 - `dot_local/bin/executable_straw`: o comando `straw` em bash (menu fzf, install, doctor, tools). É a base e o plano B.
 - `dot_local/share/strawdotez/`: dados gerados pelo chezmoi para o `straw`: `messages.sh`, `modules.tsv` (7 colunas), `profiles.tsv` (5 colunas) e `straw.json` (para o Go).
-- `cmd/straw-ui/` e `internal/{data,doctor,tools,pm}/`: parte em Go que **completa** o bash (`straw doctor` e `straw tools`). Lê o `straw.json`. Hoje completa o bash; a meta (ver `docs/ARCHITECTURE.md`) é substituí-lo por partes, com o bash como plano B.
+- `cmd/straw-ui/` e `internal/{data,doctor,tools,pm}/`: parte em Go que **completa** o bash (`straw doctor` e `straw tools`). Lê o `straw.json`. Hoje completa o bash; a meta (ver `docs/dev/ARCHITECTURE.md`) é substituí-lo por partes, com o bash como plano B.
 
 ### Peças em `.chezmoitemplates/`
 - Comuns a bash e zsh: `env_common`, `aliases_common`, `aliases_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_termux`, `functions_ai_termux`, `shell_tools_termux` (fzf e zoxide). `shell_common_termux` só agrega as funções e aliases.
@@ -51,7 +51,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - Mensagens de commit em português, curtas e no imperativo.
 
 ## Parte em Go
-- Só o que compensa em Go (doctor, navegador com busca). O bash continua sendo a base; o menu principal é bash com fzf.
+- O menu principal é em Go (`cmd/straw`). O bash é o plano B (`straw menu`) e ainda executa Perfis, Scripts e addons.
 - Dados vêm do `straw.json`; mensagens do `.chezmoidata/i18n.yaml` (chaves `straw_*`, usadas sem o prefixo no Go).
 - `internal/ui`: interface de terminal própria (modo raw via `syscall`, teclas, tela com cores e emojis). Sem dependências externas: o sandbox não alcança `proxy.golang.org` nem `golang.org/x`. `STRAW_UI_SIMPLE=1` usa o modo simples (lista e prompt).
 - Antes de adicionar uma, meça o tempo de build no celular.
@@ -62,7 +62,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 Organização (manter limpa e modular):
 
 - Camadas: `internal/ui` chama `internal/app`, que mexe no sistema. Tela não roda comando nem grava arquivo.
-- Um arquivo por assunto. Em `internal/ui`: `app.go` (estado), `app_update.go` (teclas e toques), `app_view.go` (desenho), `app_run.go` (laço), `tabs.go`, e um arquivo por aba (`home.go`, `config.go`, `backup.go`, `catalog.go`).
+- Um arquivo por assunto. Em `internal/ui`: `app.go` (estado), `app_update.go` (teclas e toques), `app_view.go` (desenho), `app_run.go` (laço), `tabs.go`, `palette.go` (temas) e um arquivo por aba ou tela (`home.go`, `files.go`, `store.go`, `commands.go`, `config.go`, `backup.go`, `more.go`, `catalog.go`, `uninstall.go`).
 - Arquivo passando de umas 300 linhas é sinal para dividir. Aba nova ganha o próprio arquivo e teste.
 - Separar arquivos é um commit; mudar comportamento é outro.
 
@@ -109,13 +109,13 @@ Ver a seção "Inspirações" do README.
 
 ## Estado atual (2026-12-22)
 
-- v1.9.0: o `straw` sem argumentos abre o menu em Go com abas e toque (Início, Ferr., Loja, Perfis, Scripts, Config, Backup, Mais). `internal/app` tem backup, config e catálogo; Loja, Perfis e Scripts executam pelo bash. Falta: Aplicar/Desfazer, git no Início como opção.
-- v1.6.1 lançada: `straw` com menu (Tools, Perfis, Buscar, Instalar um, Store, Scripts e Configurações), `straw config` (shell, fonte, tema, prompt, idioma), `straw update` (atualiza também o `straw-ui`) e aviso diário de versão nova; parte em Go (`straw doctor`, `straw tools`); release do binário por CI (arm64 e amd64, sha256 e atestação) e `install.sh` com fallback em bash.
-- Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; Debian, Ubuntu e Alpine são testados no CI, em contêineres.
-- Store, Scripts e Perfis têm três partes: do projeto, seus e criar. Seus: `~/.config/strawdotez/{addons,profiles}` e `~/Scripts`. Ajustes pessoais: `~/.config/strawdotez/local.sh` (carregado no bash e no zsh; nunca sobrescrito).
-- Testes: 110 no bats (`~/bats-core/bin/bats tests/`). O CI roda o instalador em contêineres Debian, Ubuntu e Alpine.
-- Documentação em `docs/`: ARCHITECTURE, ROADMAP, SECURITY, CONTRIBUTING, CHECKLIST, TROUBLESHOOTING (pt e en) e REVIEW. Na raiz ficam README (pt e en), LICENSE, CHANGELOG, CLAUDE.md e `install.sh`.
-- Repositório público, licença MIT. Bash abre em ~15 ms e zsh em ~30 ms no celular do dono (no proot, ~0,1 s).
+- Última release: v1.9.0. O menu novo (igual ao protótipo) está só no `main`, em "Unreleased" no CHANGELOG; até a próxima release, o `straw update` baixa o menu antigo.
+- O menu está descrito em `docs/MENU.md`; o que falta está em `docs/dev/ROADMAP.md` e `docs/dev/ROADMAP-interface.md`.
+- Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; o Alpine só no CI.
+- Ajustes de quem usa: `~/.config/strawdotez/{addons,profiles}`, `~/Scripts` e `~/.config/strawdotez/local.sh` (nunca sobrescrito).
+- Testes: `bats tests/`, `go test ./...` e `bash scripts/testar.sh`. O CI roda o instalador em contêineres Debian, Ubuntu e Alpine.
+- Documentação: índice em `docs/README.md`. Na raiz ficam README (pt e en), LICENSE, CHANGELOG, CLAUDE.md e `install.sh`.
+- Pendências menores: validar o Alpine em um aparelho; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
 
 ## Como trabalhar neste projeto
 
@@ -126,22 +126,7 @@ Ver a seção "Inspirações" do README.
 - Shebang dos scripts: `#!{{ env "PREFIX" }}/bin/bash` (o Termux não tem `/usr/bin/env`). `/tmp` não é gravável: use `$HOME` ou `$TMPDIR`.
 - Zsh e bash dividem os mesmos templates: mexeu em um, confira o outro (`bash -n` e `zsh -n` na saída renderizada).
 - Nunca versionar tokens, chaves ou e-mails reais. Teste mudanças renderizando os templates antes de pedir ao dono para aplicar.
-- Ao concluir um item, marque no `docs/ROADMAP.md` e registre no CHANGELOG.
-- Antes de cada push, siga o `docs/CHECKLIST.md`.
-- Preferências do dono: responda em português; mensagens curtas; um passo por vez; quando pedir "via cat", mande o heredoc no chat (e, se a colagem quebrar, o arquivo); enquetes (AskUserQuestion) quando houver escolha; nada de emoji fora dos títulos de grupo do `straw tools`; **nunca tela cheia no Termux** (`fullscreen = false` e `use-fullscreen-workaround = false` nos dois perfis de `termux.properties`; **sem beep** (`bell-character = ignore`); o `tests/properties.bats` confere).
+- Ao concluir um item, marque no `docs/dev/ROADMAP.md` e registre no CHANGELOG.
+- Antes de cada push, siga o `docs/dev/CHECKLIST.md`.
+- Preferências do dono: responda em português; mensagens curtas; um passo por vez; quando pedir "via cat", mande o heredoc no chat (e, se a colagem quebrar, o arquivo); enquetes (AskUserQuestion) quando houver escolha; emojis desligados por padrão, só aparecem com a opção ligada; **nunca tela cheia no Termux** (`fullscreen = false` e `use-fullscreen-workaround = false` nos dois perfis de `termux.properties`; **sem beep** (`bell-character = ignore`); o `tests/properties.bats` confere).
 - Restrições fixas: `allow-external-apps` fica `false`; sem crédito ao Dev Core Termux; o repositório de dotfiles do PC é um projeto separado, para depois; Ctrl+R sem remover duplicados por enquanto; a opção "Configs" no menu fica para o dono decidir.
-
-## Onde paramos (2026-11-30)
-
-Leia `docs/ARCHITECTURE.md` antes de mexer em pastas ou no `straw`. Decisões já tomadas:
-
-- O `straw` vai virar um binário único em Go, com interface visual (uma coluna, itens grandes, botão de voltar sempre no mesmo lugar, prévia de tema e fonte antes de aplicar). O bash fica como plano B, congelado: só correção de bug, recurso novo entra só em Go.
-- Binário se chama `straw`; como o script bash tem o mesmo nome, o binário fica em outro caminho durante a transição (`~/.local/share/strawdotez/bin/straw`) e o script bash chama esse caminho.
-- Dados de temas, fontes e addons: embutidos no binário com `go:embed`, a origem continua em `.chezmoidata/`.
-- `install.sh` e os scripts do chezmoi ficam em bash para sempre.
-
-Etapa 2 feita: `cmd/straw` com a tela inicial; o bash sem argumentos, em terminal, chama o binário em `~/.local/share/strawdotez/bin/straw` se ele existir (`STRAW_BIN` troca o caminho, `STRAW_NO_BIN=1` desliga). A release publica `straw-linux-<arch>` e o `install.sh` e o `straw update` o baixam com checksum (opcional: sem ele o bash segue). Próximo passo: etapa 3, o `config` com prévia (medir o tempo contra o bash), depois Scripts e Perfis, e por fim `update` e `doctor`.
-
-Decisão (2026-12-01): a **Store saiu dos menus** (tela inicial em Go e `straw menu`); o comando `straw store`, os addons e o `addons_off` continuam funcionando, e o código só será apagado se ninguém sentir falta. Instalar pacote pelo nome agora é do **Tools** em Go: busca no catálogo; sem resultado, Enter procura no gerenciador (`pm.Search`: `apt-cache` ou `apk`); sem resultado, Enter instala o nome digitado (só `[a-z0-9+._-]`). O item "Instalar um" do menu bash fica como plano B congelado.
-
-Pendências menores: validar o Alpine em um aparelho de verdade; opção "Configs" no menu; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).

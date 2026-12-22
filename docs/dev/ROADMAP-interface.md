@@ -1,6 +1,6 @@
 # Roadmap da interface (Go)
 
-Referência visual: `interface.html`, nesta pasta. É uma simulação: comandos, arquivos e dados são ilustrativos. Onde o protótipo e o repositório divergirem, vale o repositório.
+Referência visual: [`interface.html`](../prototipo/interface.html). É uma simulação: comandos, arquivos e dados são ilustrativos. Onde o protótipo e o repositório divergirem, vale o repositório.
 
 Legenda: `[x]` feito, `[ ]` planejado.
 
@@ -10,7 +10,7 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - A interface chama o `chezmoi` e não reimplementa `diff`, `apply` nem `update`.
 - Os addons viram "Extras do shell", dentro de Config.
 - Referências de ideias: chezmoi-tui e clin-rs.
-- Sync e Backup ficam juntos numa só aba, "Sync e backup". O Sync vale para o aparelho atual.
+- Sync e Backup são abas separadas, como no protótipo. O Sync vale para o aparelho atual.
 
 ## Termux e plataformas
 
@@ -35,34 +35,34 @@ Legenda: `[x]` feito, `[ ]` planejado.
 
 - [x] Toque (eventos de mouse do terminal), mantendo o teclado.
 - [x] Um painel em tela estreita (menos de 90 colunas ou 18 linhas) e dois em tela larga.
-- [ ] Status e diferenças, com detalhe do arquivo.
-- [ ] Aba "Sync e backup": backup automático e lista de backups.
-- [ ] Aplicar e Desfazer.
+- [x] Status e diferenças, com detalhe do arquivo.
+- [x] Aba Backup: backup automático e lista de backups.
+- [x] Aplicar e Desfazer.
 - [ ] Modo somente leitura.
 
 Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem digitar comandos.
 
 ## Fase 2: configurações e extras
 
-- [ ] Shell, tema, fonte, prompt, idioma e logo, com prévia.
+- [x] Shell, tema, fonte, prompt, idioma e logo, com prévia.
 - [ ] Mesma escolha de logo para bash (`bash.bashrc` do Termux e `.bashrc`) e zsh, incluindo `none` e `custom`.
 - [ ] O shell lê a logo escolhida ao abrir, sem reescrever o `bash.bashrc` a cada troca.
-- [ ] Opção para ligar e desligar emojis.
-- [ ] Extras do shell: ver as funções, ligar, desligar e criar o seu.
+- [x] Opção para ligar e desligar emojis.
+- [x] Extras do shell: ver as funções, ligar, desligar e criar o seu.
 - [ ] Aproveitar nome e e-mail já configurados no git.
-- [ ] Desinstalar, restaurando os arquivos antigos.
+- [x] Desinstalar, mantendo as configurações (os arquivos de antes da instalação não são guardados).
 
 ## Fase 3: pacotes, perfis e scripts
 
-- [ ] Busca e instalação de pacotes (a partir do `straw tools`).
-- [ ] Perfis do projeto (`.chezmoidata/straw.yaml`) e do usuário.
-- [ ] Scripts do projeto e do usuário.
+- [x] Busca e instalação de pacotes (a partir do `straw tools`).
+- [x] Perfis do projeto (`.chezmoidata/straw.yaml`) e do usuário.
+- [x] Scripts do projeto e do usuário.
 - [ ] `doctor` e `update` no mesmo binário.
 
 ## Fase 4: avaliar depois
 
-- [ ] Ajuda para a chave SSH do GitHub.
-- [ ] Projetos por URL, com prévia e confirmação.
-- [ ] Sync seletivo de arquivos, dentro da aba "Sync e backup".
-- [ ] Gerenciados por pasta e árvore da fonte.
+- [x] Ajuda para a chave SSH do GitHub.
+- [x] Projetos por URL, com prévia e confirmação.
+- [x] Sync seletivo de arquivos, na aba Sync.
+- [x] Gerenciados por pasta e árvore da fonte.
 - [ ] Configurações de tmux, neovim e lazygit (ainda não existem no repositório).

@@ -39,14 +39,15 @@ Antes de dar `git push`, confira o que a mudança toca.
 
 ## Mexeu em Go (`cmd/`, `internal/`)
 - [ ] `gofmt -l .` vazio, `go vet ./...` e `go test ./...` passando
-- [ ] Recompilar no celular: `go build -o ~/.local/bin/straw-ui ./cmd/straw-ui`
+- [ ] Recompilar no celular: `go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw`
+- [ ] Mudou uma aba ou opção do menu? Atualizar `docs/MENU.md`
 - [ ] Mensagem nova: chave `straw_*` nos dois idiomas
 
 ## Adicionou alias ou função que apaga, envia dados ou abre porta
 - [ ] Documentar em `SECURITY.md` (en e pt) e pensar duas vezes antes de incluir
 
 ## Mudou o visual (logo, prompt, cores)
-- [ ] Refazer os prints em `docs/bash.jpg` e `docs/zsh.jpg`
+- [ ] Refazer os prints em `docs/img/bash.jpg` e `docs/img/zsh.jpg`
 
 ## Fechou uma fase ou lançou versão
 - [ ] CHANGELOG com data e número

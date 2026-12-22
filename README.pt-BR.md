@@ -31,7 +31,7 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 
 | bash | zsh |
 |------|-----|
-| <img src="docs/bash.jpg" width="320"> | <img src="docs/zsh.jpg" width="320"> |
+| <img src="docs/img/bash.jpg" width="320"> | <img src="docs/img/zsh.jpg" width="320"> |
 
 ## Instalação
 
@@ -105,7 +105,7 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `termux-modo-tablet` | ativa o perfil de tablet |
 | `termux-modo-celular` | ativa o perfil de celular |
 | `crb` | restaura o `bash.bashrc` do Termux se ele for corrompido |
-| `straw` | menu com toque (Go): ferramentas, loja, perfis, scripts, config e backup |
+| `straw` | menu com toque (Go): status, arquivos, loja, sync, config, backup e mais ([guia](docs/MENU.md)) |
 | `straw menu` | o menu de texto anterior (fzf), mantido como plano B |
 | `straw profiles` | perfis de pacotes: do projeto, seus e criar |
 | `straw store` | addons do shell: ligar e desligar, seus e criar |
@@ -152,6 +152,7 @@ dot_bashrc.tmpl             monta o ~/.bashrc (Termux, Debian, Ubuntu ou Alpine)
 dot_local/share/strawdotez/ dados do `straw` e os scripts prontos
 dot_zshrc.tmpl              monta o ~/.zshrc
 private_dot_termux/         propriedades, cores e fonte do Termux
+docs/                       documentação (comece por docs/README.md)
 ```
 
 ## Personalizando
