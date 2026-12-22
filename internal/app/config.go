@@ -1,0 +1,214 @@
+package app
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// Option é um valor possível de uma opção e o nome para mostrar.
+type Option struct{ Value, Name string }
+
+// Config lê e grava as opções do chezmoi ([data] em chezmoi.toml), como o `straw config`.
+type Config struct {
+	Home, Env string
+	Backups   *Backups
+	Run       func(name string, args ...string) error // roda mostrando a saída
+	Has       func(program string) bool
+	Install   func(pkg string) error
+}
+
+func (c *Config) path() string  { return filepath.Join(c.Home, configFile) }
+func (c *Config) share() string { return filepath.Join(c.Home, ".local", "share", "strawdotez") }
+
+// Keys são as opções que fazem sentido no ambiente.
+func (c *Config) Keys() []string {
+	if c.Env == "termux" {
+		return []string{"lang", "shell", "theme", "font", "logo", "prompt", "device", "banner", "hushlogin"}
+	}
+	return []string{"lang", "prompt"}
+}
+
+var defaults = map[string]string{"shell": "bash", "font": "default", "theme": "default",
+	"prompt": "default", "logo": "obscure", "device": "cell", "banner": "true", "hushlogin": "true"}
+
+func isBool(key string) bool { return key == "banner" || key == "hushlogin" }
+
+// dataLines devolve as linhas do arquivo e o intervalo [início, fim) da seção [data].
+func dataLines(content string) (lines []string, start, end int) {
+	lines = strings.Split(content, "\n")
+	start, end = -1, len(lines)
+	for i, l := range lines {
+		t := strings.TrimSpace(l)
+		if start < 0 && t == "[data]" {
+			start = i + 1
+		} else if start >= 0 && strings.HasPrefix(t, "[") {
+			end = i
+			break
+		}
+	}
+	return lines, start, end
+}
+
+func keyOf(line string) (string, string) {
+	k, v, ok := strings.Cut(line, "=")
+	if !ok {
+		return "", ""
+	}
+	return strings.TrimSpace(k), strings.Trim(strings.TrimSpace(v), `"`)
+}
+
+// Get devolve o valor atual (ou o padrão).
+func (c *Config) Get(key string) string {
+	b, _ := os.ReadFile(c.path())
+	lines, start, end := dataLines(string(b))
+	for i := start; start >= 0 && i < end; i++ {
+		if k, v := keyOf(lines[i]); k == key && v != "" {
+			return v
+		}
+	}
+	return defaults[key]
+}
+
+func plainOptions(values ...string) []Option {
+	out := make([]Option, len(values))
+	for i, v := range values {
+		out[i] = Option{v, v}
+	}
+	return out
+}
+
+// tsv lê themes.tsv e fonts.tsv (id TAB nome), gerados pelo chezmoi.
+func (c *Config) tsv(file string) []Option {
+	b, _ := os.ReadFile(filepath.Join(c.share(), file))
+	var out []Option
+	for _, ln := range strings.Split(string(b), "\n") {
+		if id, name, ok := strings.Cut(ln, "\t"); ok {
+			out = append(out, Option{id, name})
+		}
+	}
+	return out
+}
+
+// Options são os valores aceitos.
+func (c *Config) Options(key string) []Option {
+	switch key {
+	case "lang":
+		return plainOptions("pt", "en")
+	case "shell":
+		return plainOptions("bash", "zsh")
+	case "device":
+		return plainOptions("cell", "tablet")
+	case "prompt":
+		return plainOptions("default", "starship")
+	case "banner", "hushlogin":
+		return plainOptions("true", "false")
+	case "theme":
+		return c.tsv("themes.tsv")
+	case "font":
+		return c.tsv("fonts.tsv")
+	case "logo":
+		files, _ := filepath.Glob(filepath.Join(c.share(), "logos", "*.txt"))
+		sort.Strings(files)
+		var v []string
+		for _, f := range files {
+			v = append(v, strings.TrimSuffix(filepath.Base(f), ".txt"))
+		}
+		return plainOptions(append(v, "custom", "none")...)
+	}
+	return nil
+}
+
+// set grava a opção no [data], sem mexer no resto do arquivo.
+func (c *Config) set(key, value string) error {
+	b, err := os.ReadFile(c.path())
+	if err != nil {
+		return err
+	}
+	lines, start, end := dataLines(string(b))
+	if start < 0 {
+		return errors.New("chezmoi.toml sem a seção [data]; rode: chezmoi init")
+	}
+	lit := `"` + value + `"`
+	if isBool(key) {
+		lit = value
+	}
+	line := "    " + key + " = " + lit
+	found := false
+	for i := start; i < end; i++ {
+		if k, _ := keyOf(lines[i]); k == key {
+			lines[i], found = line, true
+		}
+	}
+	if !found {
+		lines = slices.Insert(lines, start, line)
+	}
+	fi, err := os.Stat(c.path())
+	if err != nil {
+		return err
+	}
+	return restore(c.path(), entry{mode: fi.Mode().Perm(), data: []byte(strings.Join(lines, "\n"))})
+}
+
+// Apply faz o backup, grava a opção e roda o chezmoi apply.
+func (c *Config) Apply(key, value string) error {
+	if !slices.Contains(c.Keys(), key) || !slices.ContainsFunc(c.Options(key), func(o Option) bool { return o.Value == value }) {
+		return fmt.Errorf("valor inválido: %s=%s", key, value)
+	}
+	if _, err := c.Backups.Create(); err != nil {
+		return err // sem backup, não muda nada
+	}
+	if err := c.set(key, value); err != nil {
+		return err
+	}
+	if key == "prompt" && value == "starship" && !c.Has("starship") {
+		if err := c.Install("starship"); err != nil {
+			return err
+		}
+	}
+	if key == "logo" && value == "custom" {
+		own := filepath.Join(c.Home, ".config", "strawdotez", "logo.txt")
+		if _, err := os.Stat(own); err != nil {
+			base, _ := os.ReadFile(filepath.Join(c.share(), "logos", "obscure.txt"))
+			os.MkdirAll(filepath.Dir(own), 0o755)
+			if err := os.WriteFile(own, base, 0o644); err != nil {
+				return err
+			}
+		}
+	}
+	// tema e fonte são copiados por um script; sem o arquivo, o chezmoi não pergunta nada
+	switch key {
+	case "theme":
+		os.Remove(filepath.Join(c.Home, ".termux", "colors.properties"))
+	case "font":
+		os.Remove(filepath.Join(c.Home, ".termux", "font.ttf"))
+	}
+	return c.Run("chezmoi", "apply")
+}
+
+func emojiFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "emoji") }
+
+// Emoji diz se o usuário ligou os emojis (desligados por padrão).
+func Emoji(home string) bool {
+	_, err := os.Stat(emojiFile(home))
+	return err == nil
+}
+
+// SetEmoji liga ou desliga os emojis das telas em Go.
+func SetEmoji(home string, on bool) error {
+	if !on {
+		err := os.Remove(emojiFile(home))
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(emojiFile(home)), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(emojiFile(home), nil, 0o644)
+}

@@ -1,11 +1,6 @@
 package ui
 
-import (
-	"strconv"
-	"strings"
-
-	"github.com/lukymew/strawdotez/internal/app"
-)
+import "github.com/lukymew/strawdotez/internal/app"
 
 // Backups é o que a aba Backup precisa (feito por app.Backups).
 type Backups interface {
@@ -81,43 +76,17 @@ func (a *App) updateBackup(k Key) {
 // viewBackup monta a aba; top é a linha da tela onde ela começa.
 func (a *App) viewBackup(top int) []string {
 	p := &a.bkp
-	var lines []string
 	msg := p.msg
 	if msg == "" && len(p.list) == 0 {
 		msg = a.D.M("bkp_none")
 	}
-	// a mensagem quebra em linhas, para não cortar o aviso de confirmação
-	line := ""
-	for _, word := range strings.Fields(msg) {
-		if line != "" && cells(line)+1+cells(word) > a.W-2 {
-			lines = append(lines, " "+a.Th.c("33", line))
-			line = ""
-		}
-		line = strings.TrimSpace(line + " " + word)
-	}
-	if line != "" {
-		lines = append(lines, " "+a.Th.c("33", clip(line, a.W-2)))
-	}
-
-	rows := max(a.H-top-len(lines), 1)
-	first := max(p.cursor-rows+1, 0)
-	for i := first; i <= len(p.list) && i < first+rows; i++ {
-		var label string
-		switch {
-		case i == 0:
-			label = "[ " + a.D.M("bkp_create") + " ]"
-		case i == p.confirm:
+	labels := []string{"[ " + a.D.M("bkp_create") + " ]"}
+	for i, b := range p.list {
+		label := a.D.M("bkp_item", b.When.Format("02/01 15:04"), b.Files)
+		if i+1 == p.confirm {
 			label = "[ " + a.D.M("bkp_restore") + " ]"
-		default:
-			b := p.list[i-1]
-			label = a.D.M("bkp_item", b.When.Format("02/01 15:04"), b.Files)
 		}
-		label = " " + clip(label, a.W-3) + " "
-		a.zones = append(a.zones, zone{1, 1 + cells(label), top + len(lines), "bkp:" + strconv.Itoa(i)})
-		if i == p.cursor {
-			label = a.Th.c("7", label)
-		}
-		lines = append(lines, " "+label)
+		labels = append(labels, label)
 	}
-	return lines
+	return a.listView(top, msg, labels, p.cursor)
 }

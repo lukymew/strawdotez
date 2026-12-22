@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/data"
 	"github.com/lukymew/strawdotez/internal/doctor"
 	"github.com/lukymew/strawdotez/internal/pm"
@@ -52,6 +53,12 @@ func IsTTY() bool {
 	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
 
+// Plain diz se as telas devem ficar sem emojis (o padrão; liga-se em Config).
+func Plain() bool {
+	h, _ := os.UserHomeDir()
+	return os.Getenv("STRAW_PLAIN") == "1" || !app.Emoji(h)
+}
+
 // Hooks liga a tela de ferramentas ao gerenciador de pacotes do ambiente.
 func Hooks(env string) ui.Hooks {
 	return ui.Hooks{
@@ -77,7 +84,7 @@ func RunTools(prog string, args []string) int {
 	}
 	env := data.DetectEnv(os.Getenv, os.ReadFile)
 	all := tools.Build(d, env.Key)
-	plain := os.Getenv("STRAW_PLAIN") == "1"
+	plain := Plain()
 	inst := func(p string) bool { return pm.Installed(env.Key, p) }
 	show := func(q string) { tools.Render(os.Stdout, d, tools.Filter(all, q), plain, inst) }
 

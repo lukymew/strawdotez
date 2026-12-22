@@ -58,10 +58,14 @@ type App struct {
 	Open   string // o que abrir fora do menu (quando Update devolve ActOpen)
 
 	// NewTools cria a lista de ferramentas; nil faz a aba abrir fora do menu.
-	NewTools func() *Model
-	Backups  Backups // nil esconde o conteúdo da aba Backup
-	bkp      backupPane
-	zones    []zone
+	NewTools   func() *Model
+	Backups    Backups // nil esconde o conteúdo da aba Backup
+	bkp        backupPane
+	Config     Settings // nil: a aba Config abre o menu antigo
+	cfg        configPane
+	SetEmoji   func(on bool) error
+	Key, Value string // o que aplicar (quando Update devolve ActApply)
+	zones      []zone
 }
 
 // ID devolve a aba atual.
@@ -126,6 +130,9 @@ func (a *App) show(i int) {
 		a.bkp = backupPane{}
 		a.reloadBackups()
 	}
+	if a.ID() == "config" {
+		a.cfg = configPane{}
+	}
 }
 
 // activate abre uma aba ou um botão pelo ID.
@@ -134,7 +141,7 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	for i, t := range appTabs {
-		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil) {
+		if t.ID == id && (id == "home" || id == "tools" && a.NewTools != nil || id == "backup" && a.Backups != nil || id == "config" && a.Config != nil) {
 			a.show(i)
 			return ActNone
 		}
@@ -159,8 +166,11 @@ func (a *App) Update(k Key) Action {
 	case KClick:
 		for _, z := range a.zones {
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
-				if n, ok := strings.CutPrefix(z.id, "bkp:"); ok {
+				if n, ok := strings.CutPrefix(z.id, "item:"); ok {
 					i, _ := strconv.Atoi(n)
+					if a.ID() == "config" {
+						return a.chooseConfig(i)
+					}
 					a.chooseBackup(i)
 					return ActNone
 				}
@@ -183,6 +193,10 @@ func (a *App) Update(k Key) Action {
 	}
 	switch k.Kind {
 	case KEsc:
+		if a.ID() == "config" && a.cfg.key != "" {
+			a.leaveOption()
+			return ActNone
+		}
 		if a.Tab == 0 {
 			return ActQuit
 		}
@@ -192,6 +206,9 @@ func (a *App) Update(k Key) Action {
 	if a.ID() == "backup" && a.Backups != nil && k.Kind != KRune {
 		a.updateBackup(k)
 		return ActNone
+	}
+	if a.ID() == "config" && a.Config != nil && k.Kind != KRune {
+		return a.updateConfig(k)
 	}
 	switch k.Kind {
 	case KRune:
@@ -247,6 +264,12 @@ func (a *App) View() string {
 		lines = append(lines, a.viewHome(len(lines))...)
 	case a.ID() == "backup" && a.Backups != nil:
 		lines = append(lines, a.viewBackup(len(lines))...)
+	case a.ID() == "config" && a.Config != nil:
+		title := ""
+		if a.cfg.key != "" {
+			title = a.D.M("cfg_" + a.cfg.key)
+		}
+		lines = append(lines, a.listView(len(lines), title, a.configItems(), a.cfg.cursor)...)
 	default:
 		label := "[ " + a.D.M("open_btn") + " ]"
 		a.zones = append(a.zones, zone{1, 1 + cells(label), len(lines) + 1, a.ID()})
@@ -388,17 +411,22 @@ func columns(left, right []string, w int) []string {
 
 // AppHooks liga o menu ao resto do programa.
 type AppHooks struct {
-	Tools   []tools.Entry
-	Hooks   *Hooks // nil: a aba Ferr. abre fora do menu
-	Open    OpenFunc
-	Backups Backups
+	Tools    []tools.Entry
+	Hooks    *Hooks // nil: a aba Ferr. abre fora do menu
+	Open     OpenFunc
+	Backups  Backups
+	Config   Settings
+	SetEmoji func(on bool) error
+	// Apply aplica uma opção (mostra a saída); Reload relê os textos depois.
+	Apply  func(key, value string) error
+	Reload func() (*data.Data, error)
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups}
+	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji}
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
 	}
@@ -442,6 +470,20 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			syscall.Read(fd, b[:])
 			a.Tools = nil
 			a.show(a.Tab)
+		case ActApply:
+			fmt.Println(d.M("cfg_applying"))
+			if err := h.Apply(a.Key, a.Value); err != nil {
+				fmt.Println(d.M("cfg_noapply"))
+				fmt.Println(err)
+			} else {
+				fmt.Println(d.M("cfg_restart"))
+			}
+			fmt.Print(d.M("continue") + " ")
+			var b [1]byte
+			syscall.Read(fd, b[:])
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd // o idioma pode ter mudado
+			}
 		case ActOpen:
 			if err := h.Open(a.Open); err != nil {
 				fmt.Fprintln(os.Stderr, "straw:", err)

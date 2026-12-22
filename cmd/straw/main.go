@@ -13,6 +13,7 @@ import (
 	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/cli"
 	"github.com/lukymew/strawdotez/internal/data"
+	"github.com/lukymew/strawdotez/internal/pm"
 	"github.com/lukymew/strawdotez/internal/proc"
 	"github.com/lukymew/strawdotez/internal/tools"
 	"github.com/lukymew/strawdotez/internal/ui"
@@ -45,7 +46,7 @@ func delegate(sub string) error {
 // open abre o item escolhido na tela inicial.
 func open(d *data.Data, item string) error {
 	// Config e Loja mudam arquivos: sem backup, não abre.
-	if item == "config" || item == "store" {
+	if item == "config" || item == "config-bash" || item == "store" {
 		if _, err := backups().Create(); err != nil {
 			fmt.Println("\n" + d.M("bkp_fail", err.Error()))
 			fmt.Print(d.M("continue") + " ")
@@ -59,6 +60,8 @@ func open(d *data.Data, item string) error {
 		return nil
 	case "about":
 		return about(d)
+	case "config-bash":
+		return delegate("config")
 	case "diff":
 		return diff(d)
 	}
@@ -78,9 +81,18 @@ func about(d *data.Data) error {
 	return err
 }
 
-func backups() *app.Backups {
+func homeDir() string {
 	h, _ := os.UserHomeDir()
-	return app.NewBackups(h)
+	return h
+}
+
+func backups() *app.Backups { return app.NewBackups(homeDir()) }
+
+// run roda um programa mostrando a saída (e deixando responder, se ele perguntar).
+func run(name string, args ...string) error {
+	c := proc.Command(name, args...)
+	c.Stdin, c.Stdout, c.Stderr = os.Stdin, os.Stdout, os.Stderr
+	return c.Run()
 }
 
 // diff mostra o que o chezmoi mudaria (não altera nada) e espera Enter.
@@ -124,7 +136,7 @@ func home() int {
 	if os.Getenv("STRAW_UI_SIMPLE") == "1" {
 		return simple(d, env.Name, true)
 	}
-	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: os.Getenv("STRAW_PLAIN") == "1"}
+	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain()}
 	info := ui.AppInfo{Env: env.Name}
 	info.GitName, info.GitEmail = gitUser()
 	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
@@ -132,6 +144,14 @@ func home() int {
 		h := cli.Hooks(env.Key)
 		hooks.Hooks, hooks.Tools = &h, tools.Build(d, env.Key)
 	}
+	cfg := &app.Config{Home: homeDir(), Env: env.Key, Backups: backups(),
+		Run:     run,
+		Has:     func(p string) bool { _, err := proc.LookPath(p); return err == nil },
+		Install: func(p string) error { return pm.Install(env.Key, []string{p}) },
+	}
+	hooks.Config, hooks.Apply = cfg, cfg.Apply
+	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
+	hooks.Reload = func() (*data.Data, error) { return data.Load(data.DefaultPath()) }
 	return ui.RunApp(d, info, th, hooks)
 }
 
