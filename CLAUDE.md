@@ -100,8 +100,9 @@ Ver a seção "Inspirações" do README.
 - Texto de pergunta não pode ter vírgula nem `=` (as flags `--promptString` usam o texto como chave).
 - README.md é em inglês e README.pt-BR.md em português: ao mudar um, mude o outro.
 
-## Estado atual (2026-11-30)
+## Estado atual (2026-12-22)
 
+- v1.9.0: o `straw` sem argumentos abre o menu em Go com abas e toque (Início, Ferr., Loja, Perfis, Scripts, Config, Backup, Mais). `internal/app` tem backup, config e catálogo; Loja, Perfis e Scripts executam pelo bash. Falta: Aplicar/Desfazer, git no Início como opção.
 - v1.6.1 lançada: `straw` com menu (Tools, Perfis, Buscar, Instalar um, Store, Scripts e Configurações), `straw config` (shell, fonte, tema, prompt, idioma), `straw update` (atualiza também o `straw-ui`) e aviso diário de versão nova; parte em Go (`straw doctor`, `straw tools`); release do binário por CI (arm64 e amd64, sha256 e atestação) e `install.sh` com fallback em bash.
 - Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; Debian, Ubuntu e Alpine são testados no CI, em contêineres.
 - Store, Scripts e Perfis têm três partes: do projeto, seus e criar. Seus: `~/.config/strawdotez/{addons,profiles}` e `~/Scripts`. Ajustes pessoais: `~/.config/strawdotez/local.sh` (carregado no bash e no zsh; nunca sobrescrito).

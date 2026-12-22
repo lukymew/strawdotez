@@ -22,7 +22,8 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Bash e zsh** com os mesmos aliases e funções, escritos uma vez só.
 - **Perfis de tela** para celular e tablet, com troca por comando.
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
-- **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo `straw menu`. Os addons do shell ficam no `straw store`.
+- **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo menu `straw`, com toque.
+- **Backup e restauração** dos seus dotfiles pelo menu.
 - **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 
@@ -104,7 +105,8 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `termux-modo-tablet` | ativa o perfil de tablet |
 | `termux-modo-celular` | ativa o perfil de celular |
 | `crb` | restaura o `bash.bashrc` do Termux se ele for corrompido |
-| `straw menu` | abre o menu: ferramentas, perfis, busca, store, scripts e configurações |
+| `straw` | menu com toque (Go): ferramentas, loja, perfis, scripts, config e backup |
+| `straw menu` | o menu de texto anterior (fzf), mantido como plano B |
 | `straw profiles` | perfis de pacotes: do projeto, seus e criar |
 | `straw store` | addons do shell: ligar e desligar, seus e criar |
 | `straw scripts` | scripts prontos, seus (`~/Scripts`) e criar |
@@ -143,7 +145,7 @@ Desligar um addon seu renomeia o arquivo para `NOME.sh.off`. Desligar um addon d
 .chezmoidata/straw.yaml     módulos e perfis do `straw menu`
 .chezmoidata/addons.yaml    addons do `straw store`
 .chezmoiexternal.toml.tmpl  plugins do zsh, fontes e temas baixados do GitHub (fixados)
-cmd/ e internal/            parte em Go do `straw` (doctor e tools)
+cmd/ e internal/            parte em Go do `straw` (menu, backup, tools, doctor)
 .chezmoiscripts/            instala pacotes, bash.bashrc e recarrega o Termux
 .chezmoitemplates/          peças reutilizáveis (aliases, funções, opções)
 dot_bashrc.tmpl             monta o ~/.bashrc (Termux, Debian, Ubuntu ou Alpine)

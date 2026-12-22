@@ -22,7 +22,8 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **bash and zsh** share the same aliases and functions, written once.
 - **Screen profiles** for phone and tablet, switched with a command.
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
-- **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from `straw menu`. Shell addons are managed with `straw store`.
+- **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from the `straw` touch menu.
+- **Backup and restore** of your dotfiles from the menu.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 
@@ -104,7 +105,8 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw menu` | opens the menu: tools, profiles, search, store, scripts and settings |
+| `straw` | touch menu (Go): tools, store, profiles, scripts, config and backup |
+| `straw menu` | the previous text menu (fzf), kept as a fallback |
 | `straw profiles` | package profiles: the project's, your own and create |
 | `straw store` | shell addons: turn on and off, your own and create |
 | `straw scripts` | ready-made scripts, your own (`~/Scripts`) and create |
@@ -144,7 +146,7 @@ Turning one of your addons off renames it to `NAME.sh.off`. Turning a project ad
 .chezmoidata/straw.yaml     modules and profiles for `straw menu`
 .chezmoidata/addons.yaml    addons of `straw store`
 .chezmoiexternal.toml.tmpl  zsh plugins, fonts and themes downloaded from GitHub (pinned)
-cmd/ and internal/          Go part of `straw` (doctor and tools)
+cmd/ and internal/          Go part of `straw` (menu, backup, tools, doctor)
 .chezmoiscripts/            installs packages, bash.bashrc and reloads Termux
 .chezmoitemplates/          reusable pieces (aliases, functions, options)
 dot_bashrc.tmpl             builds ~/.bashrc (Termux or Debian/Ubuntu)

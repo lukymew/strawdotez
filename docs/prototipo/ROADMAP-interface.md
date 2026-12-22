@@ -33,8 +33,8 @@ Legenda: `[x]` feito, `[ ]` planejado.
 
 ## Fase 1: ver e aplicar com segurança
 
-- [ ] Toque (eventos de mouse do terminal), mantendo o teclado.
-- [ ] Um painel em tela estreita (menos de 90 colunas ou 18 linhas) e dois em tela larga.
+- [x] Toque (eventos de mouse do terminal), mantendo o teclado.
+- [x] Um painel em tela estreita (menos de 90 colunas ou 18 linhas) e dois em tela larga.
 - [ ] Status e diferenças, com detalhe do arquivo.
 - [ ] Aba "Sync e backup": backup automático e lista de backups.
 - [ ] Aplicar e Desfazer.

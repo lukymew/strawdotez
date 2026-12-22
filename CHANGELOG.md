@@ -5,22 +5,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-### Added
-- Store, Profiles and Scripts are now screens inside the Go menu (tap an item, then confirm). Creating and editing still open your editor. Every tab has "Back" and "Quit" at the bottom, and Home no longer shows the git name and email.
-- Settings inside the Go menu (language, shell, theme, font, logo, prompt, profile, banner, welcome message), with a backup before applying. Emojis in the Go screens are now off by default and can be turned on there. "Menu theme" changes only the colors of the straw screens; "Termux theme" changes the terminal.
-- The logo choice now also applies to the Termux bash.
-- Backup tab in the Go menu: save the files chezmoi manages (plus `chezmoi.toml`), list and restore them (the current state is saved first). A backup is also made before opening Config or Store from the menu. The last 10 are kept in `~/.local/share/strawdotez/backups`.
-- The Go home screen is now a tabbed menu (Home, Tools, Store, Profiles, Scripts, Config, More): tap a tab or use ←/→. Tools opens inside it, Home shows the environment, git user and a read-only "See what changes" (`chezmoi diff`) button, and wide screens get two panes. Short screens (landscape with the keyboard open) use a compact layout.
-- Touch in the Go screens (home and Tools): tap to open or mark, swipe to scroll, "Back" and "Install" buttons (install asks for a second tap). Tapping the search line opens the keyboard. `STRAW_NO_MOUSE=1` turns it off. The screens no longer flicker on redraw or when the keyboard opens and closes. Tools opens faster (one package query instead of one per tool).
-- Logo in zsh: pick it with `straw config set logo NAME` (`obscure`, `straw`, `termux`, `minimal`, `none`) or use your own ASCII art with `custom` (`~/.config/strawdotez/logo.txt`). It follows the "banner" option; rainbow with `lolcat`, blue without it.
-
-## [1.9.0] - 2026-12-10
+## [1.9.0] - 2026-12-22
 
 ### Added
+- New tabbed menu in Go (`straw`): Home, Tools, Store, Profiles, Scripts, Config, Backup and More, by touch (tap and swipe) or keyboard (←/→, ↑/↓, Enter). Every tab has "Back" and "Quit". Wide screens get two panes; landscape with the keyboard open uses a compact layout.
+- Backup tab: saves the files chezmoi manages (plus `chezmoi.toml`), lists and restores them (the current state is saved first). A backup is also made before changing settings or addons from the menu. The last 10 are kept.
+- Settings in the menu: language, shell, Termux theme, font, logo, prompt, profile, banner and welcome message, plus a "Menu theme" that only changes the colors of the menu.
+- "See what changes" on Home runs `chezmoi diff`.
+- Logo choice for zsh and the Termux bash (`obscure`, `straw`, `termux`, `minimal`, `none` or your own with `custom`).
 - Alpine support (proot-distro or native): the installer installs bash, git, curl and chezmoi with `apk`, the basic packages come from `packages.yaml` (`alpine:`), and the same lean `.bashrc` and `.zshrc` as Debian/Ubuntu apply.
 - CI job `containers`: runs the installer in clean Debian 12, Ubuntu 24.04 and Alpine 3.20 containers.
+- `scripts/testar.sh`: checks for errors and measures speed on the device.
 
 ### Changed
+- Emojis in the menu are now off by default (turn them on in Config).
+- Tools opens faster (one package query instead of one per package).
 - The installer now ends with a summary (profile and shell) and four next steps.
 
 ## [1.8.1] - 2026-12-10
