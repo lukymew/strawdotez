@@ -8,6 +8,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Removed
 - The `straw-ui` binary. `straw doctor` and `straw tools` run in `straw`; `straw update` and the installer delete the old `~/.local/bin/straw-ui` once the new binary is in place.
 
+### Performance
+- The menu reads each file once per screen instead of on every touch, and measures text without regular expressions; the `straw` binary is about 250 KB smaller.
+
 ### Added
 - The menu follows the prototype: a title bar, a thin status bar, the theme background covering the whole Termux window, ten tabs, "Back" and a title on each screen.
 - Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.

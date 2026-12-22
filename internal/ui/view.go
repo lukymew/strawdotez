@@ -241,4 +241,19 @@ func stripMark(m *Model, pkg string) string {
 }
 
 // plain tira as cores de uma linha.
-func plain(s string) string { return ansi.ReplaceAllString(s, "") }
+func plain(s string) string {
+	var b strings.Builder
+	for {
+		i := strings.IndexByte(s, 0x1b)
+		end := -1
+		if i >= 0 {
+			end = strings.IndexByte(s[i:], 'm')
+		}
+		if end < 0 {
+			b.WriteString(s)
+			return b.String()
+		}
+		b.WriteString(s[:i])
+		s = s[i+end+1:]
+	}
+}

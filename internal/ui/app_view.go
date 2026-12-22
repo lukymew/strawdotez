@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"regexp"
 	"strings"
 )
 
@@ -73,8 +72,6 @@ func (a *App) View() string {
 	}
 	return strings.Join(lines, "\n")
 }
-
-var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
 // columns junta duas colunas; a da esquerda é completada até a largura w.
 func columns(left, right []string, w int) []string {

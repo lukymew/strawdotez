@@ -48,7 +48,7 @@ func (t Theme) bar(line string, w int) string {
 		code = "48;5;234"
 	}
 	bg := "\x1b[" + code + "m"
-	pad := strings.Repeat(" ", max(w-cells(plain(line)), 0))
+	pad := strings.Repeat(" ", max(w-shown(line), 0))
 	return bg + strings.ReplaceAll(line, "\x1b[0m", "\x1b[0m"+bg) + pad + "\x1b[0m"
 }
 
