@@ -155,7 +155,7 @@ back-key=back
 # =====================================================
 
 ### Horizontal (left/right) Margin
-terminal-margin-horizontal=0
+terminal-margin-horizontal=3
 
 ### Vertical (top/bottom) Margin
 terminal-margin-vertical=0
