@@ -51,7 +51,7 @@ func TestAbaConfig(t *testing.T) {
 	}
 }
 
-// Na Config não há caixas; o toque vale nas três linhas de cada opção.
+// Na Config não há caixas; as opções ficam próximas, com duas linhas de toque.
 func TestConfigSemCaixas(t *testing.T) {
 	a := newApp(60, 40)
 	a.Config = &fakeCfg{"pt"}
@@ -59,7 +59,7 @@ func TestConfigSemCaixas(t *testing.T) {
 	lines := strings.Split(a.View(), "\n")
 	for y, l := range lines {
 		if strings.Contains(l, "cfg_lang") {
-			if strings.ContainsAny(lines[y-1]+l+lines[y+1], "╭╮╰╯│") {
+			if strings.ContainsAny(l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+2], "cfg_menu_theme") {
 				t.Fatalf("com caixa:\n%s", a.View())
 			}
 			a.Update(Key{Kind: KClick, X: 10, Y: y + 1})
@@ -70,4 +70,19 @@ func TestConfigSemCaixas(t *testing.T) {
 		}
 	}
 	t.Fatalf("sem a opção:\n%s", a.View())
+}
+
+// Deslizar o dedo na Config move o destaque, como no Início.
+func TestConfigDeslizar(t *testing.T) {
+	a := newApp(60, 40)
+	a.Config = &fakeCfg{"pt"}
+	tapOn(t, a, "Config")
+	a.Update(Key{Kind: KWheelDown})
+	if a.cfg.cursor != 1 {
+		t.Fatal("deslizar para baixo deveria avançar:", a.cfg.cursor)
+	}
+	a.Update(Key{Kind: KWheelUp})
+	if a.cfg.cursor != 0 {
+		t.Fatal("deslizar para cima deveria voltar:", a.cfg.cursor)
+	}
 }

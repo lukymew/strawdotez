@@ -135,7 +135,8 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		if !a.compactStore() && a.Tab != 0 {
+		// na Config o dedo leva o destaque junto, como no Início; o resto só rola
+		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" {
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step
