@@ -46,7 +46,7 @@ func delegate(sub ...string) error {
 // open abre o item escolhido na tela inicial.
 func open(d *data.Data, item string) error {
 	// Config e Loja mudam arquivos: sem backup, não abre.
-	if item == "config" || item == "config-bash" || item == "store" {
+	if item == "config" || item == "config-bash" || item == "store" || item == "update" || item == "apply" {
 		if _, err := backups().Create(); err != nil {
 			fmt.Println("\n" + d.M("bkp_fail", err.Error()))
 			fmt.Print(d.M("continue") + " ")
@@ -64,8 +64,42 @@ func open(d *data.Data, item string) error {
 		return delegate("config")
 	case "diff":
 		return diff(d)
+	case "update":
+		return pause(d, delegate("update"))
+	case "apply":
+		return pause(d, run("chezmoi", "apply"))
+	case "undo":
+		return pause(d, undo(d))
 	}
 	return delegate(item)
+}
+
+// pause espera Enter para a saída poder ser lida.
+func pause(d *data.Data, err error) error {
+	if err != nil {
+		fmt.Println("\n"+d.M("failed"), err)
+	}
+	fmt.Print("\n" + d.M("continue") + " ")
+	bufio.NewReader(os.Stdin).ReadString('\n')
+	return nil
+}
+
+// undo volta a última cópia (o estado atual é guardado antes).
+func undo(d *data.Data) error {
+	b := backups()
+	list, err := b.List()
+	if err != nil {
+		return err
+	}
+	if len(list) == 0 {
+		fmt.Println(d.M("undo_none"))
+		return nil
+	}
+	if err := b.Restore(list[0].ID); err != nil {
+		return err
+	}
+	fmt.Println(d.M("bkp_restored"))
+	return nil
 }
 
 // about mostra a versão (e o aviso de versão nova) e a ajuda, e espera Enter antes de voltar.

@@ -21,6 +21,20 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 		lines = append(lines, " "+a.Th.c("33", clip(line, a.W-2)))
 	}
 	rows := max(a.bottom()-top-len(lines), 1)
+	if len(labels)*3 <= rows && a.W >= 20 { // cabem todas: cada uma na sua caixa
+		for i, l := range labels {
+			color, text := "36", "36"
+			if i == cursor {
+				color, text = "1;33", "7"
+			}
+			label := fill(a.Th.label(l), a.W-8) + " ›"
+			for j := range 3 {
+				a.zones = append(a.zones, zone{1, a.W - 1, top + len(lines) + j, "item:" + strconv.Itoa(i)})
+			}
+			lines = append(lines, prefix(a.Th.box(a.W-2, "", color, text, label))...)
+		}
+		return lines
+	}
 	for i := max(cursor-rows+1, 0); i < len(labels) && len(lines) < a.bottom()-top; i++ {
 		label := " " + clip(a.Th.label(labels[i]), a.W-3) + " "
 		a.zones = append(a.zones, zone{1, 1 + cells(label), top + len(lines), "item:" + strconv.Itoa(i)})

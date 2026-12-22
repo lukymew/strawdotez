@@ -1,0 +1,48 @@
+package ui
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestInicioConfirmaAntesDeMudar(t *testing.T) {
+	for _, size := range [][2]int{{44, 40}, {44, 20}, {30, 10}, {110, 30}, {110, 9}} {
+		for _, b := range []struct{ label, id string }{{"Atualizar", "update"}, {"Aplicar", "apply"}, {"Desfazer", "undo"}} {
+			a := newApp(size[0], size[1])
+			for i, h := range homeButtons { // em tela pequena a lista rola até o cursor
+				if h.id == b.id {
+					a.Cursor = i
+				}
+			}
+			if tapOn(t, a, b.label) != ActNone {
+				t.Fatalf("%v %s: o 1º toque não pode executar", size, b.id)
+			}
+			if tapOn(t, a, "Confirmar?") != ActOpen || a.Open != b.id {
+				t.Fatalf("%v %s: o 2º toque executa", size, b.id)
+			}
+		}
+	}
+}
+
+// Todo tamanho cabe na tela e cada botão responde onde está desenhado.
+func TestInicioTodosOsTamanhos(t *testing.T) {
+	for w := 24; w <= 120; w += 4 {
+		for h := 6; h <= 50; h++ {
+			a := newApp(w, h)
+			lines := strings.Split(a.View(), "\n")
+			if len(lines) > h {
+				t.Fatalf("%dx%d: %d linhas", w, h, len(lines))
+			}
+			for _, l := range lines {
+				if cells(l) > w {
+					t.Fatalf("%dx%d: linha larga: %q", w, h, l)
+				}
+			}
+			for _, z := range a.zones {
+				if z.y >= h || z.x1 > w {
+					t.Fatalf("%dx%d: toque fora da tela: %+v", w, h, z)
+				}
+			}
+		}
+	}
+}

@@ -10,9 +10,12 @@ import (
 func appData() *data.Data {
 	return &data.Data{Msg: map[string]string{
 		"tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
-		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais",
-		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_about": "Versão",
-		"quit": "Sair", "open_btn": "Abrir", "home_env": "Ambiente: %s",
+		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais", "tab_backup": "Backup", "btn_tools": "Pacotes", "btn_about": "Ajuda",
+		"sub_update": "baixa e aplica", "sub_diff": "chezmoi diff", "sub_apply": "com cópia antes", "sub_undo": "última cópia", "bkp_create": "Criar backup", "bkp_none": "Nenhum backup",
+		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_update": "Atualizar", "menu_apply": "Aplicar", "menu_undo": "Desfazer", "confirm_btn": "Confirmar?",
+		"ask_update": "de novo", "ask_apply": "de novo", "ask_undo": "volta %s", "undo_none": "sem copia",
+		"menu_about": "Versão",
+		"quit":       "Sair", "open_btn": "Abrir", "home_env": "Ambiente: %s",
 		"ui_title": "tools", "ui_back": "Voltar", "quit_btn": "Fechar", "ui_install": "Instalar %d", "group_cli": "CLI", "group_net": "Rede",
 	}}
 }

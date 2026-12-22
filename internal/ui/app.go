@@ -32,11 +32,6 @@ var appTabs = []appTab{
 	{"backup", "tab_backup"}, {"about", "tab_more"},
 }
 
-// homeButtons são os botões da aba Início (ID e chave da mensagem).
-var homeButtons = []appTab{
-	{"tools", "menu_tools"}, {"diff", "menu_diff"}, {"about", "menu_about"}, {"quit", "quit"},
-}
-
 // AppInfo é o que a aba Início mostra.
 type AppInfo struct {
 	Env string
@@ -68,6 +63,7 @@ type App struct {
 	SetTheme   func(id string) error
 	Key, Value string // o que aplicar (quando Update devolve ActApply)
 	zones      []zone
+	confirm    string  // botão do Início esperando o 2º toque
 	Catalog    Catalog // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
 	Run        app.Choice // o que executar (quando Update devolve ActRun)
@@ -80,8 +76,18 @@ func (a *App) inTools() bool { return a.ID() == "tools" && a.Tools != nil }
 
 func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 
-// barRows distribui as abas em quantas linhas forem precisas.
+// barRows distribui as abas em linhas: blocos iguais quando a largura deixa.
 func (a *App) barRows() [][]int {
+	if cw := a.cellWidth(); cw > 0 {
+		var rows [][]int
+		for i := range appTabs {
+			if i%(a.W/cw) == 0 {
+				rows = append(rows, nil)
+			}
+			rows[len(rows)-1] = append(rows[len(rows)-1], i)
+		}
+		return rows
+	}
 	var rows [][]int
 	var row []int
 	used := 0
@@ -96,13 +102,80 @@ func (a *App) barRows() [][]int {
 	return append(rows, row)
 }
 
+// cellWidth é a largura de cada bloco (8 ou 4 por linha); 0 se não couber.
+func (a *App) cellWidth() int {
+	longest := 0
+	for _, t := range appTabs {
+		longest = max(longest, cells(a.D.M(t.Key)))
+	}
+	for _, n := range []int{len(appTabs), len(appTabs) / 2} {
+		if cw := a.W / n; cw >= longest+2 {
+			return cw
+		}
+	}
+	return 0
+}
+
+// boxedTabs: com altura de sobra, cada aba ganha a sua borda.
+func (a *App) boxedTabs() bool { return a.cellWidth() > 0 && a.H >= 30 }
+
+// barHeight é quantas linhas as abas e o separador ocupam.
+func (a *App) barHeight() int {
+	if a.boxedTabs() {
+		return 3 * len(a.barRows())
+	}
+	return len(a.barRows()) + 1
+}
+
+// tabBar desenha as abas e marca onde tocar.
+func (a *App) tabBar() []string {
+	var lines []string
+	cw := a.cellWidth()
+	for _, row := range a.barRows() {
+		if a.boxedTabs() {
+			boxes := make([]string, 3)
+			for n, i := range row {
+				color, text := "2", "36"
+				if i == a.Tab {
+					color, text = "1;33", "7"
+				}
+				for l, s := range a.Th.box(cw, "", color, text, center(a.D.M(appTabs[i].Key), cw-4)) {
+					boxes[l] += s
+					a.zones = append(a.zones, zone{n * cw, (n + 1) * cw, len(lines) + l, appTabs[i].ID})
+				}
+			}
+			lines = append(lines, boxes...)
+			continue
+		}
+		line, x := "", 0
+		for _, i := range row {
+			label := " " + clip(a.D.M(appTabs[i].Key), a.W-3) + " "
+			if cw > 0 {
+				label = center(a.D.M(appTabs[i].Key), cw-1)
+			}
+			a.zones = append(a.zones, zone{x, x + cells(label), len(lines), appTabs[i].ID})
+			x += cells(label) + 1
+			if i == a.Tab {
+				line += a.Th.c("7", label) + " "
+			} else {
+				line += a.Th.c("36", label) + " "
+			}
+		}
+		lines = append(lines, line)
+	}
+	if !a.boxedTabs() {
+		lines = append(lines, a.Th.c("2", strings.Repeat("─", a.W)))
+	}
+	return lines
+}
+
 // top é quantas linhas as abas ocupam. Com pouca altura elas somem na lista de
 // ferramentas, para sobrar espaço (o botão Voltar continua lá).
 func (a *App) top() int {
 	if a.inTools() && a.H < 14 {
 		return 0
 	}
-	return len(a.barRows()) + 1
+	return a.barHeight()
 }
 
 // bodyHeight é o que sobra abaixo das abas.
@@ -126,7 +199,7 @@ func (a *App) Resize(w, h int) {
 
 // show troca de aba, criando a lista de ferramentas na primeira vez.
 func (a *App) show(i int) {
-	a.Tab = i
+	a.Tab, a.confirm = i, ""
 	if a.ID() == "tools" && a.Tools == nil && a.NewTools != nil {
 		a.Tools = a.NewTools()
 		a.Tools.CanQuit = true
@@ -186,6 +259,9 @@ func (a *App) Update(k Key) Action {
 					a.chooseBackup(i)
 					return ActNone
 				}
+				if i, ok := homeID(z.id); ok {
+					return a.pressHome(i)
+				}
 				return a.activate(z.id)
 			}
 		}
@@ -217,6 +293,10 @@ func (a *App) Update(k Key) Action {
 			return ActNone
 		}
 		if a.Tab == 0 {
+			if a.confirm != "" { // Esc cancela a confirmação
+				a.confirm = ""
+				return ActNone
+			}
 			return ActQuit
 		}
 		a.show(0)
@@ -241,13 +321,15 @@ func (a *App) Update(k Key) Action {
 		if a.Cursor > 0 {
 			a.Cursor--
 		}
+		a.confirm = ""
 	case KDown, KTab, KWheelDown:
 		if a.Cursor < len(homeButtons)-1 {
 			a.Cursor++
 		}
+		a.confirm = ""
 	case KEnter, KSpace:
 		if a.Tab == 0 {
-			return a.activate(homeButtons[a.Cursor].ID)
+			return a.pressHome(a.Cursor)
 		}
 		return a.activate(a.ID())
 	}
@@ -284,26 +366,8 @@ func (a *App) bottom() int {
 func (a *App) View() string {
 	a.zones = a.zones[:0]
 	var lines []string
-	bar := a.barRows()
-	if a.top() == 0 {
-		bar = nil
-	}
-	for y, row := range bar {
-		line, x := "", 0
-		for _, i := range row {
-			label := " " + clip(a.D.M(appTabs[i].Key), a.W-3) + " "
-			a.zones = append(a.zones, zone{x, x + cells(label), y, appTabs[i].ID})
-			x += cells(label) + 1
-			if i == a.Tab {
-				line += a.Th.c("7", label) + " "
-			} else {
-				line += a.Th.c("36", label) + " "
-			}
-		}
-		lines = append(lines, line)
-	}
-	if bar != nil {
-		lines = append(lines, a.Th.c("2", strings.Repeat("─", a.W)))
+	if a.top() > 0 {
+		lines = a.tabBar()
 	}
 	switch {
 	case a.inTools():
@@ -345,66 +409,6 @@ var logo = []string{
 	"███████ ██    ██ ██████",
 	"     ██ ██    ██ ██  ██",
 	"███████ ████████ ██████",
-}
-
-// viewHome monta a aba Início; top é a linha da tela onde ela começa.
-func (a *App) viewHome(top int) []string {
-	w, x := a.W, 0
-	if a.wide() {
-		w = a.W / 2
-		x = w
-	}
-	var info []string
-	if a.H >= 24 || a.wide() {
-		for _, l := range logo {
-			info = append(info, a.Th.c("1;36", " "+clip(l, w-2)))
-		}
-		info = append(info, "")
-	}
-	info = append(info, " "+clip(a.D.M("home_env", a.Info.Env), w-2))
-
-	// botões com uma linha de folga, se couber
-	step := 2
-	need := len(homeButtons) * step
-	if !a.wide() {
-		need += len(info) + 1
-	}
-	if need > a.bodyHeight() {
-		step = 1
-	}
-	if !a.wide() && len(info)+1+len(homeButtons) > a.bodyHeight() {
-		info = nil
-	}
-	var buttons []string
-	start := top
-	if !a.wide() && info != nil {
-		start += len(info) + 1
-	}
-	first := 0
-	if room := a.H - start; step == 1 && a.Cursor >= room {
-		first = a.Cursor - max(room, 1) + 1
-	}
-	for i, b := range homeButtons {
-		if i < first {
-			continue
-		}
-		label := " " + clip(a.Th.label(a.D.M(b.Key)), a.W-x-4) + " "
-		a.zones = append(a.zones, zone{x + 1, x + 1 + cells(label), start + (i-first)*step, b.ID})
-		if i == a.Cursor {
-			label = a.Th.c("7", label)
-		}
-		buttons = append(buttons, " "+label)
-		if step == 2 {
-			buttons = append(buttons, "")
-		}
-	}
-	if a.wide() {
-		return columns(info, buttons, w)
-	}
-	if info == nil {
-		return buttons
-	}
-	return append(append(info, ""), buttons...)
 }
 
 // viewTools mostra a lista e, em tela larga, o detalhe do item ao lado.
@@ -557,6 +561,9 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 				fmt.Fprintln(os.Stderr, "straw:", err)
 			}
 			a.Tab = 0
+			if nd, err := h.Reload(); err == nil {
+				d, a.D = nd, nd // atualizar e aplicar podem trocar os textos
+			}
 		default:
 			return 0
 		}
