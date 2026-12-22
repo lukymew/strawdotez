@@ -154,14 +154,28 @@ func (c *Config) set(key, value string) error {
 	return restore(c.path(), entry{mode: fi.Mode().Perm(), data: []byte(strings.Join(lines, "\n"))})
 }
 
-// Apply faz o backup, grava a opção e roda o chezmoi apply.
-func (c *Config) Apply(key, value string) error {
-	if !slices.Contains(c.Keys(), key) || !slices.ContainsFunc(c.Options(key), func(o Option) bool { return o.Value == value }) {
-		return fmt.Errorf("valor inválido: %s=%s", key, value)
+// Apply faz um backup, grava as opções e roda o chezmoi apply uma vez.
+func (c *Config) Apply(changes map[string]string) error {
+	for key, value := range changes { // confere tudo antes de mexer em algo
+		if !slices.Contains(c.Keys(), key) || !slices.ContainsFunc(c.Options(key), func(o Option) bool { return o.Value == value }) {
+			return fmt.Errorf("valor inválido: %s=%s", key, value)
+		}
 	}
 	if _, err := c.Backups.Create(); err != nil {
 		return err // sem backup, não muda nada
 	}
+	for _, key := range c.Keys() {
+		if value, ok := changes[key]; ok {
+			if err := c.change(key, value); err != nil {
+				return err
+			}
+		}
+	}
+	return c.Run("chezmoi", "apply")
+}
+
+// change grava uma opção e prepara o que o apply precisa.
+func (c *Config) change(key, value string) error {
 	if err := c.set(key, value); err != nil {
 		return err
 	}
@@ -187,7 +201,7 @@ func (c *Config) Apply(key, value string) error {
 	case "font":
 		os.Remove(filepath.Join(c.Home, ".termux", "font.ttf"))
 	}
-	return c.Run("chezmoi", "apply")
+	return nil
 }
 
 func emojiFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "emoji") }

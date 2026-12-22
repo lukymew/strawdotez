@@ -1,27 +1,50 @@
 package ui
 
-// moreItems são as linhas da aba Mais: o ID é uma aba, uma tela ou algo aberto fora.
-var moreItems = []struct{ id, icon, title, desc string }{
-	{"tools", "🔨", "title_tools", "cmd_hint"},
-	{"doctor", "🐧", "more_doctor", "cmd_doctor"},
-	{"profiles", "🎭", "menu_profiles", "cmd_profiles"},
-	{"scripts", "📜", "menu_scripts", "cmd_scripts"},
-	{"addons", "🧩", "title_addons", "cmd_store"},
-	{"config-bash", "🔧", "more_config", "cmd_config"},
-	{"menu", "💬", "more_menu", "more_menu_desc"},
-	{"about", "💬", "menu_about", "cmd_version"},
+import "strconv"
+
+// moreItems são as linhas da aba Mais, na ordem do protótipo (só o que existe): o ID é
+// uma aba, uma tela ou algo aberto fora. ask: muda arquivos, pede um segundo toque.
+var moreItems = []struct {
+	id, icon, title, desc string
+	ask                   bool
+}{
+	{"tools", "🛠", "title_tools", "cmd_hint", false},
+	{"doctor", "🐧", "more_doctor", "cmd_doctor", false},
+	{"profiles", "🎭", "menu_profiles", "cmd_profiles", false},
+	{"update", "🔄", "menu_update", "cmd_update", true},
+	{"scripts", "📜", "menu_scripts", "cmd_scripts", false},
+	{"addons", "🧩", "title_addons", "cmd_store", false},
+	{"config-bash", "🔧", "more_config", "cmd_config", false},
+	{"menu", "💬", "more_menu", "more_menu_desc", false},
+	{"about", "💬", "menu_about", "cmd_version", false},
 }
 
 func (a *App) chooseMore(i int) Action {
 	a.cursorAt = i
-	return a.activate(moreItems[i].id)
+	it := moreItems[i]
+	if it.ask && a.confirm != it.id {
+		a.confirm = it.id
+		return ActNone
+	}
+	a.confirm = ""
+	return a.activate(it.id)
 }
 
-// viewMore monta a aba; top é a linha da tela onde ela começa.
+// viewMore monta a aba: uma caixa por item, com a seta de "abrir" à direita.
 func (a *App) viewMore(top int) []string {
-	labels := make([]string, len(moreItems))
+	p := &page{}
 	for i, it := range moreItems {
-		labels[i] = it.icon + " " + a.D.M(it.title) + "\n" + a.D.M(it.desc)
+		title := a.D.M(it.title)
+		desc := a.D.M(it.desc)
+		if a.confirm == it.id {
+			desc = a.D.M("confirm", title)
+		}
+		name := fill(a.Th.label(it.icon+" "+title), a.W-8) + " ›"
+		if a.H < 16 {
+			a.card(p, "item:"+strconv.Itoa(i), i == a.cursorAt, name)
+			continue
+		}
+		a.card(p, "item:"+strconv.Itoa(i), i == a.cursorAt, name, desc)
 	}
-	return a.listView(top, "", labels, a.cursorAt)
+	return a.window(p, top)
 }

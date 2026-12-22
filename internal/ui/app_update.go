@@ -55,8 +55,6 @@ func (a *App) back() Action {
 		a.closeItem()
 	case a.sub != "":
 		a.sub, a.scroll, a.free = "", 0, false
-	case a.ID() == "config" && a.cfg.key != "":
-		a.leaveOption()
 	case isFiles(a.ID()) && a.filesBack():
 	case a.Tab != 0:
 		a.show(0)
@@ -91,11 +89,13 @@ func (a *App) tap(id string) Action {
 			return a.chooseCommand(i)
 		case a.ID() == "more":
 			return a.chooseMore(i)
-		case a.ID() == "config":
-			return a.chooseConfig(i)
 		}
 		a.chooseBackup(i)
 		return ActNone
+	}
+	if rest, ok := strings.CutPrefix(id, "cfg:"); ok {
+		a.free = true // o toque não move a tela
+		return a.configTap(rest)
 	}
 	switch {
 	case isTab(id):

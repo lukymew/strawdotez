@@ -17,7 +17,7 @@ func TestConfig(t *testing.T) {
 		t.Fatal(c.Get("lang"), c.Get("shell"))
 	}
 	for _, kv := range [][2]string{{"lang", "en"}, {"shell", "zsh"}, {"banner", "false"}} {
-		if err := c.Apply(kv[0], kv[1]); err != nil || c.Get(kv[0]) != kv[1] {
+		if err := c.Apply(map[string]string{kv[0]: kv[1]}); err != nil || c.Get(kv[0]) != kv[1] {
 			t.Fatal(kv, err, get(toml))
 		}
 	}
@@ -31,11 +31,11 @@ func TestConfig(t *testing.T) {
 	if list, _ := b.List(); len(list) == 0 {
 		t.Fatal("deveria ter backup antes de aplicar")
 	}
-	if c.Apply("lang", `x"`) == nil || c.Apply("name", "a") == nil {
+	if c.Apply(map[string]string{"lang": `x"`}) == nil || c.Apply(map[string]string{"name": "a"}) == nil {
 		t.Fatal("valor ou opção inválidos deveriam falhar")
 	}
 	b.Files = func() ([]string, error) { return []string{"../x"}, nil }
-	if c.Apply("lang", "pt") == nil || c.Get("lang") != "en" {
+	if c.Apply(map[string]string{"lang": "pt"}) == nil || c.Get("lang") != "en" {
 		t.Fatal("sem backup não pode mudar")
 	}
 }

@@ -21,8 +21,8 @@ type AppHooks struct {
 	Config   Settings
 	SetEmoji func(on bool) error
 	SetTheme func(id string) error
-	// Apply aplica uma opção (mostra a saída); Reload relê os textos depois.
-	Apply   func(key, value string) error
+	// Apply aplica as opções escolhidas (mostra a saída); Reload relê os textos depois.
+	Apply   func(changes map[string]string) error
 	Reload  func() (*data.Data, error)
 	Catalog Catalog
 	Repo    Repo
@@ -82,7 +82,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			a.show(a.Tab)
 		case ActApply:
 			fmt.Println(d.M("cfg_applying"))
-			if err := h.Apply(a.Key, a.Value); err != nil {
+			if err := h.Apply(a.Changes); err != nil {
 				fmt.Println(d.M("cfg_noapply"))
 				fmt.Println(err)
 			} else {

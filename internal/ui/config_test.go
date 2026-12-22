@@ -15,93 +15,75 @@ func (f *fakeCfg) Options(string) []app.Option {
 	return []app.Option{{Value: "pt", Name: "pt"}, {Value: "en", Name: "en"}}
 }
 
+func cfgApp(h int) *App {
+	a := newApp(60, h)
+	a.Config = &fakeCfg{"pt"}
+	for k, v := range map[string]string{"cfg_b_lang": "Idioma", "cfg_emoji": "Emojis", "cfg_b_more": "Nome e e-mail",
+		"cfg_apply_all": "Aplicar", "cfg_on": "ligado", "cfg_off": "desligado", "cfg_b_menu": "Menu",
+		"cfg_group_look": "Aparência", "cfg_group_extras": "Extras"} {
+		a.D.Msg[k] = v
+	}
+	return a
+}
+
 func TestAbaConfig(t *testing.T) {
-	for _, size := range [][2]int{{40, 40}, {110, 8}} {
-		a := newApp(size[0], size[1])
-		a.Config = &fakeCfg{"pt"}
-		on := false
-		a.SetEmoji = func(v bool) error { on = v; return nil }
-		for k, v := range map[string]string{"cfg_lang": "Idioma", "cfg_emoji": "Emojis", "cfg_more": "Mais (nome)",
-			"cfg_apply": "Aplicar: %s", "cfg_on": "ligado", "cfg_off": "desligado"} {
-			a.D.Msg[k] = v
-		}
-		a.D.Msg["cfg_menu_theme"] = "Tema do menu"
-		theme := ""
-		a.SetTheme = func(id string) error { theme = id; return nil }
-		tapOn(t, a, "Config")
-		tapOn(t, a, "Tema do menu: Protótipo")
-		if theme != "default" || a.Th.Palette.ID != "default" {
-			t.Fatal("o toque deveria trocar o tema:", theme)
-		}
-		tapOn(t, a, "Emojis: desligado")
-		if !on || a.Th.Plain {
-			t.Fatal("deveria ligar os emojis")
-		}
-		tapOn(t, a, "Idioma: pt")
-		if tapOn(t, a, "en") != ActNone {
-			t.Fatal("um toque só não aplica")
-		}
-		if tapOn(t, a, "Aplicar: en") != ActApply || a.Key != "lang" || a.Value != "en" {
-			t.Fatalf("%v: %s=%s", size, a.Key, a.Value)
-		}
-		a.show(a.Tab)
-		if tapOn(t, a, "Mais (nome)") != ActOpen || a.Open != "config-bash" {
-			t.Fatal("mais opções")
-		}
-	}
-}
-
-// Na Config não há caixas; uma opção por linha, sem espaço entre elas.
-func TestConfigSemCaixas(t *testing.T) {
-	a := newApp(60, 40)
-	a.Config = &fakeCfg{"pt"}
+	a := cfgApp(50)
+	on, theme := false, ""
+	a.SetEmoji = func(v bool) error { on = v; return nil }
+	a.SetTheme = func(id string) error { theme = id; return nil }
 	tapOn(t, a, "Config")
-	lines := strings.Split(a.View(), "\n")
-	for y, l := range lines {
-		if strings.Contains(l, "cfg_lang") {
-			if strings.ContainsAny(l+lines[y+1], "╭╮╰╯│") || !strings.Contains(lines[y+1], "cfg_menu_theme") {
-				t.Fatalf("com caixa:\n%s", a.View())
-			}
-			a.Update(Key{Kind: KClick, X: 10, Y: y})
-			if a.cfg.key != "lang" {
-				t.Fatal("a linha toda deveria abrir a opção")
-			}
-			return
-		}
+	tapOn(t, a, "Menu: Protótipo")
+	if theme != "default" {
+		t.Fatal("o toque deveria trocar o tema:", theme)
 	}
-	t.Fatalf("sem a opção:\n%s", a.View())
+	tapOn(t, a, "Emojis: desligado")
+	if !on {
+		t.Fatal("deveria ligar os emojis")
+	}
+	if tapOn(t, a, "Aplicar") != ActNone {
+		t.Fatal("sem escolha não há o que aplicar")
+	}
+	tapOn(t, a, "Idioma: pt")
+	tapOn(t, a, "Idioma: en •")
+	if len(a.cfg.pending) != 0 {
+		t.Fatal("voltar ao valor gravado desfaz a escolha")
+	}
+	tapOn(t, a, "Idioma: pt")
+	if tapOn(t, a, "Aplicar (1)") != ActApply || a.Changes["lang"] != "en" {
+		t.Fatal("aplicar:", a.Changes)
+	}
+	if tapOn(t, a, "Nome e e-mail") != ActOpen || a.Open != "config-bash" {
+		t.Fatal("mais opções")
+	}
 }
 
-// Deslizar o dedo na Config move o destaque, como no Início.
-func TestConfigDeslizar(t *testing.T) {
-	a := newApp(60, 40)
-	a.Config = &fakeCfg{"pt"}
+func TestConfigGruposAbremEFecham(t *testing.T) {
+	a := cfgApp(50)
 	tapOn(t, a, "Config")
-	a.Update(Key{Kind: KWheelDown})
-	if a.cfg.cursor != 1 {
-		t.Fatal("deslizar para baixo deveria avançar:", a.cfg.cursor)
+	tapOn(t, a, "Aparência")
+	if strings.Contains(a.View(), "Idioma") {
+		t.Fatalf("deveria fechar:\n%s", a.View())
 	}
-	a.Update(Key{Kind: KWheelUp})
-	if a.cfg.cursor != 0 {
-		t.Fatal("deslizar para cima deveria voltar:", a.cfg.cursor)
+	tapOn(t, a, "Aparência")
+	if !strings.Contains(a.View(), "Idioma") {
+		t.Fatal("deveria abrir de novo")
 	}
 }
 
-// O botão Enter fixo escolhe a opção destacada.
-func TestConfigBotaoEnter(t *testing.T) {
-	for _, h := range []int{16, 24, 40} {
-		a := newApp(60, h)
-		a.Config = &fakeCfg{"pt"}
+// Deslizar o dedo move o destaque; o botão Enter fixo escolhe.
+func TestConfigDedoEEnter(t *testing.T) {
+	for _, h := range []int{16, 24, 50} {
+		a := cfgApp(h)
 		tapOn(t, a, "Config")
-		tapOn(t, a, "Enter")
-		if a.cfg.key != "lang" {
-			t.Fatalf("h=%d: deveria abrir a opção:\n%s", h, a.View())
+		a.Update(Key{Kind: KWheelDown}) // do título do grupo para o idioma
+		tapOn(t, a, "⏎ Enter")
+		if a.cfg.pending["lang"] != "en" {
+			t.Fatalf("h=%d: deveria escolher en:\n%s", h, a.View())
 		}
-		a.Update(Key{Kind: KWheelDown})
-		a.Update(Key{Kind: KWheelDown}) // Voltar, pt, en
-		tapOn(t, a, "Enter")            // pede confirmação
-		if tapOn(t, a, "Enter") != ActApply || a.Value != "en" {
-			t.Fatalf("h=%d: deveria aplicar en:\n%s", h, a.View())
+		for _, l := range strings.Split(a.View(), "\n") {
+			if n := cells(l); n > 60 {
+				t.Fatalf("linha com %d colunas: %q", n, l)
+			}
 		}
 		if n := len(strings.Split(a.View(), "\n")); n > h {
 			t.Fatalf("h=%d: %d linhas", h, n)

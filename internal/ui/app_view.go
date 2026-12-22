@@ -36,11 +36,7 @@ func (a *App) View() string {
 	case a.ID() == "backup" && a.Backups != nil:
 		lines = append(lines, a.viewBackup(len(lines))...)
 	case a.ID() == "config" && a.Config != nil:
-		title := ""
-		if a.cfg.key != "" {
-			title = a.D.M("cfg_" + a.cfg.key)
-		}
-		lines = append(lines, a.openList(len(lines), title, a.configItems(), a.cfg.cursor)...)
+		lines = append(lines, a.viewConfig(len(lines))...)
 	case isFiles(a.ID()):
 		lines = append(lines, a.viewFiles(len(lines))...)
 	default:

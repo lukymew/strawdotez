@@ -1,6 +1,15 @@
 package ui
 
-import "github.com/lukymew/strawdotez/internal/app"
+import (
+	"maps"
+	"strconv"
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
+
+// A aba Config, como no protótipo: grupos que abrem e fecham, opções em botões (o toque
+// passa para o próximo valor, Aplicar grava) e os extras do shell com ON/OFF.
 
 // Settings é o que a aba Config precisa (feito por app.Config).
 type Settings interface {
@@ -9,13 +18,29 @@ type Settings interface {
 	Options(key string) []app.Option
 }
 
-// ActApply: aplicar a opção escolhida (App.Key e App.Value).
+// ActApply: aplicar as opções escolhidas (App.Changes).
 const ActApply Action = 101
 
 type configPane struct {
-	key     string // "" = lista de opções; senão, os valores dela
 	cursor  int
-	confirm int // valor esperando o 2º toque (índice+1; 0 = nenhum)
+	closed  map[string]bool   // grupos fechados
+	pending map[string]string // valores escolhidos e ainda não aplicados
+	addons  []app.Item
+}
+
+type cfgCell struct{ id, text, color string }
+
+type cfgGroup struct {
+	id, title string
+	cells     []cfgCell
+	wide      bool // uma opção por linha
+}
+
+// configKeys diz o grupo e o ícone de cada opção do chezmoi.
+var configKeys = []struct{ key, group, icon string }{
+	{"shell", "look", "🐚"}, {"theme", "look", "🎨"}, {"font", "look", "🔤"},
+	{"logo", "look", "🌄"}, {"prompt", "look", "💬"}, {"lang", "look", "🌐"},
+	{"device", "look", "📱"}, {"banner", "behavior", "📢"}, {"hushlogin", "behavior", "🤫"},
 }
 
 // value mostra o valor de uma opção em texto legível.
@@ -34,93 +59,279 @@ func (a *App) value(key, v string) string {
 	return v
 }
 
-// configItems são as linhas da tela atual da aba.
-func (a *App) configItems() []string {
-	p := &a.cfg
-	var out []string
-	if p.key == "" {
-		for _, k := range a.Config.Keys() {
-			out = append(out, a.D.M("cfg_"+k)+": "+a.value(k, a.Config.Get(k)))
-		}
-		state := a.D.M("cfg_off")
-		if !a.Th.Plain {
-			state = a.D.M("cfg_on")
-		}
-		theme := a.D.M("cfg_menu_theme") + ": " + PaletteByID(a.Th.Palette.ID).Name
-		return append(out, theme, a.D.M("cfg_emoji")+": "+state, a.D.M("cfg_more"))
+// chosen é o valor mostrado: o escolhido agora ou o que está gravado.
+func (a *App) chosen(key string) (string, bool) {
+	if v, ok := a.cfg.pending[key]; ok {
+		return v, true
 	}
-	out = []string{"[ " + a.D.M("ui_back") + " ]"}
-	for i, o := range a.Config.Options(p.key) {
-		mark := "  "
-		if o.Value == a.Config.Get(p.key) {
-			mark = "● "
+	return a.Config.Get(key), false
+}
+
+func (a *App) optionCell(key, icon string) cfgCell {
+	v, changed := a.chosen(key)
+	c := cfgCell{id: "key:" + key, text: icon + " " + a.D.M("cfg_b_"+key) + ": " + a.value(key, v), color: "37"}
+	if changed {
+		c.text, c.color = c.text+" •", "33"
+	}
+	return c
+}
+
+// configGroups monta a tela; só entra o que existe neste ambiente.
+func (a *App) configGroups() []cfgGroup {
+	has := map[string]bool{}
+	for _, k := range a.Config.Keys() {
+		has[k] = true
+	}
+	look := cfgGroup{id: "look", title: "🎨 " + a.D.M("cfg_group_look")}
+	behavior := cfgGroup{id: "behavior", title: "🧩 " + a.D.M("cfg_group_behavior")}
+	for _, k := range configKeys {
+		switch {
+		case !has[k.key]:
+		case k.group == "look":
+			look.cells = append(look.cells, a.optionCell(k.key, k.icon))
+		default:
+			behavior.cells = append(behavior.cells, a.optionCell(k.key, k.icon))
 		}
-		label := mark + a.value(p.key, o.Value)
-		if p.confirm == i+1 {
-			label = "[ " + a.D.M("cfg_apply", a.value(p.key, o.Value)) + " ]"
-		}
-		out = append(out, label)
+	}
+	look.cells = append(look.cells, cfgCell{"menutheme",
+		"🎯 " + a.D.M("cfg_b_menu") + ": " + PaletteByID(a.Th.Palette.ID).Name, "37"})
+	state := a.D.M("cfg_off")
+	if !a.Th.Plain {
+		state = a.D.M("cfg_on")
+	}
+	extras := cfgGroup{id: "extras", title: "🔧 " + a.D.M("cfg_group_extras"), cells: []cfgCell{
+		{"emoji", "🔣 " + a.D.M("cfg_emoji") + ": " + state, "37"},
+		{"more", "👤 " + a.D.M("cfg_b_more"), "37"},
+	}}
+	out := []cfgGroup{look}
+	if len(behavior.cells) > 0 {
+		out = append(out, behavior)
+	}
+	out = append(out, extras)
+	if len(a.cfg.addons) > 0 {
+		out = append(out, a.addonGroup())
 	}
 	return out
 }
 
-func (a *App) chooseConfig(i int) Action {
-	p := &a.cfg
-	p.cursor = i
-	if p.key == "" {
-		keys := a.Config.Keys()
-		switch {
-		case i < len(keys):
-			p.key, p.cursor, p.confirm = keys[i], 0, 0
-		case i == len(keys): // tema do menu: cada toque passa para o próximo
-			next := PaletteByID(a.Th.Palette.ID).next()
-			if a.SetTheme != nil && a.SetTheme(next.ID) == nil {
-				a.Th.Palette = next
+func (a *App) addonGroup() cfgGroup {
+	g := cfgGroup{id: "addons", title: "🧩 " + a.D.M("title_addons"), wide: true}
+	var create []cfgCell
+	for i, it := range a.cfg.addons {
+		c := cfgCell{id: "addon:" + strconv.Itoa(i), text: "➕ " + a.D.M("store_new"), color: "36"}
+		if it.On != nil {
+			c.text, c.color = "⚪ "+it.Title+" · OFF", "31"
+			if *it.On {
+				c.text, c.color = "✅ "+it.Title+" · ON", "32"
 			}
-		case i == len(keys)+1: // emojis: vale na hora
-			if a.SetEmoji != nil && a.SetEmoji(a.Th.Plain) == nil {
-				a.Th.Plain = !a.Th.Plain
-			}
-		default:
-			a.Open = "config-bash"
-			return ActOpen
 		}
-		return ActNone
+		if it.On == nil {
+			create = append(create, c) // "criar o meu" fica por último, como no protótipo
+			continue
+		}
+		g.cells = append(g.cells, c)
 	}
-	opts := a.Config.Options(p.key)
-	switch {
-	case i == 0:
-		a.leaveOption()
-	case i > len(opts) || opts[i-1].Value == a.Config.Get(p.key):
-		p.confirm = 0
-	case p.confirm != i:
-		p.confirm = i
-	default:
-		a.Key, a.Value = p.key, opts[i-1].Value
-		a.leaveOption()
-		return ActApply
+	g.cells = append(g.cells, create...)
+	return g
+}
+
+// configIDs é a ordem em que o destaque anda.
+func (a *App) configIDs() []string {
+	var out []string
+	for _, g := range a.configGroups() {
+		out = append(out, "group:"+g.id)
+		if a.cfg.closed[g.id] {
+			continue
+		}
+		for _, c := range g.cells {
+			out = append(out, c.id)
+		}
+	}
+	return append(out, "apply", "cfgback")
+}
+
+// configRow desenha botões lado a lado. edge é a borda do grupo em volta ("" = sem).
+func (a *App) configRow(cells []cfgCell, widths []int, focused, edge string) block {
+	b := block{lines: []string{"", "", ""}}
+	x := 1
+	if edge != "" {
+		side := a.Th.c("90", "│") + " "
+		b.lines = []string{side, side, side}
+		x += 2
+	}
+	for n, c := range cells {
+		w, border, color := widths[n], "90", c.color
+		if c.id == focused {
+			border, color, b.focus = "36", "1;36", true
+		}
+		for y, l := range a.Th.box(w, "", border, color, center(a.Th.label(c.text), w-4)) {
+			b.lines[y] += l
+			b.zones = append(b.zones, zone{x, x + w, y, "cfg:" + c.id})
+		}
+		x += w
+	}
+	for y := range b.lines {
+		if edge != "" {
+			b.lines[y] += strings.Repeat(" ", max(a.W-5-x+2, 0)) + " " + a.Th.c("90", "│")
+		}
+		b.lines[y] = " " + b.lines[y]
+	}
+	return b
+}
+
+// addGroup põe o grupo na página: cabeçalho e os botões, dois por linha quando cabem.
+func (a *App) addGroup(p *page, g cfgGroup, focused string) {
+	w := a.W - 2
+	arrow, color := "▾", "36"
+	if a.cfg.closed[g.id] {
+		arrow = "▸"
+	}
+	on := focused == "group:"+g.id
+	if on {
+		color = "1;36"
+	}
+	title := clip(a.Th.label(g.title), w-6)
+	head := block{focus: on, lines: []string{
+		" " + a.Th.c("90", "╭"+strings.Repeat("─", w-2)+"╮"),
+		" " + a.Th.c("90", "│") + " " + a.Th.c(color, fill(title, w-6)+" "+arrow) + " " + a.Th.c("90", "│"),
+	}}
+	for y := range 2 {
+		head.zones = append(head.zones, zone{1, 1 + w, y, "cfg:group:" + g.id})
+	}
+	p.add(head)
+	if !a.cfg.closed[g.id] {
+		inner := w - 4
+		half := inner / 2
+		fits := func(c cfgCell) bool { return !g.wide && cells(a.Th.label(c.text)) <= half-4 }
+		for i := 0; i < len(g.cells); i++ {
+			c := g.cells[i]
+			if i+1 < len(g.cells) && fits(c) && fits(g.cells[i+1]) {
+				p.add(a.configRow(g.cells[i:i+2], []int{half, inner - half}, focused, "│"))
+				i++
+				continue
+			}
+			p.add(a.configRow(g.cells[i:i+1], []int{inner}, focused, "│"))
+		}
+	}
+	p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
+}
+
+func (a *App) viewConfig(top int) []string {
+	p := &page{}
+	ids := a.configIDs()
+	a.cfg.cursor = min(a.cfg.cursor, len(ids)-1)
+	focused := ids[a.cfg.cursor]
+	for _, g := range a.configGroups() {
+		a.addGroup(p, g, focused)
+	}
+	apply := cfgCell{"apply", "✔ " + a.D.M("cfg_apply_all"), "32"}
+	if n := len(a.cfg.pending); n > 0 {
+		apply.text += " (" + strconv.Itoa(n) + ")"
+	}
+	half := (a.W - 2) / 2
+	p.add(a.configRow([]cfgCell{apply, {"cfgback", "← " + a.D.M("ui_back"), "37"}},
+		[]int{half, a.W - 2 - half}, focused, ""))
+	return a.enterButton(p, top)
+}
+
+// enterButton mostra a página com um botão Enter fixo embaixo, para escolher a opção
+// destacada sem subir o dedo. Em tela baixa o botão não entra.
+func (a *App) enterButton(p *page, top int) []string {
+	if a.H < 16 {
+		return a.window(p, top)
+	}
+	const height = 3
+	a.reserve = height
+	lines := a.window(p, top)
+	a.reserve = 0
+	for len(lines) < a.bottom()-height-top {
+		lines = append(lines, "")
+	}
+	y, w := top+len(lines), a.W-2
+	for n := range height {
+		a.zones = append(a.zones, zone{1, 1 + w, y + n, "enter"})
+	}
+	return append(lines, prefix(a.Th.box(w, "", "36", "1;36", center("⏎ Enter", w-4)))...)
+}
+
+// configTap trata o toque (ou Enter) num item da tela.
+func (a *App) configTap(id string) Action {
+	p := &a.cfg
+	for i, other := range a.configIDs() {
+		if other == id {
+			p.cursor = i
+		}
+	}
+	kind, arg, _ := strings.Cut(id, ":")
+	switch kind {
+	case "group":
+		if p.closed == nil {
+			p.closed = map[string]bool{}
+		}
+		p.closed[arg] = !p.closed[arg]
+	case "key":
+		a.cycle(arg)
+	case "menutheme": // vale na hora
+		next := PaletteByID(a.Th.Palette.ID).next()
+		if a.SetTheme != nil && a.SetTheme(next.ID) == nil {
+			a.Th.Palette = next
+		}
+	case "emoji": // vale na hora
+		if a.SetEmoji != nil && a.SetEmoji(a.Th.Plain) == nil {
+			a.Th.Plain = !a.Th.Plain
+		}
+	case "more":
+		a.Open = "config-bash"
+		return ActOpen
+	case "addon":
+		if i, err := strconv.Atoi(arg); err == nil && i < len(p.addons) {
+			a.Run = p.addons[i].Choices[0]
+			return ActRun
+		}
+	case "apply":
+		if len(p.pending) > 0 {
+			a.Changes, p.pending = maps.Clone(p.pending), nil
+			return ActApply
+		}
+	case "cfgback":
+		return a.back()
 	}
 	return ActNone
 }
 
-// leaveOption volta à lista, com o cursor na opção que estava aberta.
-func (a *App) leaveOption() {
-	for i, k := range a.Config.Keys() {
-		if k == a.cfg.key {
-			a.cfg = configPane{cursor: i}
+// cycle escolhe o próximo valor da opção; voltar ao gravado desfaz a escolha.
+func (a *App) cycle(key string) {
+	opts := a.Config.Options(key)
+	if len(opts) == 0 {
+		return
+	}
+	current, _ := a.chosen(key)
+	next := 0
+	for i, o := range opts {
+		if o.Value == current {
+			next = (i + 1) % len(opts)
 		}
 	}
+	if opts[next].Value == a.Config.Get(key) {
+		delete(a.cfg.pending, key)
+		return
+	}
+	if a.cfg.pending == nil {
+		a.cfg.pending = map[string]string{}
+	}
+	a.cfg.pending[key] = opts[next].Value
 }
 
 func (a *App) updateConfig(k Key) Action {
 	p := &a.cfg
 	switch k.Kind {
 	case KUp, KWheelUp:
-		p.cursor, p.confirm = max(p.cursor-1, 0), 0
+		p.cursor = max(p.cursor-1, 0)
 	case KDown, KTab, KWheelDown:
-		p.cursor, p.confirm = min(p.cursor+1, len(a.configItems())-1), 0
+		p.cursor = min(p.cursor+1, len(a.configIDs())-1)
 	case KEnter, KSpace:
-		return a.chooseConfig(p.cursor)
+		ids := a.configIDs()
+		return a.configTap(ids[min(p.cursor, len(ids)-1)])
 	}
 	return ActNone
 }
