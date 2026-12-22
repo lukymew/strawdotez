@@ -143,7 +143,7 @@ func TestScrollKeepsCursorVisible(t *testing.T) {
 
 func dat() *data.Data {
 	return &data.Data{Msg: map[string]string{"ui_title": "tools", "ui_hint": "hint", "ui_hint_short": "short",
-		"ui_selected": "%d marked", "group_cli": "🧰 CLI", "group_net": "Net", "tools_none": "none"}}
+		"ui_selected": "%d marked", "ui_back": "Back", "ui_install": "Install %d", "group_cli": "🧰 CLI", "group_net": "Net", "tools_none": "none"}}
 }
 
 func TestViewContent(t *testing.T) {

@@ -42,10 +42,40 @@ func NewHome(env string, w, h int) *HomeModel {
 // Chosen devolve o ID do item sob o cursor.
 func (m *HomeModel) Chosen() string { return m.Items[m.Cursor].ID }
 
-// Update aplica uma tecla. Esc, Ctrl+C e "q" saem; Enter abre o item (ou sai, se for "quit").
+// step é quantas linhas cada item ocupa: 2 (com espaço) ou 1 se a tela for baixa.
+func (m *HomeModel) step() int {
+	if m.H < 2*len(m.Items)+4 {
+		return 1
+	}
+	return 2
+}
+
+// itemAt devolve o item tocado na linha y (o espaço abaixo do item também vale), ou -1.
+func (m *HomeModel) itemAt(y int) int {
+	if y < 2 || (y-2)/m.step() >= len(m.Items) {
+		return -1
+	}
+	return (y - 2) / m.step()
+}
+
+// Update aplica uma tecla ou um toque. Esc, Ctrl+C e "q" saem; Enter abre o item (ou sai, se for "quit").
 func (m *HomeModel) Update(k Key) Action {
 	last := len(m.Items) - 1
 	switch k.Kind {
+	case KClick:
+		i := m.itemAt(k.Y)
+		if i < 0 {
+			return ActNone
+		}
+		m.Cursor = i
+		if m.Chosen() == "quit" {
+			return ActQuit
+		}
+		return ActOpen
+	case KWheelUp:
+		m.Cursor--
+	case KWheelDown:
+		m.Cursor++
 	case KCtrlC, KEsc:
 		return ActQuit
 	case KUp:
@@ -92,12 +122,14 @@ func ViewHome(m *HomeModel, d *data.Data, th Theme) string {
 		} else {
 			lines = append(lines, " "+text)
 		}
-		lines = append(lines, "") // espaço entre itens: mais fácil de tocar
+		if m.step() == 2 {
+			lines = append(lines, "") // espaço entre itens: mais fácil de tocar
+		}
 	}
 	for len(lines) < m.H-2 {
 		lines = append(lines, "")
 	}
 	lines = append(lines, th.c("2", strings.Repeat("─", w)))
-	lines = append(lines, " "+th.c("2", d.M("home_hint")))
+	lines = append(lines, " "+th.c("2", clip(d.M("home_hint"), w-1)))
 	return strings.Join(lines, "\n")
 }

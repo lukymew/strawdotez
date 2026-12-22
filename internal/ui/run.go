@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/lukymew/strawdotez/internal/data"
 	"github.com/lukymew/strawdotez/internal/tools"
@@ -13,21 +14,21 @@ import (
 // Hooks isola o que toca o sistema.
 type Hooks struct {
 	Installed func(pkg string) bool
-	Install   func(pkgs []string) error
-	Search    func(query string) []tools.Entry // procura no repositório (nil desliga)
+	// InstalledAll responde por todos os pacotes de uma vez.
+	InstalledAll func(pkgs []string) map[string]bool
+	Install      func(pkgs []string) error
+	Search       func(query string) []tools.Entry // procura no repositório (nil desliga)
 }
 
 // Run abre a interface. Devolve o código de saída.
 func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	fd := int(os.Stdin.Fd())
 	inst := func() map[string]bool {
-		m := map[string]bool{}
-		for _, e := range all {
-			if h.Installed(e.Pkg) {
-				m[e.Pkg] = true
-			}
+		pkgs := make([]string, len(all))
+		for i, e := range all {
+			pkgs[i] = e.Pkg
 		}
-		return m
+		return h.InstalledAll(pkgs)
 	}
 	newModel := func(w, rows int) *Model {
 		m := New(all, inst(), w, rows)
@@ -73,7 +74,8 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 			return true
 		},
 		func() string { return View(m, d, th) },
-		m.Update)
+		m.Update,
+		keyboardPause(m, time.Now))
 }
 
 // OpenFunc é chamada quando o usuário escolhe um item da tela inicial (tools, profiles, ...).
@@ -95,7 +97,8 @@ func RunHome(d *data.Data, env string, th Theme, open OpenFunc) int {
 				return true
 			},
 			func() string { return ViewHome(m, d, th) },
-			m.Update)
+			m.Update,
+			func() bool { return true })
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
@@ -109,30 +112,71 @@ func RunHome(d *data.Data, env string, th Theme, open OpenFunc) int {
 	}
 }
 
+// keyboardPause desliga o toque por um instante depois do toque na busca, o bastante
+// para o Android abrir o teclado, e religa sozinho.
+func keyboardPause(m *Model, now func() time.Time) func() bool {
+	var since time.Time
+	return func() bool {
+		if m.Keyboard && since.IsZero() {
+			since = now()
+		}
+		if m.Keyboard && now().Sub(since) < time.Second {
+			return false
+		}
+		m.Keyboard, since = false, time.Time{}
+		return true
+	}
+}
+
+// Liga e desliga o aviso de toques do terminal (cliques e rolagem, formato SGR).
+const (
+	mouseOn  = "\x1b[?1000h\x1b[?1006h"
+	mouseOff = "\x1b[?1006l\x1b[?1000l"
+)
+
+// frame prepara o redesenho. Limpa linha por linha, para a tela não piscar; a tela
+// inteira só é apagada na primeira vez e quando o tamanho muda.
+func frame(view string, wipe bool) string {
+	s := "\x1b[H"
+	if wipe {
+		s += "\x1b[2J"
+	}
+	return s + "\x1b[K" + strings.ReplaceAll(view, "\n", "\r\n\x1b[K")
+}
+
 // loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
 // resize recebe o tamanho atual e diz se a tela precisa ser redesenhada.
 // O defer garante que o terminal volta ao normal mesmo se houver um pânico.
-func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action) (act Action, err error) {
+func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action, touch func() bool) (act Action, err error) {
 	old, err := MakeRaw(fd)
 	if err != nil {
 		return ActQuit, err
 	}
 	fmt.Print("\x1b[?1049h\x1b[?25l") // tela alternativa e cursor escondido
 	defer func() {
-		fmt.Print("\x1b[?25h\x1b[?1049l")
+		fmt.Print(mouseOff + "\x1b[?25h\x1b[?1049l")
 		Restore(fd, old)
 	}()
 
-	buf := make([]byte, 64)
-	draw := true
+	buf := make([]byte, 1024)
+	var pending []byte // sequência de mouse ainda incompleta
+	draw, wipe, mouseActive := true, true, false
+	allowMouse := os.Getenv("STRAW_NO_MOUSE") != "1"
 	for {
 		w, h := Size(fd)
 		if resize(w, h) {
-			draw = true
+			draw, wipe = true, true
+		}
+		if want := allowMouse && touch(); want != mouseActive {
+			if mouseActive = want; want {
+				fmt.Print(mouseOn)
+			} else {
+				fmt.Print(mouseOff)
+			}
 		}
 		if draw {
-			fmt.Print("\x1b[H\x1b[2J" + strings.ReplaceAll(render(), "\n", "\r\n"))
-			draw = false
+			fmt.Print(frame(render(), wipe))
+			draw, wipe = false, false
 		}
 		n, rerr := syscall.Read(fd, buf)
 		if rerr == syscall.EINTR || (rerr == nil && n == 0) {
@@ -141,7 +185,9 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 		if rerr != nil {
 			return ActQuit, nil
 		}
-		for _, k := range ParseKeys(buf[:n]) {
+		ready, rest := splitPartial(append(pending, buf[:n]...))
+		pending = append([]byte(nil), rest...)
+		for _, k := range ParseKeys(ready) {
 			if a := update(k); a != ActNone {
 				return a, nil
 			}

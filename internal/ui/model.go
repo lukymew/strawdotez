@@ -35,6 +35,11 @@ type Model struct {
 	Found    []tools.Entry // resultado dessa busca
 	Extra    []tools.Entry // tudo o que já foi achado no repositório (para MarkedList)
 	Custom   string        // nome digitado para instalar direto
+
+	Keyboard bool // toque desligado para o Android poder abrir o teclado
+	Confirm  bool // o 1º toque em Instalar pede um 2º
+	backW    int  // largura dos botões do rodapé, para o toque
+	actionW  int
 }
 
 // New cria o modelo.
@@ -101,8 +106,104 @@ func (m *Model) Rows() int {
 	return r
 }
 
-// Update aplica uma tecla.
+// listRow é uma linha da lista: um item, ou o título do grupo (item -1).
+type listRow struct{ item, group int }
+
+// listRows diz o que aparece em cada linha da lista. View e toque usam o mesmo resultado.
+func (m *Model) listRows(vis []tools.Entry) []listRow {
+	rows := m.Rows()
+	var out []listRow
+	for i := m.Offset; i < len(vis) && len(out) < rows; i++ {
+		if i == m.Offset || vis[i-1].Group != vis[i].Group {
+			if len(out) >= rows-1 && i != m.Offset {
+				break
+			}
+			out = append(out, listRow{-1, i})
+			if len(out) >= rows {
+				break
+			}
+		}
+		out = append(out, listRow{i, i})
+	}
+	return out
+}
+
+// toggle marca ou desmarca o item (instalados não mudam).
+func (m *Model) toggle(pkg string) {
+	if m.Installed[pkg] {
+		return
+	}
+	if m.Marked[pkg] {
+		delete(m.Marked, pkg)
+	} else {
+		m.Marked[pkg] = true
+	}
+}
+
+// tap trata o toque: linha da busca, item da lista ou botão do rodapé.
+func (m *Model) tap(x, y int) Action {
+	vis := m.Visible()
+	confirm := m.Confirm
+	m.Confirm = false
+	footer := m.Rows() + 4
+	switch {
+	case y == 2:
+		m.Keyboard = true
+	case y == footer && x >= 1 && x < 1+m.backW:
+		return ActQuit
+	case y == footer && m.actionW > 0 && x >= 3+m.backW && x < 3+m.backW+m.actionW:
+		search := len(m.Marked) == 0 && !m.SearchedRepo() && m.Search != nil
+		if !confirm && !search {
+			m.Confirm = true
+			return ActNone
+		}
+		return m.Update(Key{Kind: KEnter})
+	case y >= 3:
+		if rows := m.listRows(vis); y-3 < len(rows) && rows[y-3].item >= 0 {
+			m.Cursor = rows[y-3].item
+			m.toggle(vis[m.Cursor].Pkg)
+		}
+	}
+	return ActNone
+}
+
+// scroll move a lista sem depender de o cursor chegar à borda.
+func (m *Model) scroll(delta int) {
+	n := len(m.Visible())
+	m.Offset += delta
+	if max := n - m.Rows() + 1; m.Offset > max {
+		m.Offset = max
+	}
+	if m.Offset < 0 {
+		m.Offset = 0
+	}
+	if m.Cursor < m.Offset {
+		m.Cursor = m.Offset
+	}
+	if rows := m.listRows(m.Visible()); len(rows) > 0 {
+		if last := rows[len(rows)-1].group; m.Cursor > last {
+			m.Cursor = last
+		}
+	}
+}
+
+// Update aplica uma tecla ou um toque.
 func (m *Model) Update(k Key) Action {
+	switch k.Kind {
+	case KNone:
+		return ActNone
+	case KClick:
+		return m.tap(k.X, k.Y)
+	case KWheelUp:
+		m.Confirm = false
+		m.scroll(-1)
+		return ActNone
+	case KWheelDown:
+		m.Confirm = false
+		m.scroll(1)
+		return ActNone
+	}
+	m.Keyboard, m.Confirm = false, false // uma tecla chegou: o toque volta a valer na hora
 	vis := m.Visible()
 	switch k.Kind {
 	case KCtrlC:
@@ -128,13 +229,7 @@ func (m *Model) Update(k Key) Action {
 		m.Cursor = len(vis) - 1
 	case KSpace, KTab:
 		if m.Cursor >= 0 && m.Cursor < len(vis) {
-			p := vis[m.Cursor].Pkg
-			if !m.Installed[p] {
-				m.Marked[p] = !m.Marked[p]
-				if !m.Marked[p] {
-					delete(m.Marked, p)
-				}
-			}
+			m.toggle(vis[m.Cursor].Pkg)
 			m.Cursor++
 		}
 	case KEnter:

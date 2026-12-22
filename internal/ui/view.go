@@ -80,6 +80,29 @@ func fit(s string, w int) string {
 	return b.String()
 }
 
+// clip corta s para caber em w células, sem completar com espaços.
+func clip(s string, w int) string { return strings.TrimRight(fit(s, w), " ") }
+
+// Botões do rodapé da tela de tools. A largura deles define onde o toque vale.
+func (m *Model) backButton(d *data.Data) string { return "[ " + d.M("ui_back") + " ]" }
+
+func (m *Model) actionButton(d *data.Data) string {
+	n := len(m.Marked)
+	switch {
+	case n > 0 && m.Confirm:
+		return "[ " + d.M("ui_confirm", n) + " ]"
+	case n > 0:
+		return "[ " + d.M("ui_install", n) + " ]"
+	case m.NoMatch() && m.NameQuery() != "" && !m.SearchedRepo() && m.Search != nil:
+		return "[ " + d.M("ui_search_btn") + " ]"
+	case m.NoMatch() && m.NameQuery() != "" && m.Confirm:
+		return "[ " + d.M("ui_confirm", 1) + " ]"
+	case m.NoMatch() && m.NameQuery() != "":
+		return "[ " + d.M("ui_install", 1) + " ]"
+	}
+	return ""
+}
+
 // View monta a tela inteira como texto (linhas separadas por \n).
 func View(m *Model, d *data.Data, th Theme) string {
 	vis := m.Visible()
@@ -97,23 +120,16 @@ func View(m *Model, d *data.Data, th Theme) string {
 	}
 	lines = append(lines, th.c("1;36", " "+title)+strings.Repeat(" ", pad)+th.c("2", count))
 	lines = append(lines, th.c("2", strings.Repeat("─", w)))
-	lines = append(lines, " "+th.c("33", "🔎 ")+string(m.Query)+th.c("7", " "))
+	search := " " + th.c("33", "🔎 ") + string(m.Query) + th.c("7", " ")
+	lines = append(lines, search)
 
 	rows := m.Rows()
-	lastGroup := ""
-	shown := 0
-	for i := m.Offset; i < len(vis) && shown < rows; i++ {
-		e := vis[i]
-		if e.Group != lastGroup && (i == m.Offset || vis[i-1].Group != e.Group) {
-			lastGroup = e.Group
-			if shown >= rows-1 && i != m.Offset {
-				break
-			}
+	for _, r := range m.listRows(vis) {
+		i := r.item
+		e := vis[r.group]
+		if i < 0 {
 			lines = append(lines, th.c("1;35", " "+fit(th.label(d.M("group_"+e.Group)), w-2)))
-			shown++
-			if shown >= rows {
-				break
-			}
+			continue
 		}
 		mark := "  "
 		switch {
@@ -128,7 +144,6 @@ func View(m *Model, d *data.Data, th Theme) string {
 			line = th.c("7", " "+stripMark(m, e.Pkg)+text+" ")
 		}
 		lines = append(lines, line)
-		shown++
 	}
 	if len(vis) == 0 {
 		msg := d.M("tools_none")
@@ -139,19 +154,27 @@ func View(m *Model, d *data.Data, th Theme) string {
 				msg = d.M("ui_nomatch_name", m.NameQuery())
 			}
 		}
-		lines = append(lines, " "+th.c("2", msg))
+		lines = append(lines, " "+th.c("2", clip(msg, w-1)))
 	}
 	for len(lines) < rows+3 {
 		lines = append(lines, "")
 	}
 	lines = append(lines, th.c("2", strings.Repeat("─", w)))
-	status := d.M("ui_hint")
-	if n := len(m.Marked); n > 0 {
-		status = th.c("1;33", d.M("ui_selected", n)) + "  " + th.c("2", d.M("ui_hint_short"))
-	} else {
-		status = th.c("2", status)
+	m.backW, m.actionW = cells(m.backButton(d)), cells(m.actionButton(d))
+	footer := " " + th.c("36", m.backButton(d))
+	used := 1 + cells(m.backButton(d))
+	if b := m.actionButton(d); b != "" {
+		footer += "  " + th.c("1;33", b)
+		used += 2 + cells(b)
+		if n := len(m.Marked); n > 0 {
+			if s := d.M("ui_selected", n); used+2+cells(s) <= w {
+				footer += "  " + th.c("2", s)
+			}
+		}
+	} else if w-used > 12 {
+		footer += "  " + th.c("2", clip(d.M("ui_hint"), w-used-3))
 	}
-	lines = append(lines, " "+status)
+	lines = append(lines, footer)
 	return strings.Join(lines, "\n")
 }
 

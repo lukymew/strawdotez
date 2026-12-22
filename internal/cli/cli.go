@@ -76,8 +76,9 @@ func RunTools(prog string, args []string) int {
 	if os.Getenv("STRAW_UI_SIMPLE") != "1" && env.Key != "" {
 		th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: plain}
 		return ui.Run(d, all, th, ui.Hooks{
-			Installed: inst,
-			Install:   func(p []string) error { return pm.Install(env.Key, p) },
+			Installed:    inst,
+			InstalledAll: func(p []string) map[string]bool { return pm.InstalledSet(env.Key, p) },
+			Install:      func(p []string) error { return pm.Install(env.Key, p) },
 			Search: func(q string) []tools.Entry {
 				var out []tools.Entry
 				for _, f := range pm.Search(env.Key, q) {
