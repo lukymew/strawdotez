@@ -69,12 +69,9 @@ func (a *App) View() string {
 		lines = append(lines, "")
 	}
 	// nunca passar da altura: a tela rolaria e o toque cairia no lugar errado
-	lines = lines[:max(a.H, 1)]
-	for i, l := range lines {
-		if l == rule {
-			l = a.Th.c("90", strings.Repeat("─", a.W))
-		}
-		lines[i] = a.Th.paint(l, a.W)
+	lines = a.frameLines(lines[:max(a.H, 1)])
+	for i := range lines {
+		lines[i] = a.Th.paint(lines[i], a.W+2*a.pad)
 	}
 	return strings.Join(lines, "\n")
 }

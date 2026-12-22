@@ -53,6 +53,7 @@ type App struct {
 	Repo       Repo // nil: Status, Ger., Fonte e Sync ficam vazias
 	files      filesPane
 	lists      map[string][]app.File // listas do chezmoi já lidas
+	pad        int                   // largura da borda em volta (0 ou 1)
 	scroll     int                   // primeira linha da página mostrada
 	free       bool                  // o dedo rolou: a página não segue o cursor
 	Run        app.Choice            // o que executar (quando Update devolve ActRun)
@@ -77,14 +78,18 @@ func (a *App) top() int {
 // bodyHeight é o que sobra abaixo das abas.
 func (a *App) bodyHeight() int { return max(a.H-a.top(), 1) }
 
-// Resize guarda o novo tamanho da tela.
+// Resize guarda o novo tamanho da tela; W e H passam a ser o espaço dentro da borda.
 func (a *App) Resize(w, h int) {
-	a.W, a.H = w, h
+	a.pad = padFor(w, h)
+	a.W, a.H = w-2*a.pad, h-2*a.pad
 	if a.Tools != nil {
 		a.Tools.W, a.Tools.H = a.W, a.bodyHeight()
 		a.Tools.clamp(len(a.Tools.Visible()))
 	}
 }
+
+// screen é o tamanho da tela toda.
+func (a *App) screen() (int, int) { return a.W + 2*a.pad, a.H + 2*a.pad }
 
 // show troca de aba.
 func (a *App) show(i int) {
