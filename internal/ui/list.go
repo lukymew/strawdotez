@@ -31,8 +31,8 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 	return a.window(p, top)
 }
 
-// joinedView é a lista da Config: caixas unidas, com uma divisória entre os itens e
-// uma linha de folga em cima e embaixo do texto. Em tela baixa, vira a lista comum.
+// joinedView é a lista da Config: caixas unidas, com uma divisória entre os itens.
+// Em tela baixa, vira a lista comum.
 func (a *App) joinedView(top int, msg string, labels []string, cursor int) []string {
 	if a.H < 16 {
 		return a.listView(top, msg, labels, cursor)
@@ -63,7 +63,6 @@ func (a *App) joinedView(top int, msg string, labels []string, cursor int) []str
 		} else {
 			b.lines = []string{edge("├", "┤", on || i-1 == cursor)}
 		}
-		b.lines = append(b.lines, row("2", ""))
 		for n, part := range strings.Split(label, "\n") {
 			code := "2"
 			if n == 0 && on {
@@ -73,7 +72,6 @@ func (a *App) joinedView(top int, msg string, labels []string, cursor int) []str
 			}
 			b.lines = append(b.lines, row(code, part))
 		}
-		b.lines = append(b.lines, row("2", ""))
 		if i == len(labels)-1 {
 			b.lines = append(b.lines, edge("╰", "╯", on))
 		}

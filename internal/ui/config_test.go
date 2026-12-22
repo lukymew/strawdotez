@@ -51,7 +51,7 @@ func TestAbaConfig(t *testing.T) {
 	}
 }
 
-// Na Config as caixas ficam unidas, com folga em volta do texto.
+// Na Config as caixas ficam unidas: só uma divisória entre um item e outro.
 func TestConfigCaixasUnidas(t *testing.T) {
 	a := newApp(60, 40)
 	a.Config = &fakeCfg{"pt"}
@@ -63,11 +63,8 @@ func TestConfigCaixasUnidas(t *testing.T) {
 			start = i
 		}
 	}
-	if start < 2 {
-		t.Fatalf("sem a opção:\n%s", a.View())
-	}
-	empty := func(l string) bool { return strings.Trim(l, " │") == "" && strings.Contains(l, "│") }
-	if !empty(lines[start-1]) || !empty(lines[start+1]) || !strings.Contains(lines[start+2], "├") {
-		t.Fatalf("esperava folga e divisória:\n%s", a.View())
+	if start < 1 || !strings.Contains(lines[start-1], "╭") || !strings.Contains(lines[start+1], "├") ||
+		!strings.Contains(lines[start+2], "cfg_menu_theme") {
+		t.Fatalf("esperava itens juntos e sem folga:\n%s", a.View())
 	}
 }
