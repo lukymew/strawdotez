@@ -64,9 +64,6 @@ func (a *App) Update(k Key) Action {
 	}
 	if a.inTools() {
 		act := a.Tools.Update(k)
-		if a.Tools.Keyboard { // tocou na busca
-			a.startTyping()
-		}
 		if act == ActExit { // botão Sair
 			return ActQuit
 		}

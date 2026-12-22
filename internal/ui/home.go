@@ -212,8 +212,7 @@ func (a *App) viewHome(top int) []string {
 		x = w
 	}
 	room := a.bottom() - top
-	status := a.H >= 24
-	if status {
+	if a.statusBar() {
 		room -= 2
 	}
 
@@ -262,22 +261,10 @@ func (a *App) viewHome(top int) []string {
 		buttons = a.flat(start, x, w, max(left, 1))
 	}
 	buttons = append(note, buttons...)
-	body := append(info, buttons...)
 	if wide {
-		body = columns(info, buttons, w)
+		return columns(info, buttons, w)
 	}
-	if status {
-		for len(body) < a.bottom()-top-2 {
-			body = append(body, "")
-		}
-		body = body[:a.bottom()-top-2]
-		line := a.Info.Env
-		if a.Config != nil && a.Info.Env == "Termux" {
-			line += " · shell: " + a.setting("shell")
-		}
-		body = append(body, a.Th.c("90", strings.Repeat("─", a.W)), a.Th.c("2", " "+clip(line, a.W-2)))
-	}
-	return body
+	return append(info, buttons...)
 }
 
 func prefix(lines []string) []string {
@@ -285,6 +272,17 @@ func prefix(lines []string) []string {
 		lines[i] = " " + lines[i]
 	}
 	return lines
+}
+
+// statusBar: o rodapé do Início, quando há altura.
+func (a *App) statusBar() bool { return a.H >= 24 }
+
+func (a *App) viewStatus() []string {
+	line := a.Info.Env
+	if a.Config != nil && a.Info.Env == "Termux" {
+		line += " · shell: " + a.setting("shell")
+	}
+	return []string{a.Th.c("90", strings.Repeat("─", a.W)), a.Th.c("2", " "+clip(line, a.W-2))}
 }
 
 // homeID lê o botão tocado numa zona do Início.

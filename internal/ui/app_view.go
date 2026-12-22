@@ -62,6 +62,12 @@ func (a *App) View() string {
 		a.zones = append(a.zones, zone{1, 1 + cells(label), len(lines) + 1, a.ID()})
 		lines = append(lines, "", " "+a.Th.c("1;33", label))
 	}
+	if a.Tab == 0 && a.statusBar() {
+		for len(lines) < a.H-2 {
+			lines = append(lines, "")
+		}
+		lines = append(lines[:a.H-2], a.viewStatus()...)
+	}
 	if a.hasFooter() {
 		for len(lines) < a.H-1 {
 			lines = append(lines, "")

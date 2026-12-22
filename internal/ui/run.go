@@ -75,7 +75,8 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 		},
 		func() string { return View(m, d, th) },
 		m.Update,
-		keyboardPause(m, time.Now))
+		keyboardPause(m, time.Now),
+		func(int) int { return 1 })
 }
 
 // OpenFunc é chamada quando o usuário escolhe um item da tela inicial (tools, profiles, ...).
@@ -107,7 +108,7 @@ const (
 // frame monta só o que mudou desde o desenho anterior (prev), para não piscar nem
 // gastar bateria à toa. prev vazio redesenha tudo (primeira vez ou tamanho novo).
 // Nada é apagado antes de escrever: o resto da linha é limpo depois do texto.
-func frame(view, prev string, wipe bool, w, height int) string {
+func frame(view, prev string, wipe bool, w, height, park int) string {
 	var b strings.Builder
 	if wipe {
 		b.WriteString("\x1b[2J")
@@ -130,10 +131,10 @@ func frame(view, prev string, wipe bool, w, height int) string {
 	if len(lines) < height && (prev == "" || len(old) > len(lines)) {
 		fmt.Fprintf(&b, "\x1b[%d;1H\x1b[J", len(lines)+1) // apaga o que sobrou abaixo
 	}
-	// cursor no alto: quando o teclado abre, o Termux descarta primeiro as linhas
-	// vazias abaixo dele, e o desenho é empurrado menos para cima
+	// o cursor decide como o Termux corta a tela quando o teclado abre: no alto ele
+	// descarta as linhas vazias de baixo; na última, empurra o topo para fora
 	if b.Len() > 0 {
-		b.WriteString("\x1b[H")
+		fmt.Fprintf(&b, "\x1b[%d;1H", park)
 	}
 	return b.String()
 }
@@ -141,7 +142,7 @@ func frame(view, prev string, wipe bool, w, height int) string {
 // loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
 // resize recebe o tamanho atual e diz se a tela precisa ser redesenhada.
 // O defer garante que o terminal volta ao normal mesmo se houver um pânico.
-func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action, touch func() bool) (act Action, err error) {
+func loop(fd int, resize func(w, h int) bool, render func() string, update func(Key) Action, touch func() bool, park func(h int) int) (act Action, err error) {
 	old, err := MakeRaw(fd)
 	if err != nil {
 		return ActQuit, err
@@ -181,7 +182,7 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 				shown, sw, sh = "", w, h
 			}
 			view := render()
-			fmt.Print(frame(view, shown, wipe, w, h))
+			fmt.Print(frame(view, shown, wipe, w, h, park(h)))
 			shown, draw, wipe = view, false, false
 		}
 		var limit time.Duration // sem prazo: parado, não gasta nada
