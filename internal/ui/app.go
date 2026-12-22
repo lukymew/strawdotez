@@ -59,7 +59,9 @@ type App struct {
 	free       bool                  // o dedo rolou: a página não segue o cursor
 	reserve    int                   // linhas guardadas embaixo da página (botão fixo)
 	Run        app.Choice            // o que executar (quando Update devolve ActRun)
-	Uninstall  Uninstaller           // nil: a aba Mais não oferece desinstalar
+	StoreBoxes bool                  // Loja em caixas, em vez da lista
+	SetBoxes   func(on bool) error
+	Uninstall  Uninstaller // nil: a aba Mais não oferece desinstalar
 	rm         uninstallPane
 }
 

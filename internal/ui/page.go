@@ -18,6 +18,11 @@ func (p *page) text(lines ...string) { p.add(block{lines: lines}) }
 
 // card é uma caixa tocável: a primeira linha é o título, as outras são a descrição.
 func (a *App) card(p *page, id string, on bool, text ...string) {
+	a.tagCard(p, id, on, "", text...)
+}
+
+// tagCard é a caixa com uma etiqueta roxa no fim da primeira linha (a área do pacote).
+func (a *App) tagCard(p *page, id string, on bool, tag string, text ...string) {
 	w := a.W - 2
 	border, title := "90", "37"
 	if on {
@@ -28,6 +33,11 @@ func (a *App) card(p *page, id string, on bool, text ...string) {
 		color := "2"
 		if i == 0 {
 			color = title
+		}
+		if i == 0 && tag != "" {
+			room := max(w-4-cells(tag), 0)
+			body[i] = a.Th.c(color, fill(a.Th.label(s), room)) + a.Th.c("35", fill(tag, w-4-room))
+			continue
 		}
 		body[i] = a.Th.c(color, fill(a.Th.label(s), w-4))
 	}
@@ -114,4 +124,18 @@ func (a *App) window(p *page, top int) []string {
 		}
 	}
 	return all[a.scroll:min(a.scroll+rows, len(all))]
+}
+
+// swipe leva o destaque de um item para o outro com o dedo, como no Início. Nas
+// pontas, a página rola para mostrar o que vem antes ou depois da lista.
+func (a *App) swipe(cursor *int, n int, k Key) {
+	step := 1
+	if k.Kind == KWheelUp {
+		step = -1
+	}
+	if next := *cursor + step; next >= 0 && next < n {
+		*cursor, a.free = next, false
+		return
+	}
+	a.scroll, a.free = a.scroll+2*step, true
 }

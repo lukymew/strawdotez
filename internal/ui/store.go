@@ -109,6 +109,10 @@ func (a *App) viewPackages(p *page) {
 	vis := m.Visible()
 	for i, e := range vis {
 		head := a.Th.checkMark(m.Installed[e.Pkg], m.Marked[e.Pkg]) + " " + a.Th.label("📦 ") + e.Pkg
+		if a.StoreBoxes {
+			a.tagCard(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, " "+e.Group, head, "  "+e.Label())
+			continue
+		}
 		a.pkgRow(p, i, head, e.Group, e.Label())
 	}
 	if len(vis) == 0 {
@@ -146,20 +150,6 @@ func (a *App) pkgRow(p *page, i int, head, area, desc string) {
 		b.zones = append(b.zones, zone{1, 1 + w, y, "pkg:" + strconv.Itoa(i)})
 	}
 	p.add(b)
-}
-
-// swipePackages: o dedo leva o destaque de pacote em pacote, como no Início. Nas
-// pontas, a página rola para mostrar a busca (em cima) ou os botões (embaixo).
-func (a *App) swipePackages(k Key) {
-	m, step := a.Tools, 1
-	if k.Kind == KWheelUp {
-		step = -1
-	}
-	if next := m.Cursor + step; next >= 0 && next < len(m.Visible()) {
-		m.Cursor, a.free = next, false
-		return
-	}
-	a.scroll, a.free = a.scroll+2*step, true
 }
 
 // checkMark é a bolinha do pacote; com emojis ligados ela ganha cor.
@@ -310,8 +300,8 @@ func (a *App) storeKey(k Key) Action {
 		return a.enterPackages()
 	}
 	a.shop.preview = false
-	if k.Kind == KWheelUp || k.Kind == KWheelDown {
-		a.swipePackages(k)
+	if !a.StoreBoxes && (k.Kind == KWheelUp || k.Kind == KWheelDown) {
+		a.swipe(&m.Cursor, len(m.Visible()), k)
 		return ActNone
 	}
 	m.Update(k)

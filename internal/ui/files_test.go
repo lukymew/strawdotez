@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/lukymew/strawdotez/internal/app"
@@ -82,5 +83,19 @@ func TestPreviaDePacotes(t *testing.T) {
 	}
 	if a.Update(Key{Kind: KEnter}) != ActInstall {
 		t.Fatal("2º Enter instala")
+	}
+}
+
+// Na lista de arquivos o dedo leva o destaque, e as pastas têm um sinal mesmo sem emojis.
+func TestArquivosDedoEPastas(t *testing.T) {
+	a := newApp(46, 40)
+	a.Repo = fakeRepo{}
+	a.activate("managed")
+	if !strings.Contains(a.View(), "▸ ~/.config/nvim") {
+		t.Fatalf("pasta sem sinal:\n%s", a.View())
+	}
+	a.Update(Key{Kind: KWheelDown})
+	if a.files.cursor != 1 {
+		t.Fatal("o dedo deveria levar o destaque:", a.files.cursor)
 	}
 }

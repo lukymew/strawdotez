@@ -204,28 +204,42 @@ func (c *Config) change(key, value string) error {
 	return nil
 }
 
-func emojiFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "emoji") }
+// As opções das telas em Go que são só ligado/desligado viram um arquivo vazio.
+func flagFile(home, name string) string {
+	return filepath.Join(home, ".config", "strawdotez", name)
+}
 
-// Emoji diz se o usuário ligou os emojis (desligados por padrão).
-func Emoji(home string) bool {
-	_, err := os.Stat(emojiFile(home))
+func flag(home, name string) bool {
+	_, err := os.Stat(flagFile(home, name))
 	return err == nil
 }
 
-// SetEmoji liga ou desliga os emojis das telas em Go.
-func SetEmoji(home string, on bool) error {
+func setFlag(home, name string, on bool) error {
+	path := flagFile(home, name)
 	if !on {
-		err := os.Remove(emojiFile(home))
+		err := os.Remove(path)
 		if errors.Is(err, os.ErrNotExist) {
 			return nil
 		}
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(emojiFile(home)), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(emojiFile(home), nil, 0o644)
+	return os.WriteFile(path, nil, 0o644)
 }
+
+// Emoji diz se o usuário ligou os emojis (desligados por padrão).
+func Emoji(home string) bool { return flag(home, "emoji") }
+
+// SetEmoji liga ou desliga os emojis das telas em Go.
+func SetEmoji(home string, on bool) error { return setFlag(home, "emoji", on) }
+
+// StoreBoxes diz se a Loja mostra os pacotes em caixas (o padrão é a lista).
+func StoreBoxes(home string) bool { return flag(home, "store-boxes") }
+
+// SetStoreBoxes escolhe entre caixas e lista na Loja.
+func SetStoreBoxes(home string, on bool) error { return setFlag(home, "store-boxes", on) }
 
 func themeFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "theme") }
 

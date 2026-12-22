@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 	"testing"
+
+	"github.com/lukymew/strawdotez/internal/app"
 )
 
 // A lista de pacotes não tem caixas: o dedo leva o destaque e só o escolhido
@@ -39,3 +41,30 @@ func TestLojaListaDeslizavel(t *testing.T) {
 		t.Fatalf("no fim, os botões aparecem:\n%s", a.View())
 	}
 }
+
+// A Config volta a Loja para as caixas, com a descrição em todos os pacotes.
+func TestLojaEmCaixas(t *testing.T) {
+	a := newApp(45, 40)
+	a.Config = fakeSettings{}
+	saved := false
+	a.SetBoxes = func(on bool) error { saved = on; return nil }
+	a.configTap("storeview")
+	if !a.StoreBoxes || !saved {
+		t.Fatal("deveria gravar as caixas")
+	}
+	a.activate("store")
+	for _, e := range a.Tools.Visible() {
+		if !strings.Contains(a.View(), "  "+e.Label()) {
+			t.Fatalf("falta a descrição de %s:\n%s", e.Pkg, a.View())
+		}
+	}
+	if strings.Count(a.View(), "╭") < 10 {
+		t.Fatalf("deveria ter uma caixa por pacote:\n%s", a.View())
+	}
+}
+
+type fakeSettings struct{}
+
+func (fakeSettings) Keys() []string              { return nil }
+func (fakeSettings) Get(string) string           { return "" }
+func (fakeSettings) Options(string) []app.Option { return nil }

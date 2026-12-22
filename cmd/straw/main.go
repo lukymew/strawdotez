@@ -212,6 +212,8 @@ func home() int {
 	}
 	hooks.Config, hooks.Apply, hooks.Colors = cfg, cfg.Apply, cfg.Colors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
+	hooks.StoreBoxes = app.StoreBoxes(homeDir())
+	hooks.SetBoxes = func(on bool) error { return app.SetStoreBoxes(homeDir(), on) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d
 	hooks.Open = func(id string) error {

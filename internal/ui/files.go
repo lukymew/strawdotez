@@ -63,6 +63,22 @@ func (a *App) loadFiles() {
 	a.lists[a.ID()] = a.files.list
 }
 
+// fileList diz se a tela é uma lista de arquivos (e não o conteúdo de um).
+func (a *App) fileList() bool { return isFiles(a.ID()) && a.sub == "" && a.files.open == "" }
+
+// pathIcon marca pastas e arquivos; sem emojis, usa um sinal simples.
+func (t Theme) pathIcon(folder bool) string {
+	switch {
+	case folder && t.Plain:
+		return "▸ "
+	case folder:
+		return "📁 "
+	case t.Plain:
+		return "· "
+	}
+	return "📄 "
+}
+
 type fileRow struct {
 	id, title, desc string
 }
@@ -95,7 +111,7 @@ func (a *App) fileRows() []fileRow {
 		if f.folder != "" {
 			for _, x := range f.list {
 				if folderOf(x.Path) == f.folder {
-					out = append(out, fileRow{"file:" + x.Path, "📄 " + path.Base(x.Path), "~/" + x.Path})
+					out = append(out, fileRow{"file:" + x.Path, a.Th.pathIcon(false) + path.Base(x.Path), "~/" + x.Path})
 				}
 			}
 			break
@@ -111,7 +127,7 @@ func (a *App) fileRows() []fileRow {
 		}
 		slices.Sort(names)
 		for _, d := range names {
-			out = append(out, fileRow{"dir:" + d, "📁 " + d, a.D.M("files_n", count[d])})
+			out = append(out, fileRow{"dir:" + d, a.Th.pathIcon(true) + d, a.D.M("files_n", count[d])})
 		}
 	case "sync":
 		for _, x := range f.list {
@@ -152,7 +168,7 @@ func (a *App) viewFiles(top int) []string {
 		if where == "" {
 			where = a.D.M("by_folder")
 		}
-		a.hint(p, "📁 "+where)
+		a.hint(p, a.Th.pathIcon(true)+where)
 	case "sync":
 		a.hint(p, a.D.M("sync_hint"))
 	}
@@ -259,6 +275,8 @@ func (a *App) filesKey(k Key) Action {
 		n = len(rows)
 	}
 	switch k.Kind {
+	case KWheelUp, KWheelDown:
+		a.swipe(&f.cursor, n, k)
 	case KUp:
 		f.cursor = max(f.cursor-1, 0)
 	case KDown, KTab:
