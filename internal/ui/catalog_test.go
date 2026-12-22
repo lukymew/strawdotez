@@ -51,3 +51,14 @@ func TestAbasCatalogo(t *testing.T) {
 		}
 	}
 }
+
+// Com emojis ligados as marcas dos pacotes ganham cor; desligados, ficam simples.
+func TestMarcasDosPacotes(t *testing.T) {
+	for plain, want := range map[bool][3]string{true: {"○", "●", "✔"}, false: {"⚪", "🟢", "✅"}} {
+		th := Theme{Plain: plain}
+		got := [3]string{th.checkMark(false, false), th.checkMark(false, true), th.checkMark(true, false)}
+		if got != want {
+			t.Fatalf("plain=%v: %v", plain, got)
+		}
+	}
+}

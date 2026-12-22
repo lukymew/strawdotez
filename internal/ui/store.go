@@ -108,14 +108,7 @@ func (a *App) viewPackages(p *page) {
 	a.searchPanel(p)
 	vis := m.Visible()
 	for i, e := range vis {
-		check := "○"
-		switch {
-		case m.Installed[e.Pkg]:
-			check = "✔"
-		case m.Marked[e.Pkg]:
-			check = "●"
-		}
-		head := check + " " + a.Th.label("📦 ") + e.Pkg
+		head := a.Th.checkMark(m.Installed[e.Pkg], m.Marked[e.Pkg]) + " " + a.Th.label("📦 ") + e.Pkg
 		head = fill(head, max(a.W-9-cells(e.Group), 0)) + " " + e.Group
 		a.card(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, head, "  "+e.Label())
 	}
@@ -134,6 +127,21 @@ func (a *App) viewPackages(p *page) {
 	if a.shop.preview {
 		a.confirmPanel(p, a.Info.Manager+" "+strings.Join(m.MarkedList(), " "))
 	}
+}
+
+// checkMark é a bolinha do pacote; com emojis ligados ela ganha cor.
+func (t Theme) checkMark(installed, marked bool) string {
+	off, on, done := "○", "●", "✔"
+	if !t.Plain {
+		off, on, done = "⚪", "🟢", "✅"
+	}
+	switch {
+	case installed:
+		return done
+	case marked:
+		return on
+	}
+	return off
 }
 
 // confirmPanel mostra o comando antes de rodar.
