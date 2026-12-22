@@ -31,8 +31,8 @@ func (a *App) listView(top int, msg string, labels []string, cursor int) []strin
 	return a.window(p, top)
 }
 
-// openList é a lista da Config: sem caixas, cada item é uma faixa de três linhas, uma
-// colada na outra (fundo alternado), e o escolhido com o fundo forte. Embaixo fica um botão Enter fixo, para escolher sem
+// openList é a lista da Config: sem caixas, um item por linha, sem espaço entre eles,
+// e o escolhido com o fundo forte. Embaixo fica um botão Enter fixo, para escolher sem
 // subir o dedo. Em tela baixa, vira a lista comum.
 func (a *App) openList(top int, msg string, labels []string, cursor int) []string {
 	if a.H < 16 {
@@ -47,20 +47,14 @@ func (a *App) openList(top int, msg string, labels []string, cursor int) []strin
 		if i != cursor {
 			text = a.Th.c("37", text)
 		}
-		b := block{focus: i == cursor}
-		for _, l := range []string{"", text, ""} {
-			switch {
-			case i == cursor:
-				l = a.Th.c("7", fill(plain(l), a.W-2))
-			case i%2 == 1:
-				l = a.Th.bar(l, a.W-2)
-			}
-			b.lines = append(b.lines, " "+l)
+		if i == cursor {
+			text = a.Th.c("7", fill(plain(text), a.W-2))
 		}
-		for y := range b.lines {
-			b.zones = append(b.zones, zone{1, a.W - 1, y, "item:" + strconv.Itoa(i)})
-		}
-		p.add(b)
+		p.add(block{
+			lines: []string{" " + text},
+			zones: []zone{{1, a.W - 1, 0, "item:" + strconv.Itoa(i)}},
+			focus: i == cursor,
+		})
 	}
 	const button = 3
 	a.reserve = button
