@@ -81,20 +81,15 @@ func (a *App) cards(top, x, w int) []string {
 			label := a.buttonText(b)
 			text := []string{center(label, cw-4)}
 			color := b.color
-			border := borderOf(color)
 			if i == a.Cursor {
-				color, border = "1;33", "1;33"
+				color = "1;33"
 			}
 			if a.confirm == b.id {
 				text[0] = center(a.D.M("confirm_btn"), cw-4)
-				color, border = "33", "33"
+				color = "33"
 			}
-			textColor := color
-			if i == a.Cursor {
-				textColor = "7"
-			}
-			cols = append(cols, a.Th.box(cw, "", border, textColor, text...))
-			a.homeZone(x+1+n*cw, top+len(lines), cw, len(text)+2, b.id)
+			cols = append(cols, a.Th.box(cw, i == a.Cursor, color, text...))
+			a.homeZone(x+1+n*cw, top+len(lines), cw, len(text)+1, b.id)
 		}
 		for l := range cols[0] {
 			line := " "
@@ -119,22 +114,13 @@ func (a *App) column(top, x, w int) []string {
 		if a.confirm == b.id {
 			text = a.D.M("confirm_btn")
 		}
-		textColor, border := color, borderOf(color)
 		if i == a.Cursor {
-			border, textColor = "1;33", "7"
+			color = "1;33"
 		}
-		a.homeZone(x+1, top+len(lines), w-2, 3, b.id)
-		lines = append(lines, prefix(a.Th.box(w-2, "", border, textColor, center(text, w-6)))...)
+		a.homeZone(x+1, top+len(lines), w-2, 2, b.id)
+		lines = append(lines, prefix(a.Th.box(w-2, i == a.Cursor, color, center(text, w-6)))...)
 	}
 	return lines
-}
-
-// borderOf: os botões comuns têm borda cinza; os de destaque, da própria cor.
-func borderOf(color string) string {
-	if color == "37" || color == "31" {
-		return "90"
-	}
-	return color
 }
 
 // setting é a escolha atual, lida do arquivo só uma vez até algo poder mudá-la.
@@ -220,10 +206,10 @@ func (a *App) viewHome(top int) []string {
 			art = append(art, a.Th.c("1;36", center(l, w-6)))
 		}
 		art = append(art, a.Th.c("2", center(a.D.M("home_tagline"), w-6)))
-		info = append(info, prefix(a.Th.frameBox(w-2, "logo", "90", art))...)
+		info = append(info, prefix(a.Th.frameBox(w-2, "logo", false, art))...)
 	}
 	if rows := a.deviceRows(w - 6); w >= 16 && ((wide && room >= 6) || (!wide && room >= len(info)+len(rows)+2+11)) {
-		info = append(info, prefix(a.Th.frameBox(w-2, a.D.M("home_device"), "90", rows))...)
+		info = append(info, prefix(a.Th.frameBox(w-2, a.D.M("home_device"), false, rows))...)
 	}
 
 	left := room
@@ -242,9 +228,9 @@ func (a *App) viewHome(top int) []string {
 	}
 	var buttons []string
 	switch {
-	case w >= 38 && left >= 9:
+	case w >= 38 && left >= 6:
 		buttons = a.cards(start, x, w)
-	case w >= 22 && left >= 3*len(homeButtons): // tela estreita e alta: uma coluna
+	case w >= 22 && left >= 2*len(homeButtons): // tela estreita e alta: uma coluna
 		buttons = a.column(start, x, w)
 	default:
 		if !wide {

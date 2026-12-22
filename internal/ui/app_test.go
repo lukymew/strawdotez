@@ -123,25 +123,27 @@ func TestVoltarESairEmTodasAsAbas(t *testing.T) {
 	}
 }
 
-// Com a borda, nada passa do tamanho da tela e o toque continua no lugar.
-func TestBorda(t *testing.T) {
-	for _, size := range [][2]int{{44, 24}, {46, 40}, {80, 45}, {120, 30}} {
+// Em qualquer tamanho, nada passa da tela e o Voltar funciona.
+func TestBlocos(t *testing.T) {
+	for _, size := range [][2]int{{40, 24}, {46, 40}, {80, 45}, {120, 30}} {
 		for i := range appTabs {
 			a := newApp(10, 10)
 			a.Catalog, a.Config, a.Backups = fakeCat{}, &fakeCfg{"pt"}, &fakeBkp{}
+			a.Th.Color = true
 			a.Resize(size[0], size[1])
 			a.show(i)
-			lines := strings.Split(a.View(), "\n")
-			if a.pad != 1 || len(lines) != size[1] || !strings.HasPrefix(lines[0], "╭") {
-				t.Fatalf("%v %s: %d linhas\n%s", size, a.ID(), len(lines), a.View())
+			lines := strings.Split(ansi.ReplaceAllString(a.View(), ""), "\n")
+			if len(lines) != size[1] || strings.ContainsAny(lines[0], "╭●") {
+				t.Fatalf("%v %s: %d linhas, topo %q", size, a.ID(), len(lines), lines[0])
 			}
 			for _, l := range lines {
-				if cells(l) != size[0] {
+				if cells(l) > size[0] {
 					t.Fatalf("%v %s: largura %d: %q", size, a.ID(), cells(l), l)
 				}
 			}
 			if i > 0 {
-				tapOn(t, a, "← Voltar")
+				a.Th.Color = false
+				tapOn(t, a, "Voltar")
 				if a.ID() != "home" {
 					t.Fatalf("%v: Voltar", size)
 				}

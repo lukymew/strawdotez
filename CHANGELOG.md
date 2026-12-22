@@ -6,7 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- The menu follows the prototype: a frame with a title bar, ten tabs with icons, separators, "Back" and a title on each screen.
+- The menu follows the prototype: ten tabs and buttons as solid blocks, with icons, separators, "Back" and a title on each screen.
 - Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.
 - Store: Packages (search, areas, preview before installing) and Projects (curated GitHub list or URL, preview before cloning).
 

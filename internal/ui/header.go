@@ -11,14 +11,6 @@ var screenKeys = map[string]string{
 	"profiles": "menu_profiles", "scripts": "menu_scripts", "addons": "title_addons",
 }
 
-// screenName é o nome curto da tela, para a barra de cima.
-func (a *App) screenName() string {
-	if a.sub != "" {
-		return a.sub
-	}
-	return a.ID()
-}
-
 // hasFooter: toda aba fora o Início tem a barra de baixo.
 func (a *App) hasFooter() bool { return a.Tab != 0 }
 

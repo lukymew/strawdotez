@@ -44,7 +44,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	for {
 		act, err := loop(fd,
 			func(w, h int) bool {
-				if sw, sh := a.screen(); w == sw && h == sh {
+				if w == a.W && h == a.H {
 					return false
 				}
 				a.Resize(w, h)

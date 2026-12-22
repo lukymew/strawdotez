@@ -22,13 +22,13 @@ func (a *App) packages() bool { return a.inTools() && !a.shop.projects }
 
 func (a *App) segments(p *page) {
 	w := (a.W - 2) / 2
-	b := block{lines: []string{" ", " ", " "}}
+	b := block{lines: []string{" ", " "}}
 	for n, s := range []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}, {"seg:proj", "🌐 " + a.D.M("seg_projects")}} {
-		border, color := "90", "2"
-		if (n == 1) == a.shop.projects {
-			border, color = "36", "1;36"
+		sel, color := (n == 1) == a.shop.projects, "2"
+		if sel {
+			color = "1;36"
 		}
-		for y, l := range a.Th.box(w, "", border, color, center(a.Th.label(s.text), w-4)) {
+		for y, l := range a.Th.box(w, sel, color, center(a.Th.label(s.text), w-4)) {
 			b.lines[y] += l
 			b.zones = append(b.zones, zone{1 + n*w, 1 + (n+1)*w, y, s.id})
 		}
@@ -66,7 +66,7 @@ func (a *App) searchPanel(p *page) {
 		query = a.Th.c("37", fill(string(m.Query)+"▏", w-4))
 	}
 	var zones []zone
-	body := a.Th.frameBox(w, "", "36", []string{query})
+	body := []string{a.Th.row(w, true, query)} // o campo de busca, mais claro
 	for y := range body {
 		zones = append(zones, zone{3, 3 + w, 1 + y, "search"})
 	}
