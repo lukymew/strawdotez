@@ -147,6 +147,12 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 		Restore(fd, old)
 	}()
 
+	wt, err := newWaiter(fd) // antes do 1º Size, para não perder um tamanho novo
+	if err != nil {
+		return ActQuit, err
+	}
+	defer wt.close()
+
 	buf := make([]byte, 1024)
 	var pending []byte // sequência de mouse ainda incompleta
 	draw, wipe, mouseActive := true, true, false
@@ -173,11 +179,23 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 			fmt.Print(frame(view, shown, wipe, w, h))
 			shown, draw, wipe = view, false, false
 		}
-		n, rerr := syscall.Read(fd, buf)
-		if rerr == syscall.EINTR || (rerr == nil && n == 0) {
-			continue // tempo limite sem tecla: volta a checar o tamanho
+		var limit time.Duration // sem prazo: parado, não gasta nada
+		if allowMouse && !mouseActive {
+			limit = 100 * time.Millisecond // o toque está em pausa e precisa voltar sozinho
 		}
-		if rerr != nil {
+		key, werr := wt.wait(limit)
+		if werr != nil {
+			return ActQuit, nil
+		}
+		if !key {
+			draw = false
+			continue // tamanho novo ou fim do prazo: volta ao topo
+		}
+		n, rerr := syscall.Read(fd, buf)
+		if rerr == syscall.EINTR {
+			continue
+		}
+		if rerr != nil || n == 0 { // terminal fechado
 			return ActQuit, nil
 		}
 		ready, rest := splitPartial(append(pending, buf[:n]...))

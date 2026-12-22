@@ -139,12 +139,25 @@ func borderOf(color string) string {
 	return color
 }
 
+// setting é a escolha atual, lida do arquivo só uma vez até algo poder mudá-la.
+func (a *App) setting(key string) string {
+	v, ok := a.seen[key]
+	if !ok {
+		v = a.Config.Get(key)
+		if a.seen == nil {
+			a.seen = map[string]string{}
+		}
+		a.seen[key] = v
+	}
+	return v
+}
+
 // deviceRows são as linhas do painel do aparelho.
 func (a *App) deviceRows(w int) []string {
 	rows := []string{a.Th.pair(w, a.D.M("home_system"), a.Info.Env)}
 	if a.Config != nil && a.Info.Env == "Termux" {
-		rows = append(rows, a.Th.pair(w, "shell", a.Config.Get("shell")),
-			a.Th.pair(w, a.D.M("home_profile"), a.Config.Get("device")))
+		rows = append(rows, a.Th.pair(w, "shell", a.setting("shell")),
+			a.Th.pair(w, a.D.M("home_profile"), a.setting("device")))
 	}
 	return rows
 }
@@ -260,7 +273,7 @@ func (a *App) viewHome(top int) []string {
 		body = body[:a.bottom()-top-2]
 		line := a.Info.Env
 		if a.Config != nil && a.Info.Env == "Termux" {
-			line += " · shell: " + a.Config.Get("shell")
+			line += " · shell: " + a.setting("shell")
 		}
 		body = append(body, a.Th.c("90", strings.Repeat("─", a.W)), a.Th.c("2", " "+clip(line, a.W-2)))
 	}

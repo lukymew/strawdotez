@@ -42,8 +42,9 @@ type App struct {
 	SetTheme   func(id string) error
 	Key, Value string // o que aplicar (quando Update devolve ActApply)
 	zones      []zone
-	confirm    string  // botão do Início esperando o 2º toque
-	Catalog    Catalog // nil: Loja, Perfis e Scripts abrem o menu antigo
+	confirm    string            // botão do Início esperando o 2º toque
+	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
+	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
 	Run        app.Choice // o que executar (quando Update devolve ActRun)
 }
@@ -85,7 +86,7 @@ func (a *App) Resize(w, h int) {
 
 // show troca de aba, criando a lista de ferramentas na primeira vez.
 func (a *App) show(i int) {
-	a.Tab, a.confirm = i, ""
+	a.Tab, a.confirm, a.seen = i, "", nil
 	if a.ID() == "tools" && a.Tools == nil && a.NewTools != nil {
 		a.Tools = a.NewTools()
 		a.Tools.CanQuit = true

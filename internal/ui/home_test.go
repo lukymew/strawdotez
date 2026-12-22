@@ -57,3 +57,27 @@ func TestFundoPintado(t *testing.T) {
 		}
 	}
 }
+
+type countingCfg struct {
+	fakeCfg
+	reads int
+}
+
+func (c *countingCfg) Get(k string) string { c.reads++; return c.fakeCfg.Get(k) }
+
+func TestInicioLeCadaEscolhaUmaVez(t *testing.T) {
+	a := newApp(46, 40)
+	c := &countingCfg{fakeCfg: fakeCfg{"bash"}}
+	a.Config = c
+	for range 5 {
+		a.View()
+	}
+	if c.reads != 2 { // shell e perfil
+		t.Fatal("leituras:", c.reads)
+	}
+	a.show(0)
+	a.View()
+	if c.reads != 4 {
+		t.Fatal("voltar ao Início relê:", c.reads)
+	}
+}
