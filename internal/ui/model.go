@@ -97,13 +97,36 @@ func (m *Model) searchRepo() {
 	}
 }
 
-// Rows é quantas linhas da lista cabem na tela (cabeçalho, busca e rodapé ocupam 5).
+// compact: tela baixa (celular deitado com o teclado aberto). Ficam só busca, lista e rodapé.
+func (m *Model) compact() bool { return m.H < 10 }
+
+// Rows é quantas linhas da lista cabem na tela.
 func (m *Model) Rows() int {
-	r := m.H - 5
-	if r < 3 {
-		r = 3
+	r := m.H - 5 // título, linha, busca, linha e rodapé
+	if m.compact() {
+		r = m.H - 2
+	}
+	if r < 1 {
+		r = 1
 	}
 	return r
+}
+
+// searchY, listY e footerY são as linhas da busca, do começo da lista e dos botões.
+func (m *Model) searchY() int {
+	if m.compact() {
+		return 0
+	}
+	return 2
+}
+
+func (m *Model) listY() int { return m.searchY() + 1 }
+
+func (m *Model) footerY() int {
+	if m.compact() {
+		return m.listY() + m.Rows()
+	}
+	return m.listY() + m.Rows() + 1
 }
 
 // listRow é uma linha da lista: um item, ou o título do grupo (item -1).
@@ -114,7 +137,7 @@ func (m *Model) listRows(vis []tools.Entry) []listRow {
 	rows := m.Rows()
 	var out []listRow
 	for i := m.Offset; i < len(vis) && len(out) < rows; i++ {
-		if i == m.Offset || vis[i-1].Group != vis[i].Group {
+		if rows > 1 && (i == m.Offset || vis[i-1].Group != vis[i].Group) {
 			if len(out) >= rows-1 && i != m.Offset {
 				break
 			}
@@ -145,9 +168,9 @@ func (m *Model) tap(x, y int) Action {
 	vis := m.Visible()
 	confirm := m.Confirm
 	m.Confirm = false
-	footer := m.Rows() + 4
+	footer := m.footerY()
 	switch {
-	case y == 2:
+	case y == m.searchY():
 		m.Keyboard = true
 	case y == footer && x >= 1 && x < 1+m.backW:
 		return ActQuit
@@ -158,9 +181,10 @@ func (m *Model) tap(x, y int) Action {
 			return ActNone
 		}
 		return m.Update(Key{Kind: KEnter})
-	case y >= 3:
-		if rows := m.listRows(vis); y-3 < len(rows) && rows[y-3].item >= 0 {
-			m.Cursor = rows[y-3].item
+	case y >= m.listY():
+		top := m.listY()
+		if rows := m.listRows(vis); y-top < len(rows) && rows[y-top].item >= 0 {
+			m.Cursor = rows[y-top].item
 			m.toggle(vis[m.Cursor].Pkg)
 		}
 	}

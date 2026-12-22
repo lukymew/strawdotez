@@ -21,7 +21,7 @@ func MakeRaw(fd int) (*syscall.Termios, error) {
 	raw.Cflag |= syscall.CS8
 	// lê com tempo limite de 0,2 s: sem tecla, o laço pode notar mudança de tamanho
 	raw.Cc[syscall.VMIN] = 0
-	raw.Cc[syscall.VTIME] = 2
+	raw.Cc[syscall.VTIME] = 1
 	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, uintptr(fd), syscall.TCSETS, uintptr(unsafe.Pointer(&raw))); e != 0 {
 		return nil, e
 	}

@@ -48,22 +48,6 @@ func TestSequenciaCortadaNaoViraEsc(t *testing.T) {
 	}
 }
 
-func TestToqueHome(t *testing.T) {
-	for _, h := range []int{24, 12} {
-		m := NewHome("Termux", 40, h)
-		v := ViewHome(m, homeData(), Theme{Plain: true})
-		if a := m.Update(Key{Kind: KClick, Y: lineOf(t, v, "Scripts")}); a != ActOpen || m.Chosen() != "scripts" {
-			t.Fatalf("altura %d: %v %s", h, a, m.Chosen())
-		}
-		if m.Update(Key{Kind: KClick, Y: lineOf(t, v, "Sair")}) != ActQuit {
-			t.Fatal("tocar em Sair deve sair")
-		}
-		if m.Update(Key{Kind: KClick, Y: 0}) != ActNone {
-			t.Fatal("o cabeçalho não faz nada")
-		}
-	}
-}
-
 func TestToqueMarcaEInstala(t *testing.T) {
 	m, d := sample(), touchData()
 	view := func() string { return View(m, d, Theme{Plain: true}) }
@@ -112,7 +96,7 @@ func TestToqueNaBuscaLiberaTeclado(t *testing.T) {
 
 func TestRolagem(t *testing.T) {
 	m := sample()
-	m.H = 8
+	m.H = 5
 	m.Update(Key{Kind: KWheelDown})
 	if m.Offset != 1 || m.Cursor < m.Offset {
 		t.Fatalf("offset %d cursor %d", m.Offset, m.Cursor)

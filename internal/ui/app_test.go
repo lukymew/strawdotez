@@ -1,0 +1,102 @@
+package ui
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/lukymew/strawdotez/internal/data"
+)
+
+func appData() *data.Data {
+	return &data.Data{Msg: map[string]string{
+		"tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
+		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais",
+		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_about": "Versão",
+		"quit": "Sair", "open_btn": "Abrir", "home_env": "Ambiente: %s",
+		"ui_title": "tools", "ui_back": "Voltar", "ui_install": "Instalar %d", "group_cli": "CLI", "group_net": "Rede",
+	}}
+}
+
+func newApp(w, h int) *App {
+	a := &App{D: appData(), Th: Theme{Plain: true}, Info: AppInfo{Env: "Termux", GitName: "Luky"}, W: w, H: h}
+	a.NewTools = func() *Model {
+		m := sample()
+		m.W, m.H = a.toolsWidth(), a.bodyHeight()
+		return m
+	}
+	return a
+}
+
+// tapOn toca no texto s, onde ele estiver na tela.
+func tapOn(t *testing.T, a *App, s string) Action {
+	t.Helper()
+	for y, l := range strings.Split(a.View(), "\n") {
+		if i := strings.Index(l, s); i >= 0 {
+			return a.Update(Key{Kind: KClick, X: cells(l[:i]), Y: y})
+		}
+	}
+	t.Fatalf("%q não está na tela:\n%s", s, a.View())
+	return ActNone
+}
+
+func TestAppAbas(t *testing.T) {
+	for _, size := range [][2]int{{40, 24}, {40, 14}, {110, 30}} {
+		a := newApp(size[0], size[1])
+		tapOn(t, a, "Ferr.")
+		if !a.inTools() {
+			t.Fatal("deveria abrir as ferramentas")
+		}
+		tapOn(t, a, "nmap")
+		if !a.Tools.Marked["nmap"] {
+			t.Fatalf("%v: toque dentro do menu deveria marcar", size)
+		}
+		tapOn(t, a, "Voltar")
+		if a.ID() != "home" {
+			t.Fatal("Voltar leva ao Início")
+		}
+		if tapOn(t, a, "Config") != ActOpen || a.Open != "config" {
+			t.Fatal("Config abre fora do menu")
+		}
+		if tapOn(t, a, "Ver o que muda") != ActOpen || a.Open != "diff" {
+			t.Fatal("botão do diff")
+		}
+		if tapOn(t, a, "Sair") != ActQuit {
+			t.Fatal("Sair")
+		}
+	}
+}
+
+func TestAppTeclado(t *testing.T) {
+	a := newApp(40, 24)
+	a.Update(Key{Kind: KRight})
+	if !a.inTools() {
+		t.Fatal("seta direita vai para as ferramentas")
+	}
+	a.Update(Key{Kind: KEsc})
+	a.Update(Key{Kind: KLeft})
+	if a.ID() != "about" || a.Update(Key{Kind: KEnter}) != ActOpen {
+		t.Fatal("seta esquerda dá a volta e Enter abre")
+	}
+	a.Update(Key{Kind: KEsc})
+	if a.ID() != "home" || a.Update(Key{Kind: KEsc}) != ActQuit {
+		t.Fatal("Esc volta e depois sai")
+	}
+}
+
+func TestAppLargura(t *testing.T) {
+	for _, size := range [][2]int{{24, 14}, {40, 24}, {89, 20}, {110, 30}} {
+		a := newApp(size[0], size[1])
+		for i := range appTabs {
+			a.show(i)
+			lines := strings.Split(a.View(), "\n")
+			if len(lines) > a.H {
+				t.Errorf("%v %s: %d linhas", size, a.ID(), len(lines))
+			}
+			for _, l := range lines {
+				if cells(l) > a.W {
+					t.Errorf("%v %s: linha larga (%d): %q", size, a.ID(), cells(l), l)
+				}
+			}
+		}
+	}
+}

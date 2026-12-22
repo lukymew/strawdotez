@@ -19,7 +19,9 @@ func TestParseKeys(t *testing.T) {
 		{"\x1bOA", []KeyKind{KUp}},
 		{"\x1b[5~", []KeyKind{KPgUp}},
 		{"\x1b[6~", []KeyKind{KPgDn}},
-		{"\x1b[C", nil}, // seta direita é ignorada
+		{"\x1b[C", []KeyKind{KRight}},
+		{"\x1b[D", []KeyKind{KLeft}},
+		{"\x1b[3~", nil}, // Delete é ignorado
 		{"\r", []KeyKind{KEnter}},
 		{" ", []KeyKind{KSpace}},
 		{"\x7f", []KeyKind{KBackspace}},

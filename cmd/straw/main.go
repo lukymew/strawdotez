@@ -13,6 +13,7 @@ import (
 	"github.com/lukymew/strawdotez/internal/cli"
 	"github.com/lukymew/strawdotez/internal/data"
 	"github.com/lukymew/strawdotez/internal/proc"
+	"github.com/lukymew/strawdotez/internal/tools"
 	"github.com/lukymew/strawdotez/internal/ui"
 )
 
@@ -48,6 +49,8 @@ func open(d *data.Data, item string) error {
 		return nil
 	case "about":
 		return about(d)
+	case "diff":
+		return diff(d)
 	}
 	return delegate(item)
 }
@@ -65,6 +68,34 @@ func about(d *data.Data) error {
 	return err
 }
 
+// diff mostra o que o chezmoi mudaria (não altera nada) e espera Enter.
+func diff(d *data.Data) error {
+	fmt.Println()
+	c := proc.Command("chezmoi", "diff", "--no-pager")
+	c.Stdout, c.Stderr = os.Stdout, os.Stderr
+	err := c.Run()
+	fmt.Print("\n" + d.M("continue") + " ")
+	bufio.NewReader(os.Stdin).ReadString('\n')
+	return err
+}
+
+// gitUser lê nome e e-mail do git, se houver.
+func gitUser() (name, email string) {
+	out, err := proc.Command("git", "config", "--get-regexp", "^user\\.(name|email)$").Output()
+	if err != nil {
+		return "", ""
+	}
+	for _, ln := range strings.Split(string(out), "\n") {
+		switch k, v, _ := strings.Cut(ln, " "); k {
+		case "user.name":
+			name = v
+		case "user.email":
+			email = v
+		}
+	}
+	return name, email
+}
+
 func home() int {
 	d, err := data.Load(data.DefaultPath())
 	if err != nil {
@@ -79,7 +110,14 @@ func home() int {
 		return simple(d, env.Name, true)
 	}
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: os.Getenv("STRAW_PLAIN") == "1"}
-	return ui.RunHome(d, env.Name, th, func(id string) error { return open(d, id) })
+	info := ui.AppInfo{Env: env.Name}
+	info.GitName, info.GitEmail = gitUser()
+	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }}
+	if env.Key != "" {
+		h := cli.Hooks(env.Key)
+		hooks.Hooks, hooks.Tools = &h, tools.Build(d, env.Key)
+	}
+	return ui.RunApp(d, info, th, hooks)
 }
 
 // simple lista os itens numerados; só lê a escolha se interactive.

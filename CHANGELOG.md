@@ -6,7 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- Touch in the Go screens (home and Tools): tap to open or mark, swipe to scroll, "Back" and "Install" buttons (install asks for a second tap). Tapping the search line opens the keyboard. `STRAW_NO_MOUSE=1` turns it off. The screens no longer flicker on redraw. Tools opens faster (one package query instead of one per tool).
+- The Go home screen is now a tabbed menu (Home, Tools, Store, Profiles, Scripts, Config, More): tap a tab or use ←/→. Tools opens inside it, Home shows the environment, git user and a read-only "See what changes" (`chezmoi diff`) button, and wide screens get two panes. Short screens (landscape with the keyboard open) use a compact layout.
+- Touch in the Go screens (home and Tools): tap to open or mark, swipe to scroll, "Back" and "Install" buttons (install asks for a second tap). Tapping the search line opens the keyboard. `STRAW_NO_MOUSE=1` turns it off. The screens no longer flicker on redraw or when the keyboard opens and closes. Tools opens faster (one package query instead of one per tool).
 - Logo in zsh: pick it with `straw config set logo NAME` (`obscure`, `straw`, `termux`, `minimal`, `none`) or use your own ASCII art with `custom` (`~/.config/strawdotez/logo.txt`). It follows the "banner" option; rainbow with `lolcat`, blue without it.
 
 ## [1.9.0] - 2026-12-10

@@ -23,18 +23,7 @@ type Hooks struct {
 // Run abre a interface. Devolve o código de saída.
 func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	fd := int(os.Stdin.Fd())
-	inst := func() map[string]bool {
-		pkgs := make([]string, len(all))
-		for i, e := range all {
-			pkgs[i] = e.Pkg
-		}
-		return h.InstalledAll(pkgs)
-	}
-	newModel := func(w, rows int) *Model {
-		m := New(all, inst(), w, rows)
-		m.Search, m.IsInst = h.Search, h.Installed
-		return m
-	}
+	newModel := func(w, rows int) *Model { return newToolsModel(all, h, w, rows) }
 	w, rows := Size(fd)
 	m := newModel(w, rows)
 	for {
@@ -62,6 +51,17 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	}
 }
 
+// newToolsModel monta a lista de ferramentas, perguntando o que já está instalado.
+func newToolsModel(all []tools.Entry, h Hooks, w, rows int) *Model {
+	pkgs := make([]string, len(all))
+	for i, e := range all {
+		pkgs[i] = e.Pkg
+	}
+	m := New(all, h.InstalledAll(pkgs), w, rows)
+	m.Search, m.IsInst = h.Search, h.Installed
+	return m
+}
+
 // screen mostra a tela de tools até o usuário sair ou pedir a instalação.
 func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 	return loop(fd,
@@ -81,36 +81,6 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 // OpenFunc é chamada quando o usuário escolhe um item da tela inicial (tools, profiles, ...).
 // O terminal já voltou ao modo normal quando ele roda.
 type OpenFunc func(item string) error
-
-// RunHome abre a tela inicial e fica nela até o usuário sair. Devolve o código de saída.
-func RunHome(d *data.Data, env string, th Theme, open OpenFunc) int {
-	fd := int(os.Stdin.Fd())
-	for {
-		w, rows := Size(fd)
-		m := NewHome(env, w, rows)
-		act, err := loop(fd,
-			func(w, h int) bool {
-				if w == m.W && h == m.H {
-					return false
-				}
-				m.W, m.H = w, h
-				return true
-			},
-			func() string { return ViewHome(m, d, th) },
-			m.Update,
-			func() bool { return true })
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "straw:", err)
-			return 1
-		}
-		if act != ActOpen {
-			return 0
-		}
-		if err := open(m.Chosen()); err != nil {
-			fmt.Fprintln(os.Stderr, "straw:", err)
-		}
-	}
-}
 
 // keyboardPause desliga o toque por um instante depois do toque na busca, o bastante
 // para o Android abrir o teclado, e religa sozinho.
@@ -135,13 +105,18 @@ const (
 )
 
 // frame prepara o redesenho. Limpa linha por linha, para a tela não piscar; a tela
-// inteira só é apagada na primeira vez e quando o tamanho muda.
-func frame(view string, wipe bool) string {
+// inteira só é apagada na primeira vez. Quando o tamanho muda (teclado abrindo ou
+// fechando) o desenho vai por cima, sem passar por uma tela preta.
+func frame(view string, wipe bool, height int) string {
 	s := "\x1b[H"
 	if wipe {
 		s += "\x1b[2J"
 	}
-	return s + "\x1b[K" + strings.ReplaceAll(view, "\n", "\r\n\x1b[K")
+	s += "\x1b[K" + strings.ReplaceAll(view, "\n", "\r\n\x1b[K")
+	if strings.Count(view, "\n")+1 < height {
+		s += "\r\n\x1b[J" // apaga o que sobrou abaixo
+	}
+	return s
 }
 
 // loop é o laço de terminal comum às telas: modo raw, tela alternativa, desenho e teclas.
@@ -165,7 +140,7 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 	for {
 		w, h := Size(fd)
 		if resize(w, h) {
-			draw, wipe = true, true
+			draw = true
 		}
 		if want := allowMouse && touch(); want != mouseActive {
 			if mouseActive = want; want {
@@ -175,7 +150,7 @@ func loop(fd int, resize func(w, h int) bool, render func() string, update func(
 			}
 		}
 		if draw {
-			fmt.Print(frame(render(), wipe))
+			fmt.Print(frame(render(), wipe, h))
 			draw, wipe = false, false
 		}
 		n, rerr := syscall.Read(fd, buf)

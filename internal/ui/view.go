@@ -118,8 +118,10 @@ func View(m *Model, d *data.Data, th Theme) string {
 	if pad < 1 {
 		pad = 1
 	}
-	lines = append(lines, th.c("1;36", " "+title)+strings.Repeat(" ", pad)+th.c("2", count))
-	lines = append(lines, th.c("2", strings.Repeat("─", w)))
+	if !m.compact() {
+		lines = append(lines, th.c("1;36", " "+title)+strings.Repeat(" ", pad)+th.c("2", count))
+		lines = append(lines, th.c("2", strings.Repeat("─", w)))
+	}
 	search := " " + th.c("33", "🔎 ") + string(m.Query) + th.c("7", " ")
 	lines = append(lines, search)
 
@@ -156,10 +158,12 @@ func View(m *Model, d *data.Data, th Theme) string {
 		}
 		lines = append(lines, " "+th.c("2", clip(msg, w-1)))
 	}
-	for len(lines) < rows+3 {
+	for len(lines) < m.listY()+rows {
 		lines = append(lines, "")
 	}
-	lines = append(lines, th.c("2", strings.Repeat("─", w)))
+	if !m.compact() {
+		lines = append(lines, th.c("2", strings.Repeat("─", w)))
+	}
 	m.backW, m.actionW = cells(m.backButton(d)), cells(m.actionButton(d))
 	footer := " " + th.c("36", m.backButton(d))
 	used := 1 + cells(m.backButton(d))

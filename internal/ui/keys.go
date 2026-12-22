@@ -28,6 +28,8 @@ const (
 	KWheelUp
 	KWheelDown
 	KNone // evento de mouse que ignoramos
+	KLeft
+	KRight
 )
 
 // Key é uma tecla; R só vale em KRune.
@@ -155,6 +157,10 @@ func csi(b []byte) (Key, int) {
 				return Key{Kind: KUp}, i + 1
 			case 'B':
 				return Key{Kind: KDown}, i + 1
+			case 'C':
+				return Key{Kind: KRight}, i + 1
+			case 'D':
+				return Key{Kind: KLeft}, i + 1
 			case 'H':
 				return Key{Kind: KHome}, i + 1
 			case 'F':
@@ -171,7 +177,7 @@ func csi(b []byte) (Key, int) {
 					return Key{Kind: KEnd}, i + 1
 				}
 			}
-			return Key{Kind: KRune}, i + 1 // sequência que ignoramos (setas laterais etc.)
+			return Key{Kind: KRune}, i + 1 // sequência que ignoramos (Delete etc.)
 		}
 	}
 	return Key{Kind: KRune}, 0

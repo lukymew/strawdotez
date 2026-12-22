@@ -52,6 +52,22 @@ func IsTTY() bool {
 	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
 
+// Hooks liga a tela de ferramentas ao gerenciador de pacotes do ambiente.
+func Hooks(env string) ui.Hooks {
+	return ui.Hooks{
+		Installed:    func(p string) bool { return pm.Installed(env, p) },
+		InstalledAll: func(p []string) map[string]bool { return pm.InstalledSet(env, p) },
+		Install:      func(p []string) error { return pm.Install(env, p) },
+		Search: func(q string) []tools.Entry {
+			var out []tools.Entry
+			for _, f := range pm.Search(env, q) {
+				out = append(out, tools.Entry{Pkg: f.Pkg, Module: "repo", Group: "repo", Tool: f.Desc})
+			}
+			return out
+		},
+	}
+}
+
 // RunTools lista, busca ou abre o navegador de ferramentas.
 func RunTools(prog string, args []string) int {
 	d, err := data.Load(data.DefaultPath())
@@ -75,18 +91,7 @@ func RunTools(prog string, args []string) int {
 	}
 	if os.Getenv("STRAW_UI_SIMPLE") != "1" && env.Key != "" {
 		th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: plain}
-		return ui.Run(d, all, th, ui.Hooks{
-			Installed:    inst,
-			InstalledAll: func(p []string) map[string]bool { return pm.InstalledSet(env.Key, p) },
-			Install:      func(p []string) error { return pm.Install(env.Key, p) },
-			Search: func(q string) []tools.Entry {
-				var out []tools.Entry
-				for _, f := range pm.Search(env.Key, q) {
-					out = append(out, tools.Entry{Pkg: f.Pkg, Module: "repo", Group: "repo", Tool: f.Desc})
-				}
-				return out
-			},
-		})
+		return ui.Run(d, all, th, Hooks(env.Key))
 	}
 	show("")
 	in := bufio.NewScanner(os.Stdin)
