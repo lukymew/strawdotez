@@ -16,12 +16,12 @@ type page struct{ blocks []block }
 func (p *page) add(b block)          { p.blocks = append(p.blocks, b) }
 func (p *page) text(lines ...string) { p.add(block{lines: lines}) }
 
-// card é um bloco tocável: a primeira linha é o título, as outras são a descrição.
+// card é uma caixa tocável: a primeira linha é o título, as outras são a descrição.
 func (a *App) card(p *page, id string, on bool, text ...string) {
 	w := a.W - 2
-	title := "37"
+	border, title := "90", "37"
 	if on {
-		title = "1;36"
+		border, title = "36", "1;36"
 	}
 	body := make([]string, len(text))
 	for i, s := range text {
@@ -31,28 +31,28 @@ func (a *App) card(p *page, id string, on bool, text ...string) {
 		}
 		body[i] = a.Th.c(color, fill(a.Th.label(s), w-4))
 	}
-	b := block{lines: prefix(a.Th.frameBox(w, "", on, body)), focus: on}
+	b := block{lines: prefix(a.Th.frameBox(w, "", border, body)), focus: on}
 	for y := range b.lines {
 		b.zones = append(b.zones, zone{1, 1 + w, y, id})
 	}
 	p.add(b)
 }
 
-// panel é um bloco com título. body já vem com a.W-6 colunas.
+// panel é uma caixa com título em cima da borda. body já vem com a.W-6 colunas.
 func (a *App) panel(title string, body []string) []string {
-	return prefix(a.Th.frameBox(a.W-2, a.Th.label(title), false, body))
+	return prefix(a.Th.frameBox(a.W-2, a.Th.label(title), "90", body))
 }
 
 type button struct {
 	id, text, color string
 }
 
-// buttons desenha botões em bloco, lado a lado, dividindo a largura.
+// buttons desenha botões em caixa, lado a lado, dividindo a largura.
 func (a *App) buttons(p *page, list ...button) {
 	w := (a.W - 2) / len(list)
-	b := block{lines: []string{" ", " "}}
+	b := block{lines: []string{" ", " ", " "}}
 	for n, bt := range list {
-		box := a.Th.box(w, false, bt.color, center(a.Th.label(bt.text), w-4))
+		box := a.Th.box(w, "", borderOf(bt.color), bt.color, center(a.Th.label(bt.text), w-4))
 		for y := range box {
 			b.lines[y] += box[y]
 			b.zones = append(b.zones, zone{1 + n*w, 1 + (n+1)*w, y, bt.id})

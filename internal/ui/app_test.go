@@ -123,17 +123,16 @@ func TestVoltarESairEmTodasAsAbas(t *testing.T) {
 	}
 }
 
-// Em qualquer tamanho, nada passa da tela e o Voltar funciona.
-func TestBlocos(t *testing.T) {
-	for _, size := range [][2]int{{40, 24}, {46, 40}, {80, 45}, {120, 30}} {
+// A barra de cima é a primeira linha: não há moldura em volta.
+func TestSemMoldura(t *testing.T) {
+	for _, size := range [][2]int{{44, 24}, {46, 40}, {80, 45}, {120, 30}} {
 		for i := range appTabs {
 			a := newApp(10, 10)
 			a.Catalog, a.Config, a.Backups = fakeCat{}, &fakeCfg{"pt"}, &fakeBkp{}
-			a.Th.Color = true
 			a.Resize(size[0], size[1])
 			a.show(i)
-			lines := strings.Split(ansi.ReplaceAllString(a.View(), ""), "\n")
-			if len(lines) != size[1] || strings.ContainsAny(lines[0], "╭●") {
+			lines := strings.Split(a.View(), "\n")
+			if len(lines) != size[1] || !strings.Contains(lines[0], "strawdotez") {
 				t.Fatalf("%v %s: %d linhas, topo %q", size, a.ID(), len(lines), lines[0])
 			}
 			for _, l := range lines {
@@ -142,8 +141,7 @@ func TestBlocos(t *testing.T) {
 				}
 			}
 			if i > 0 {
-				a.Th.Color = false
-				tapOn(t, a, "Voltar")
+				tapOn(t, a, "← Voltar")
 				if a.ID() != "home" {
 					t.Fatalf("%v: Voltar", size)
 				}

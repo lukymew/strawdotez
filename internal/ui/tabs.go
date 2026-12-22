@@ -18,6 +18,9 @@ var appTabs = []appTab{
 var tabIcons = map[string]string{"home": "🏠", "status": "◉", "managed": "📁", "source": "▦",
 	"store": "📦", "sync": "🔄", "tools": "🔨", "config": "🔧", "backup": "💾", "more": "…"}
 
+// titleBar: a barra de cima do protótipo, quando há altura.
+func (a *App) titleBar() bool { return a.H >= 24 && a.W >= 30 }
+
 // tallTabs: abas com ícone em cima do nome.
 func (a *App) tallTabs() bool { return !a.Th.Plain && a.boxedTabs() && a.H >= 30 }
 
@@ -61,7 +64,7 @@ func (a *App) cellWidth() int {
 	return 0
 }
 
-// boxedTabs: abas em blocos. Com duas linhas de abas pedem 18 de altura; com uma só, 12.
+// boxedTabs: abas arredondadas. Com duas linhas de abas pedem 18 de altura; com uma só, 12.
 func (a *App) boxedTabs() bool {
 	cw := a.cellWidth()
 	return cw > 0 && (a.H >= 18 || a.H >= 12 && a.W/cw >= len(appTabs))
@@ -69,41 +72,48 @@ func (a *App) boxedTabs() bool {
 
 // barHeight é quantas linhas as abas e o separador ocupam.
 func (a *App) barHeight() int {
-	rows := len(a.barRows())
-	switch {
-	case a.tallTabs():
-		return 3*rows + 1
-	case a.boxedTabs():
-		return 2*rows + 1
+	n := len(a.barRows()) + 1
+	if a.boxedTabs() {
+		n = 3*len(a.barRows()) + 1
 	}
-	return rows + 1
+	if a.tallTabs() {
+		n += len(a.barRows())
+	}
+	if a.titleBar() {
+		n += 2
+	}
+	return n
 }
 
 // tabBar desenha as abas e marca onde tocar.
 func (a *App) tabBar() []string {
 	var lines []string
 	cw := a.cellWidth()
+	if a.titleBar() {
+		lines = append(lines, " "+a.Th.c("31", "●")+" "+a.Th.c("33", "●")+" "+a.Th.c("32", "●")+
+			a.Th.c("2", center("strawdotez — "+a.screenName(), a.W-8)), rule)
+	}
 	for _, row := range a.barRows() {
 		if a.boxedTabs() {
-			boxes := make([]string, 2)
+			boxes := make([]string, 3)
 			if a.tallTabs() {
-				boxes = make([]string, 3)
+				boxes = make([]string, 4)
 			}
 			margin := max(a.W-(a.W/cw)*cw, 0) / 2
 			for l := range boxes {
 				boxes[l] = strings.Repeat(" ", margin)
 			}
 			for n, i := range row {
-				sel, text := i == a.Tab, "2"
-				if sel {
-					text = "1;36"
+				border, text := "90", "2"
+				if i == a.Tab {
+					border, text = "36", "7"
 				}
 				var body []string
 				if a.tallTabs() {
-					body = append(body, a.Th.c(text, center(tabIcons[appTabs[i].ID], cw-1)))
+					body = append(body, a.Th.c(text, center(tabIcons[appTabs[i].ID], cw-2)))
 				}
-				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-1)))
-				for l, s := range a.Th.bubble(cw, sel, body) {
+				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-2)))
+				for l, s := range a.Th.bubble(cw, border, body) {
 					boxes[l] += s
 					a.zones = append(a.zones, zone{margin + n*cw, margin + (n+1)*cw, len(lines) + l, appTabs[i].ID})
 				}
