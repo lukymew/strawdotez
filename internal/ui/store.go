@@ -1,0 +1,272 @@
+package ui
+
+import (
+	"strconv"
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
+
+// A Loja, como no protótipo: Pacotes (busca, áreas e caixas) e Projetos do GitHub.
+
+type storePane struct {
+	projects bool
+	preview  bool   // pacotes marcados esperando Confirmar
+	url      string // projeto por URL
+	clone    string // projeto esperando Confirmar (endereço)
+	cursor   int    // projeto escolhido
+}
+
+// packages diz se a tela é a de Pacotes.
+func (a *App) packages() bool { return a.inTools() && !a.shop.projects }
+
+func (a *App) segments(p *page) {
+	w := (a.W - 2) / 2
+	b := block{lines: []string{" ", " ", " "}}
+	for n, s := range []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}, {"seg:proj", "🌐 " + a.D.M("seg_projects")}} {
+		border, color := "90", "2"
+		if (n == 1) == a.shop.projects {
+			border, color = "36", "1;36"
+		}
+		for y, l := range a.Th.box(w, "", border, color, center(a.Th.label(s.text), w-4)) {
+			b.lines[y] += l
+			b.zones = append(b.zones, zone{1 + n*w, 1 + (n+1)*w, y, s.id})
+		}
+	}
+	p.add(b)
+}
+
+func (a *App) viewStore(top int) []string {
+	p := &page{}
+	a.segments(p)
+	if a.shop.projects {
+		a.viewProjects(p)
+	} else {
+		a.viewPackages(p)
+	}
+	return a.window(p, top)
+}
+
+// areas são os grupos que existem no catálogo, na ordem em que aparecem.
+func areas(m *Model) []string {
+	out := []string{""}
+	for _, e := range m.All {
+		if out[len(out)-1] != e.Group {
+			out = append(out, e.Group)
+		}
+	}
+	return out
+}
+
+// searchPanel é a caixa "busca e áreas".
+func (a *App) searchPanel(p *page) {
+	m, w := a.Tools, a.W-6
+	query := a.Th.c("2", fill(a.D.M("search_hint"), w-4))
+	if len(m.Query) > 0 {
+		query = a.Th.c("37", fill(string(m.Query)+"▏", w-4))
+	}
+	var zones []zone
+	body := a.Th.frameBox(w, "", "36", []string{query})
+	for y := range body {
+		zones = append(zones, zone{3, 3 + w, 1 + y, "search"})
+	}
+	// as áreas, quebrando de linha
+	line, x := "", 0
+	flush := func() {
+		body = append(body, line+strings.Repeat(" ", max(w-x, 0)))
+		line, x = "", 0
+	}
+	for _, g := range areas(m) {
+		name := g
+		if g == "" {
+			name = a.D.M("all")
+		}
+		chip := "( " + name + " )"
+		if x+cells(chip) > w && x > 0 {
+			flush()
+		}
+		color := "2"
+		if g == m.Area {
+			color = "1;36"
+		}
+		zones = append(zones, zone{3 + x, 3 + x + cells(chip), 1 + len(body), "area:" + g})
+		line += a.Th.c(color, chip) + " "
+		x += cells(chip) + 1
+	}
+	flush()
+	count := a.D.M("pkg_count", len(m.Visible()), len(m.Marked), a.Info.Manager)
+	for _, l := range wrap(count, w) {
+		body = append(body, a.Th.c("2", fill(l, w)))
+	}
+	p.add(block{lines: a.panel("🔎 "+a.D.M("search_title"), body), zones: zones})
+}
+
+func (a *App) viewPackages(p *page) {
+	m := a.Tools
+	a.searchPanel(p)
+	vis := m.Visible()
+	for i, e := range vis {
+		check := "○"
+		switch {
+		case m.Installed[e.Pkg]:
+			check = "✔"
+		case m.Marked[e.Pkg]:
+			check = "●"
+		}
+		head := check + " " + a.Th.label("📦 ") + e.Pkg
+		head = fill(head, max(a.W-9-cells(e.Group), 0)) + " " + e.Group
+		a.card(p, "pkg:"+strconv.Itoa(i), i == m.Cursor, head, "  "+e.Label())
+	}
+	if len(vis) == 0 {
+		a.hint(p, a.D.M("no_pkg"))
+	}
+	if m.NoMatch() && m.NameQuery() != "" {
+		text := a.D.M("ui_install", 1)
+		if !m.SearchedRepo() && m.Search != nil {
+			text = a.D.M("ui_search_btn")
+		}
+		a.buttons(p, button{"repo", text, "36"})
+	}
+	n := len(m.Marked)
+	a.buttons(p, button{"preview", "👁 " + a.D.M("preview", n), "32"}, button{"clear", a.D.M("clear"), "37"})
+	if a.shop.preview {
+		a.confirmPanel(p, a.Info.Manager+" "+strings.Join(m.MarkedList(), " "))
+	}
+}
+
+// confirmPanel mostra o comando antes de rodar.
+func (a *App) confirmPanel(p *page, command string) {
+	w := a.W - 6
+	var body []string
+	for _, l := range append(wrap(a.D.M("would_run"), w), wrap(command, w)...) {
+		body = append(body, a.Th.c("2", fill(l, w)))
+	}
+	p.add(block{lines: a.panel("👁 "+a.D.M("preview_title"), body)})
+	a.buttons(p, button{"ok", "✔ " + a.D.M("confirm_yes"), "32"}, button{"cancel", a.D.M("cancel"), "37"})
+	p.blocks[len(p.blocks)-1].focus = true
+}
+
+func (a *App) viewProjects(p *page) {
+	var body []string
+	for _, l := range wrap(a.D.M("proj_hint"), a.W-6) {
+		body = append(body, a.Th.c("2", fill(l, a.W-6)))
+	}
+	p.add(block{lines: a.panel("🌐 "+a.D.M("proj_title"), body)})
+	for i, pr := range app.Projects {
+		icon, who := "🌍 ", a.D.M("community")
+		if pr.Owner {
+			icon, who = "👤 ", a.D.M("owner")
+		}
+		url := "proj:" + strconv.Itoa(i)
+		a.card(p, url, i == a.shop.cursor, icon+pr.Name, who+" · "+a.D.M("download"))
+	}
+	field := a.shop.url
+	if field == "" {
+		field = "https://github.com/…"
+	}
+	a.card(p, "url", a.shop.cursor == len(app.Projects), "🔗 "+a.D.M("by_url"), field)
+	if a.shop.url != "" {
+		a.buttons(p, button{"urlgo", "👁 " + a.D.M("preview_title"), "36"})
+	}
+	if a.shop.clone != "" {
+		a.confirmPanel(p, "git clone "+a.shop.clone)
+	}
+}
+
+// askClone pede a confirmação para baixar, se o endereço valer.
+func (a *App) askClone(url string) {
+	a.shop.clone = ""
+	if app.CloneTarget("/", url) != "" {
+		a.shop.clone, a.free = url, false
+	}
+}
+
+// storeTap trata os toques da Loja.
+func (a *App) storeTap(id string) Action {
+	m := a.Tools
+	kind, arg, _ := strings.Cut(id, ":")
+	n, _ := strconv.Atoi(arg)
+	switch kind {
+	case "seg":
+		a.shop = storePane{projects: arg == "proj"}
+		a.scroll = 0
+	case "search":
+		m.Keyboard = true
+	case "area":
+		m.Area, m.Cursor, a.scroll = arg, 0, 0
+	case "pkg":
+		m.Cursor, a.shop.preview = n, false
+		m.toggle(m.Visible()[n].Pkg)
+		a.free = true // o toque não move a tela
+	case "clear":
+		clear(m.Marked)
+		a.shop.preview, m.Custom = false, ""
+	case "repo":
+		return a.enterPackages()
+	case "preview":
+		if len(m.Marked) > 0 {
+			a.shop.preview, a.free = true, false
+		}
+	case "cancel":
+		a.shop.preview, a.shop.clone, m.Custom = false, "", ""
+	case "ok":
+		if a.shop.clone != "" {
+			a.Run = app.Choice{Clone: a.shop.clone}
+			a.shop.clone = ""
+			return ActRun
+		}
+		a.shop.preview = false
+		return ActInstall
+	case "proj":
+		a.shop.cursor = n
+		a.askClone("https://github.com/" + app.Projects[n].Name)
+	case "url":
+		a.shop.cursor = len(app.Projects)
+		m.Keyboard = true
+	case "urlgo":
+		a.askClone(a.shop.url)
+	}
+	return ActNone
+}
+
+// enterPackages é o Enter na busca: procura no repositório ou pede a confirmação.
+func (a *App) enterPackages() Action {
+	if a.Tools.Update(Key{Kind: KEnter}) == ActInstall {
+		a.shop.preview, a.free = true, false
+	}
+	return ActNone
+}
+
+// storeKey trata o teclado na Loja.
+func (a *App) storeKey(k Key) Action {
+	m := a.Tools
+	if a.shop.projects {
+		switch {
+		case k.Kind == KRune:
+			a.shop.url += string(k.R)
+		case k.Kind == KBackspace && a.shop.url != "":
+			r := []rune(a.shop.url)
+			a.shop.url = string(r[:len(r)-1])
+		case k.Kind == KCtrlU:
+			a.shop.url = ""
+		case k.Kind == KUp:
+			a.shop.cursor = max(a.shop.cursor-1, 0)
+		case k.Kind == KDown:
+			a.shop.cursor = min(a.shop.cursor+1, len(app.Projects))
+		case k.Kind == KEnter && a.shop.cursor < len(app.Projects):
+			a.askClone("https://github.com/" + app.Projects[a.shop.cursor].Name)
+		case k.Kind == KEnter:
+			a.askClone(a.shop.url)
+		}
+		return ActNone
+	}
+	if k.Kind == KEnter {
+		if a.shop.preview {
+			return a.storeTap("ok")
+		}
+		return a.enterPackages()
+	}
+	a.shop.preview = false
+	m.Update(k)
+	return ActNone
+}

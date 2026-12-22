@@ -1,35 +1,27 @@
 package ui
 
-// moreItems são as linhas da aba Mais: o ID vai para quem abre fora do menu.
-var moreItems = []struct{ id, title string }{
-	{"doctor", "more_doctor"},
-	{"about", "menu_about"},
-	{"config-bash", "more_config"},
-	{"menu", "more_menu"},
+// moreItems são as linhas da aba Mais: o ID é uma aba, uma tela ou algo aberto fora.
+var moreItems = []struct{ id, icon, title, desc string }{
+	{"tools", "🔨", "title_tools", "cmd_hint"},
+	{"doctor", "🐧", "more_doctor", "cmd_doctor"},
+	{"profiles", "🎭", "menu_profiles", "cmd_profiles"},
+	{"scripts", "📜", "menu_scripts", "cmd_scripts"},
+	{"addons", "🧩", "title_addons", "cmd_store"},
+	{"config-bash", "🔧", "more_config", "cmd_config"},
+	{"menu", "💬", "more_menu", "more_menu_desc"},
+	{"about", "💬", "menu_about", "cmd_version"},
 }
 
 func (a *App) chooseMore(i int) Action {
-	a.more = i
+	a.cursorAt = i
 	return a.activate(moreItems[i].id)
-}
-
-func (a *App) updateMore(k Key) Action {
-	switch k.Kind {
-	case KUp, KWheelUp:
-		a.more = max(a.more-1, 0)
-	case KDown, KTab, KWheelDown:
-		a.more = min(a.more+1, len(moreItems)-1)
-	case KEnter, KSpace:
-		return a.chooseMore(a.more)
-	}
-	return ActNone
 }
 
 // viewMore monta a aba; top é a linha da tela onde ela começa.
 func (a *App) viewMore(top int) []string {
 	labels := make([]string, len(moreItems))
 	for i, it := range moreItems {
-		labels[i] = a.D.M(it.title)
+		labels[i] = it.icon + " " + a.D.M(it.title) + "\n" + a.D.M(it.desc)
 	}
-	return a.listView(top, "", labels, a.more)
+	return a.listView(top, "", labels, a.cursorAt)
 }

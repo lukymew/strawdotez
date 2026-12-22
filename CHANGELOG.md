@@ -5,6 +5,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- The menu follows the prototype: a frame with a title bar, ten tabs with icons, separators, "Back" and a title on each screen.
+- Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.
+- Store: Packages (search, areas, preview before installing) and Projects (curated GitHub list or URL, preview before cloning).
+
 ### Changed
 - The package list moved to the Store tab, as "Packages", with the search on top.
 - The Tools tab now lists straw and chezmoi commands; shell addons open from `straw store` there.

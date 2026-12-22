@@ -1,18 +1,29 @@
 package ui
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
 
-// activate abre uma aba ou um botão pelo ID.
+// activate abre uma aba, uma tela ou um botão pelo ID.
 func (a *App) activate(id string) Action {
 	if id == "quit" {
 		return ActQuit
 	}
+	switch id {
+	case "profiles", "scripts", "addons":
+		if a.Catalog != nil {
+			a.open(id)
+			return ActNone
+		}
+		if id == "addons" {
+			a.Open = "store"
+			return ActOpen
+		}
+	}
 	for i, t := range appTabs {
 		if t.ID == id && a.hasScreen(id) {
-			a.cmd.addons = false // tocar na aba volta à lista dela
 			a.show(i)
 			return ActNone
 		}
@@ -24,11 +35,9 @@ func (a *App) activate(id string) Action {
 	return ActOpen
 }
 
-// hasScreen diz se a aba tem tela própria em Go.
+// hasScreen diz se a aba tem tela própria em Go (testes e terminais sem tudo).
 func (a *App) hasScreen(id string) bool {
 	switch id {
-	case "home", "tools", "more":
-		return true
 	case "store":
 		return a.NewTools != nil
 	case "backup":
@@ -36,7 +45,69 @@ func (a *App) hasScreen(id string) bool {
 	case "config":
 		return a.Config != nil
 	}
-	return a.Catalog != nil // perfis e scripts
+	return true
+}
+
+// back volta um passo: fecha o que está aberto ou vai para o Início.
+func (a *App) back() Action {
+	switch {
+	case a.hasCatalog() && a.cat.open > 0:
+		a.closeItem()
+	case a.sub != "":
+		a.sub, a.scroll, a.free = "", 0, false
+	case a.ID() == "config" && a.cfg.key != "":
+		a.leaveOption()
+	case isFiles(a.ID()) && a.filesBack():
+	case a.Tab != 0:
+		a.show(0)
+	case a.confirm != "": // cancela a confirmação
+		a.confirm = ""
+	default:
+		return ActQuit
+	}
+	return ActNone
+}
+
+// tap trata o toque numa zona.
+func (a *App) tap(id string) Action {
+	switch id {
+	case "back":
+		return a.back()
+	case "quit":
+		return ActQuit
+	}
+	if i, ok := homeID(id); ok {
+		return a.pressHome(i)
+	}
+	if n, ok := strings.CutPrefix(id, "item:"); ok {
+		i, _ := strconv.Atoi(n)
+		switch {
+		case a.hasCatalog():
+			return a.chooseCatalog(i)
+		case a.ID() == "tools":
+			a.free = true // o toque não move a tela
+			return a.chooseCommand(i)
+		case a.ID() == "more":
+			return a.chooseMore(i)
+		case a.ID() == "config":
+			return a.chooseConfig(i)
+		}
+		a.chooseBackup(i)
+		return ActNone
+	}
+	switch {
+	case isTab(id):
+		return a.activate(id)
+	case a.inTools():
+		return a.storeTap(id)
+	case isFiles(a.ID()):
+		return a.filesTap(id)
+	}
+	return a.activate(id)
+}
+
+func isTab(id string) bool {
+	return slices.ContainsFunc(appTabs, func(t appTab) bool { return t.ID == id })
 }
 
 // Update aplica uma tecla ou um toque.
@@ -53,108 +124,91 @@ func (a *App) Update(k Key) Action {
 		a.show((a.Tab + 1) % len(appTabs))
 		return ActNone
 	case KClick:
-		for _, z := range a.zones {
+		for _, z := range a.zones { // as zonas já estão em coordenadas da tela toda
 			if k.Y == z.y && k.X >= z.x0 && k.X < z.x1 {
-				if n, ok := strings.CutPrefix(z.id, "item:"); ok {
-					i, _ := strconv.Atoi(n)
-					if a.ID() == "tools" && !a.cmd.addons {
-						return a.chooseCommand(i)
-					}
-					if a.ID() == "more" {
-						return a.chooseMore(i)
-					}
-					if a.ID() == "config" {
-						return a.chooseConfig(i)
-					}
-					if a.hasCatalog() {
-						return a.chooseCatalog(i)
-					}
-					a.chooseBackup(i)
-					return ActNone
-				}
-				if i, ok := homeID(z.id); ok {
-					return a.pressHome(i)
-				}
-				return a.activate(z.id)
+				return a.tap(z.id)
 			}
 		}
-		top := a.top()
-		if !a.inTools() || k.Y < top || k.X >= a.toolsWidth() {
+		if y := k.Y - a.pad - a.top(); a.compactStore() && y >= 0 {
+			k.X, k.Y = k.X-a.pad, y
+			return a.compactKey(k)
+		}
+		return ActNone
+	case KWheelUp, KWheelDown:
+		if !a.compactStore() && a.Tab != 0 {
+			step := 2
+			if k.Kind == KWheelUp {
+				step = -step
+			}
+			a.scroll, a.free = a.scroll+step, true
 			return ActNone
 		}
-		k.Y -= top
+	}
+	a.free = false
+	if a.compactStore() {
+		return a.compactKey(k)
+	}
+	if k.Kind == KEsc {
+		return a.back()
 	}
 	if a.inTools() {
-		act := a.Tools.Update(k)
-		if act == ActExit { // botão Sair
-			return ActQuit
-		}
-		if act == ActQuit { // Voltar ou Esc: volta ao Início
-			a.show(0)
-			return ActNone
-		}
-		return act
+		return a.storeKey(k)
 	}
-	switch k.Kind {
-	case KEsc:
-		if a.hasCatalog() && a.cat.open > 0 {
-			a.closeItem()
-			return ActNone
-		}
-		if a.ID() == "tools" && a.cmd.addons {
-			a.cmd.addons = false
-			return ActNone
-		}
-		if a.ID() == "config" && a.cfg.key != "" {
-			a.leaveOption()
-			return ActNone
-		}
-		if a.Tab == 0 {
-			if a.confirm != "" { // Esc cancela a confirmação
-				a.confirm = ""
-				return ActNone
-			}
-			return ActQuit
-		}
-		a.show(0)
-		return ActNone
+	if k.Kind == KRune && k.R == 'q' {
+		return ActQuit
 	}
-	if a.ID() == "backup" && a.Backups != nil && k.Kind != KRune {
+	switch {
+	case a.hasCatalog():
+		return a.updateCatalog(k)
+	case a.ID() == "tools":
+		return a.listKey(k, len(commands), a.chooseCommand)
+	case a.ID() == "more":
+		return a.listKey(k, len(moreItems), a.chooseMore)
+	case a.ID() == "backup" && a.Backups != nil:
 		a.updateBackup(k)
 		return ActNone
-	}
-	if a.ID() == "tools" && !a.cmd.addons && k.Kind != KRune {
-		return a.updateCommands(k)
-	}
-	if a.ID() == "more" && k.Kind != KRune {
-		return a.updateMore(k)
-	}
-	if a.hasCatalog() && k.Kind != KRune {
-		return a.updateCatalog(k)
-	}
-	if a.ID() == "config" && a.Config != nil && k.Kind != KRune {
+	case a.ID() == "config" && a.Config != nil:
 		return a.updateConfig(k)
+	case isFiles(a.ID()):
+		return a.filesKey(k)
+	case a.Tab != 0:
+		return ActNone
 	}
 	switch k.Kind {
-	case KRune:
-		if k.R == 'q' {
-			return ActQuit
-		}
 	case KUp, KWheelUp:
-		if a.Cursor > 0 {
-			a.Cursor--
-		}
-		a.confirm = ""
+		a.Cursor, a.confirm = max(a.Cursor-1, 0), ""
 	case KDown, KTab, KWheelDown:
-		if a.Cursor < len(homeButtons)-1 {
-			a.Cursor++
-		}
-		a.confirm = ""
+		a.Cursor, a.confirm = min(a.Cursor+1, len(homeButtons)-1), ""
 	case KEnter, KSpace:
-		if a.Tab == 0 {
-			return a.pressHome(a.Cursor)
-		}
-		return a.activate(a.ID())
+		return a.pressHome(a.Cursor)
 	}
 	return ActNone
+}
+
+// listKey move o cursor numa lista de n itens.
+func (a *App) listKey(k Key, n int, choose func(int) Action) Action {
+	switch k.Kind {
+	case KUp:
+		a.cursorAt, a.confirm = max(a.cursorAt-1, 0), ""
+	case KDown, KTab:
+		a.cursorAt, a.confirm = min(a.cursorAt+1, n-1), ""
+	case KEnter, KSpace:
+		return choose(a.cursorAt)
+	}
+	return ActNone
+}
+
+// compactStore: com o teclado aberto e a tela baixa, a Loja vira a lista enxuta.
+func (a *App) compactStore() bool { return a.packages() && a.H < 16 }
+
+func (a *App) compactKey(k Key) Action {
+	switch act := a.Tools.Update(k); act {
+	case ActExit: // botão Sair
+		return ActQuit
+	case ActQuit: // Voltar ou Esc: volta ao Início
+		a.show(0)
+		return ActNone
+	default:
+		return act
+	}
 }

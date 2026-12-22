@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/lukymew/strawdotez/internal/pm"
@@ -22,6 +23,7 @@ type Model struct {
 	All       []tools.Entry
 	Installed map[string]bool
 	Query     []rune
+	Area      string // grupo mostrado ("" = todos)
 	Cursor    int
 	Offset    int
 	Marked    map[string]bool
@@ -54,6 +56,9 @@ func New(all []tools.Entry, installed map[string]bool, w, h int) *Model {
 // o que a busca no repositório achou para essa mesma consulta.
 func (m *Model) Visible() []tools.Entry {
 	f := tools.Filter(m.All, string(m.Query))
+	if m.Area != "" {
+		f = slices.DeleteFunc(slices.Clone(f), func(e tools.Entry) bool { return e.Group != m.Area })
+	}
 	if len(f) == 0 && len(m.Query) > 0 && m.Searched == string(m.Query) {
 		return m.Found
 	}

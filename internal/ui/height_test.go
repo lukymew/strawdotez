@@ -9,7 +9,7 @@ func TestAlturaBaixa(t *testing.T) {
 	for _, w := range []int{40, 110} {
 		for h := 5; h <= 20; h++ {
 			a := newApp(w, h)
-			for _, i := range []int{0, 1, 2} {
+			for _, i := range []int{0, 4, 6} {
 				a.show(i)
 				a.Resize(w, h)
 				if n := len(strings.Split(a.View(), "\n")); n > h {
@@ -23,7 +23,7 @@ func TestAlturaBaixa(t *testing.T) {
 // Com teclado aberto deitado, o toque precisa cair no item certo.
 func TestToqueCompacto(t *testing.T) {
 	a := newApp(110, 8)
-	a.show(2)
+	a.show(4)
 	a.Resize(110, 8)
 	tapOn(t, a, "nmap")
 	if !a.Tools.Marked["nmap"] {

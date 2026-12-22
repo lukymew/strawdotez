@@ -5,29 +5,28 @@ import (
 	"strings"
 )
 
-// listView desenha uma mensagem e uma lista de itens tocáveis, rolando até o cursor.
-// Os toques voltam como "item:N". top é a linha da tela onde a lista começa.
+// listView desenha uma mensagem e uma lista de itens em caixas. Cada rótulo pode ter
+// uma descrição depois de "\n". Os toques voltam como "item:N". Em tela baixa, cada
+// item vira uma linha só.
 func (a *App) listView(top int, msg string, labels []string, cursor int) []string {
-	var lines []string
-	line := ""
-	for _, word := range strings.Fields(msg) {
-		if line != "" && cells(line)+1+cells(word) > a.W-2 {
-			lines = append(lines, " "+a.Th.c("33", line))
-			line = ""
+	p := &page{}
+	for _, l := range wrap(msg, a.W-2) {
+		p.text(" " + a.Th.c("33", l))
+	}
+	for i, label := range labels {
+		id := "item:" + strconv.Itoa(i)
+		parts := strings.Split(label, "\n")
+		if a.H >= 16 {
+			a.card(p, id, i == cursor, parts...)
+			continue
 		}
-		line = strings.TrimSpace(line + " " + word)
-	}
-	if line != "" {
-		lines = append(lines, " "+a.Th.c("33", clip(line, a.W-2)))
-	}
-	rows := max(a.bottom()-top-len(lines), 1)
-	for i := max(cursor-rows+1, 0); i < len(labels) && len(lines) < a.bottom()-top; i++ {
-		label := " " + clip(a.Th.label(labels[i]), a.W-3) + " "
-		a.zones = append(a.zones, zone{1, 1 + cells(label), top + len(lines), "item:" + strconv.Itoa(i)})
+		s := " " + clip(a.Th.label(parts[0]), a.W-3) + " "
+		b := block{zones: []zone{{1, 1 + cells(s), 0, id}}, focus: i == cursor}
 		if i == cursor {
-			label = a.Th.c("7", label)
+			s = a.Th.c("7", s)
 		}
-		lines = append(lines, " "+label)
+		b.lines = []string{" " + s}
+		p.add(b)
 	}
-	return lines
+	return a.window(p, top)
 }

@@ -23,22 +23,30 @@ var HomeItems = []HomeItem{
 }
 
 type homeButton struct {
-	id, key, color string
-	ask            bool // muda arquivos: pede um segundo toque
+	id, icon, key, color string
+	ask                  bool // muda arquivos: pede um segundo toque
 }
 
 // homeButtons são os botões da aba Início; os quatro primeiros são os principais.
 var homeButtons = []homeButton{
-	{"update", "menu_update", "36", true},
-	{"diff", "menu_diff", "37", false},
-	{"apply", "menu_apply", "32", true},
-	{"undo", "menu_undo", "33", true},
-	{"store", "btn_tools", "37", false},
-	{"about", "btn_about", "37", false},
-	{"quit", "quit", "31", false},
+	{"update", "🔄", "menu_update", "36", true},
+	{"diff", "👁", "menu_diff", "37", false},
+	{"apply", "✅", "menu_apply", "32", true},
+	{"undo", "↩", "menu_undo", "33", true},
+	{"store", "🧰", "btn_tools", "37", false},
+	{"about", "💬", "btn_about", "37", false},
+	{"quit", "👋", "quit", "31", false},
 }
 
 const mainButtons = 4
+
+// buttonText é o nome do botão, com o ícone quando os emojis estão ligados.
+func (a *App) buttonText(b homeButton) string {
+	if a.Th.Plain {
+		return a.Th.label(a.D.M(b.key))
+	}
+	return b.icon + " " + a.D.M(b.key)
+}
 
 // pressHome toca num botão do Início; os que mudam arquivos pedem confirmação.
 func (a *App) pressHome(i int) Action {
@@ -70,7 +78,7 @@ func (a *App) cards(top, x, w int) []string {
 		var cols [][]string
 		for n, i := range ids {
 			b := homeButtons[i]
-			label := a.Th.label(a.D.M(b.key))
+			label := a.buttonText(b)
 			text := []string{center(label, cw-4)}
 			color := b.color
 			border := borderOf(color)
@@ -107,7 +115,7 @@ func (a *App) cards(top, x, w int) []string {
 func (a *App) column(top, x, w int) []string {
 	var lines []string
 	for i, b := range homeButtons {
-		text, color := a.Th.label(a.D.M(b.key)), b.color
+		text, color := a.buttonText(b), b.color
 		if a.confirm == b.id {
 			text = a.D.M("confirm_btn")
 		}
@@ -156,7 +164,7 @@ func (a *App) flat(top, x, w, rows int) []string {
 	var lines []string
 	for i := max(a.Cursor-rows+1, 0); i < len(homeButtons) && len(lines) < rows; i++ {
 		b := homeButtons[i]
-		text := a.Th.label(a.D.M(b.key))
+		text := a.buttonText(b)
 		if a.confirm == b.id {
 			text = a.D.M("confirm_btn")
 		}
@@ -267,7 +275,7 @@ func (a *App) viewStatus() []string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		line += " · shell: " + a.setting("shell")
 	}
-	return []string{a.Th.c("90", strings.Repeat("─", a.W)), a.Th.c("2", " "+clip(line, a.W-2))}
+	return []string{rule, a.Th.c("2", " "+clip(line, a.W-2))}
 }
 
 // homeID lê o botão tocado numa zona do Início.

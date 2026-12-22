@@ -9,7 +9,7 @@ import (
 
 func appData() *data.Data {
 	return &data.Data{Msg: map[string]string{
-		"tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
+		"tab_status": "Status", "tab_managed": "Ger.", "tab_source": "Fonte", "tab_sync": "Sync", "pkg_count": "%d pacotes %d marcados %s", "preview": "Prévia %d", "seg_packages": "Pacotes", "seg_projects": "Projetos", "tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
 		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais", "tab_backup": "Backup", "btn_tools": "Pacotes", "more_doctor": "Diagnóstico", "more_config": "Todas", "more_menu": "Menu de texto", "home_tagline": "tudo em um comando", "home_system": "Sistema", "home_profile": "perfil", "home_device": "aparelho", "btn_about": "Ajuda",
 		"sub_update": "baixa e aplica", "sub_diff": "chezmoi diff", "sub_apply": "com cópia antes", "sub_undo": "última cópia", "bkp_create": "Criar backup", "bkp_none": "Nenhum backup",
 		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_update": "Atualizar", "menu_apply": "Aplicar", "menu_undo": "Desfazer", "confirm_btn": "Confirmar?",
@@ -24,7 +24,7 @@ func newApp(w, h int) *App {
 	a := &App{D: appData(), Th: Theme{Plain: true}, Info: AppInfo{Env: "Termux"}, W: w, H: h}
 	a.NewTools = func() *Model {
 		m := sample()
-		m.W, m.H = a.toolsWidth(), a.bodyHeight()
+		m.W, m.H = a.W, a.bodyHeight()
 		return m
 	}
 	return a
@@ -49,8 +49,8 @@ func TestAppAbas(t *testing.T) {
 		if !a.inTools() {
 			t.Fatal("deveria abrir os pacotes")
 		}
-		tapOn(t, a, "nmap")
-		if !a.Tools.Marked["nmap"] {
+		tapOn(t, a, "jq")
+		if !a.Tools.Marked["jq"] {
 			t.Fatalf("%v: toque dentro do menu deveria marcar", size)
 		}
 		tapOn(t, a, "Voltar")
@@ -71,14 +71,15 @@ func TestAppAbas(t *testing.T) {
 
 func TestAppTeclado(t *testing.T) {
 	a := newApp(40, 24)
-	a.Update(Key{Kind: KRight})
-	a.Update(Key{Kind: KRight})
+	for range 4 {
+		a.Update(Key{Kind: KRight})
+	}
 	if !a.inTools() {
-		t.Fatal("duas setas à direita vão para os pacotes")
+		t.Fatal("quatro setas à direita vão para a Loja")
 	}
 	a.Update(Key{Kind: KEsc})
 	a.Update(Key{Kind: KLeft})
-	if a.ID() != "more" || a.Update(Key{Kind: KEnter}) != ActOpen || a.Open != "doctor" {
+	if a.ID() != "more" || a.Update(Key{Kind: KEnter}) != ActNone || a.ID() != "tools" {
 		t.Fatal("seta esquerda dá a volta e Enter abre o 1º item")
 	}
 	a.Update(Key{Kind: KEsc})
@@ -114,9 +115,36 @@ func TestVoltarESairEmTodasAsAbas(t *testing.T) {
 			if tapOn(t, a, "[ Fechar ]") != ActQuit {
 				t.Fatalf("%v aba %s: Sair não fecha", size, appTabs[i].ID)
 			}
-			tapOn(t, a, "[ Voltar ]")
+			tapOn(t, a, "Voltar")
 			if a.ID() != "home" {
 				t.Fatalf("%v aba %s: Voltar não volta", size, appTabs[i].ID)
+			}
+		}
+	}
+}
+
+// Com a borda, nada passa do tamanho da tela e o toque continua no lugar.
+func TestBorda(t *testing.T) {
+	for _, size := range [][2]int{{44, 24}, {46, 40}, {80, 45}, {120, 30}} {
+		for i := range appTabs {
+			a := newApp(10, 10)
+			a.Catalog, a.Config, a.Backups = fakeCat{}, &fakeCfg{"pt"}, &fakeBkp{}
+			a.Resize(size[0], size[1])
+			a.show(i)
+			lines := strings.Split(a.View(), "\n")
+			if a.pad != 1 || len(lines) != size[1] || !strings.HasPrefix(lines[0], "╭") {
+				t.Fatalf("%v %s: %d linhas\n%s", size, a.ID(), len(lines), a.View())
+			}
+			for _, l := range lines {
+				if cells(l) != size[0] {
+					t.Fatalf("%v %s: largura %d: %q", size, a.ID(), cells(l), l)
+				}
+			}
+			if i > 0 {
+				tapOn(t, a, "← Voltar")
+				if a.ID() != "home" {
+					t.Fatalf("%v: Voltar", size)
+				}
 			}
 		}
 	}

@@ -13,7 +13,8 @@ const (
 
 // AppInfo é o que a aba Início mostra.
 type AppInfo struct {
-	Env string
+	Env     string
+	Manager string // comando que instala pacotes, para a prévia
 }
 
 type zone struct {
@@ -46,15 +47,22 @@ type App struct {
 	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
 	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat        catalogPane
-	more       int // item escolhido na aba Mais
-	cmd        commandPane
-	Run        app.Choice // o que executar (quando Update devolve ActRun)
+	cursorAt   int    // item escolhido nas abas Ferr. e Mais
+	sub        string // tela aberta por cima da aba: profiles, scripts ou addons
+	shop       storePane
+	Repo       Repo // nil: Status, Ger., Fonte e Sync ficam vazias
+	files      filesPane
+	lists      map[string][]app.File // listas do chezmoi já lidas
+	pad        int                   // largura da borda em volta (0 ou 1)
+	scroll     int                   // primeira linha da página mostrada
+	free       bool                  // o dedo rolou: a página não segue o cursor
+	Run        app.Choice            // o que executar (quando Update devolve ActRun)
 }
 
 // ID devolve a aba atual.
 func (a *App) ID() string { return appTabs[a.Tab].ID }
 
-func (a *App) inTools() bool { return a.ID() == "store" && a.Tools != nil }
+func (a *App) inTools() bool { return a.ID() == "store" && a.sub == "" && a.Tools != nil }
 
 func (a *App) wide() bool { return a.W >= wideCols && a.H >= wideRows }
 
@@ -70,41 +78,54 @@ func (a *App) top() int {
 // bodyHeight é o que sobra abaixo das abas.
 func (a *App) bodyHeight() int { return max(a.H-a.top(), 1) }
 
-func (a *App) toolsWidth() int {
-	if a.wide() {
-		return a.W * 3 / 5
-	}
-	return a.W
-}
-
-// Resize guarda o novo tamanho da tela.
+// Resize guarda o novo tamanho da tela; W e H passam a ser o espaço dentro da borda.
 func (a *App) Resize(w, h int) {
-	a.W, a.H = w, h
+	a.pad = padFor(w, h)
+	a.W, a.H = w-2*a.pad, h-2*a.pad
 	if a.Tools != nil {
-		a.Tools.W, a.Tools.H = a.toolsWidth(), a.bodyHeight()
+		a.Tools.W, a.Tools.H = a.W, a.bodyHeight()
 		a.Tools.clamp(len(a.Tools.Visible()))
 	}
 }
 
-// show troca de aba, criando a lista de ferramentas na primeira vez.
+// screen é o tamanho da tela toda.
+func (a *App) screen() (int, int) { return a.W + 2*a.pad, a.H + 2*a.pad }
+
+// show troca de aba.
 func (a *App) show(i int) {
 	if i != a.Tab {
-		a.cmd = commandPane{}
+		a.cursorAt, a.scroll, a.shop = 0, 0, storePane{}
+	} else {
+		delete(a.lists, a.ID()) // tocar de novo na aba relê
 	}
-	a.Tab, a.confirm, a.seen = i, "", nil
-	if a.ID() == "store" && a.Tools == nil && a.NewTools != nil {
+	a.Tab, a.sub, a.confirm, a.seen, a.free = i, "", "", nil, false
+	switch id := a.ID(); {
+	case id == "store" && a.Tools == nil && a.NewTools != nil:
 		a.Tools = a.NewTools()
 		a.Tools.CanQuit = true
-		a.Resize(a.W, a.H)
-	}
-	if a.ID() == "backup" && a.Backups != nil {
+		a.Tools.W, a.Tools.H = a.W, a.bodyHeight()
+	case id == "backup" && a.Backups != nil:
 		a.bkp = backupPane{}
 		a.reloadBackups()
-	}
-	if a.ID() == "config" {
+	case id == "config":
 		a.cfg = configPane{}
+	case isFiles(id):
+		a.loadFiles()
 	}
-	if a.hasCatalog() {
-		a.cat = catalogPane{items: a.Catalog.Items(a.catID())}
+}
+
+// reload relê a tela atual, depois de rodar algo fora do menu.
+func (a *App) reload() {
+	sub := a.sub
+	a.lists = nil // o que rodou pode ter mudado os arquivos
+	a.show(a.Tab)
+	if sub != "" {
+		a.open(sub)
 	}
+}
+
+// open mostra uma tela por cima da aba (perfis, scripts ou addons).
+func (a *App) open(sub string) {
+	a.sub, a.scroll, a.free, a.confirm = sub, 0, false, ""
+	a.cat = catalogPane{items: a.Catalog.Items(a.catID())}
 }

@@ -1,0 +1,279 @@
+package ui
+
+import (
+	"path"
+	"slices"
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
+
+// As abas Status, Ger., Fonte e Sync: listas de arquivos do chezmoi.
+
+// Repo é de onde vêm os arquivos (feito por app.Repo).
+type Repo interface {
+	Status() ([]app.File, error)
+	Managed() ([]app.File, error)
+	Source() ([]app.File, error)
+	Diff(path string) (string, error)
+	Content(path string) (string, error)
+	SourceContent(path string) (string, error)
+}
+
+type filesPane struct {
+	list   []app.File
+	err    string
+	folder string // pasta aberta na aba Ger.
+	open   string // título do detalhe aberto ("" = a lista)
+	text   []string
+	cursor int
+	marked map[string]bool // Sync
+}
+
+func isFiles(id string) bool {
+	return id == "status" || id == "managed" || id == "source" || id == "sync"
+}
+
+// loadFiles lê a lista da aba, uma vez ao entrar.
+func (a *App) loadFiles() {
+	a.files = filesPane{marked: map[string]bool{}}
+	if a.Repo == nil {
+		return
+	}
+	if list, ok := a.lists[a.ID()]; ok {
+		a.files.list = list
+		return
+	}
+	var err error
+	switch a.ID() {
+	case "status":
+		a.files.list, err = a.Repo.Status()
+	case "source":
+		a.files.list, err = a.Repo.Source()
+	default:
+		a.files.list, err = a.Repo.Managed()
+	}
+	if err != nil {
+		a.files.err = err.Error()
+		return
+	}
+	if a.lists == nil {
+		a.lists = map[string][]app.File{}
+	}
+	a.lists[a.ID()] = a.files.list
+}
+
+type fileRow struct {
+	id, title, desc string
+}
+
+// folderOf é o grupo de um arquivo na aba Ger.
+func folderOf(p string) string {
+	parts := strings.Split(p, "/")
+	switch {
+	case len(parts) == 1:
+		return "~/"
+	case parts[0] == ".config" && len(parts) > 2:
+		return "~/.config/" + parts[1]
+	}
+	return "~/" + parts[0]
+}
+
+func (a *App) fileRows() []fileRow {
+	f := &a.files
+	var out []fileRow
+	switch a.ID() {
+	case "status":
+		for _, x := range f.list {
+			out = append(out, fileRow{"file:" + x.Path, "◉ ~/" + x.Path, a.D.M("changed") + " (" + x.Note + ")"})
+		}
+	case "source":
+		for _, x := range f.list {
+			out = append(out, fileRow{"file:" + x.Path, "▦ " + x.Path, ""})
+		}
+	case "managed":
+		if f.folder != "" {
+			for _, x := range f.list {
+				if folderOf(x.Path) == f.folder {
+					out = append(out, fileRow{"file:" + x.Path, "📄 " + path.Base(x.Path), "~/" + x.Path})
+				}
+			}
+			break
+		}
+		count := map[string]int{}
+		var names []string
+		for _, x := range f.list {
+			d := folderOf(x.Path)
+			if count[d] == 0 {
+				names = append(names, d)
+			}
+			count[d]++
+		}
+		slices.Sort(names)
+		for _, d := range names {
+			out = append(out, fileRow{"dir:" + d, "📁 " + d, a.D.M("files_n", count[d])})
+		}
+	case "sync":
+		for _, x := range f.list {
+			check, where := "○ ", a.D.M("shared")
+			if f.marked[x.Path] {
+				check = "● "
+			}
+			if strings.HasPrefix(x.Path, ".termux/") {
+				where = a.D.M("termux_only")
+			}
+			out = append(out, fileRow{"mark:" + x.Path, check + "~/" + x.Path, where})
+		}
+	}
+	return out
+}
+
+// marked são os arquivos marcados no Sync, na ordem da lista.
+func (a *App) marked() []string {
+	var out []string
+	for _, x := range a.files.list {
+		if a.files.marked[x.Path] {
+			out = append(out, x.Path)
+		}
+	}
+	return out
+}
+
+func (a *App) viewFiles(top int) []string {
+	f := &a.files
+	p := &page{}
+	if f.open != "" {
+		a.viewDetail(p)
+		return a.window(p, top)
+	}
+	switch a.ID() {
+	case "managed":
+		where := f.folder
+		if where == "" {
+			where = a.D.M("by_folder")
+		}
+		a.hint(p, "📁 "+where)
+	case "sync":
+		a.hint(p, a.D.M("sync_hint"))
+	}
+	rows := a.fileRows()
+	for i, r := range rows {
+		text := []string{r.title}
+		if r.desc != "" && a.H >= 16 {
+			text = append(text, r.desc)
+		}
+		a.card(p, r.id, i == f.cursor, text...)
+	}
+	switch {
+	case f.err != "":
+		a.hint(p, f.err)
+	case len(rows) == 0:
+		a.hint(p, a.D.M("nothing_"+a.ID()))
+	}
+	if a.ID() == "sync" && len(rows) > 0 {
+		n := len(a.marked())
+		apply := "🔄 " + a.D.M("menu_apply")
+		if a.confirm == "syncapply" {
+			apply = a.D.M("confirm_btn")
+		}
+		a.buttons(p, button{"syncdiff", "👁 " + a.D.M("preview", n), "36"}, button{"syncapply", apply, "32"})
+	}
+	return a.window(p, top)
+}
+
+func (a *App) filesTap(id string) Action {
+	f := &a.files
+	kind, arg, _ := strings.Cut(id, ":")
+	if kind != "syncapply" {
+		a.confirm = ""
+	}
+	switch kind {
+	case "dir":
+		f.folder, f.cursor, a.scroll = arg, 0, 0
+	case "file":
+		var text string
+		var err error
+		switch a.ID() {
+		case "status":
+			text, err = a.Repo.Diff(arg)
+		case "source":
+			text, err = a.Repo.SourceContent(arg)
+		default:
+			text, err = a.Repo.Content(arg)
+		}
+		a.showText(arg, text, err)
+	case "mark":
+		f.marked[arg] = !f.marked[arg]
+		f.cursor = slices.IndexFunc(f.list, func(x app.File) bool { return x.Path == arg })
+		a.free = true
+	case "syncdiff":
+		var all []string
+		for _, m := range a.marked() {
+			d, err := a.Repo.Diff(m)
+			if err != nil {
+				d = err.Error()
+			}
+			all = append(all, d)
+		}
+		if len(all) > 0 {
+			text := strings.Join(all, "\n")
+			if strings.TrimSpace(text) == "" {
+				text = a.D.M("verify_ok")
+			}
+			a.showText(a.D.M("preview_title"), text, nil)
+		}
+	case "syncapply":
+		files := a.marked()
+		switch {
+		case len(files) == 0:
+		case a.confirm != "syncapply":
+			a.confirm = "syncapply"
+		default:
+			a.confirm = ""
+			a.Run = app.Choice{Files: files}
+			return ActRun
+		}
+	}
+	return ActNone
+}
+
+// filesBack fecha o detalhe ou a pasta; false se já está na lista.
+func (a *App) filesBack() bool {
+	f := &a.files
+	switch {
+	case f.open != "":
+		f.open, f.text, f.cursor, a.scroll = "", nil, 0, 0
+	case f.folder != "":
+		f.folder, f.cursor, a.scroll = "", 0, 0
+	default:
+		return false
+	}
+	return true
+}
+
+func (a *App) filesKey(k Key) Action {
+	f := &a.files
+	n := len(f.text)
+	rows := a.fileRows()
+	if f.open == "" {
+		n = len(rows)
+	}
+	switch k.Kind {
+	case KUp:
+		f.cursor = max(f.cursor-1, 0)
+	case KDown, KTab:
+		f.cursor = min(f.cursor+1, max(n-1, 0))
+	case KEnter, KSpace:
+		if f.open == "" && f.cursor < len(rows) {
+			return a.filesTap(rows[f.cursor].id)
+		}
+	case KRune:
+		if a.ID() == "sync" && k.R == 'a' {
+			return a.filesTap("syncapply")
+		}
+		if a.ID() == "sync" && k.R == 'd' {
+			return a.filesTap("syncdiff")
+		}
+	}
+	return ActNone
+}

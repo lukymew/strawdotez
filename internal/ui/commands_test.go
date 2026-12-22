@@ -7,11 +7,11 @@ func TestAbaFerramentas(t *testing.T) {
 		a := newApp(size[0], size[1])
 		a.Catalog, a.Config = fakeCat{}, &fakeCfg{"pt"}
 		press := func(name string) Action {
-			a.show(1)
-			a.cmd = commandPane{}
+			a.show(6)
+			a.confirm, a.free = "", false
 			for i, c := range commands { // em tela baixa a lista rola até o cursor
 				if c.name == name {
-					a.cmd.cursor = i
+					a.cursorAt = i
 				}
 			}
 			return tapOn(t, a, name)
@@ -33,7 +33,7 @@ func TestAbaFerramentas(t *testing.T) {
 		if a.catID() != "store" {
 			t.Fatal("addons")
 		}
-		a.show(a.Tab) // depois de executar algo, continua nos addons
+		a.reload() // depois de executar algo, continua nos addons
 		if a.catID() != "store" {
 			t.Fatal("deveria continuar nos addons")
 		}

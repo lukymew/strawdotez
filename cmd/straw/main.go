@@ -168,7 +168,14 @@ func home() int {
 		return simple(d, env.Name, true)
 	}
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain(), Palette: cli.Palette()}
-	info := ui.AppInfo{Env: env.Name}
+	manager := "pkg install"
+	switch {
+	case strings.Contains(env.Key, "alpine"):
+		manager = "apk add"
+	case strings.Contains(env.Key, "debian"), strings.Contains(env.Key, "ubuntu"):
+		manager = "apt install"
+	}
+	info := ui.AppInfo{Env: env.Name, Manager: manager}
 	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)
@@ -194,7 +201,25 @@ func home() int {
 		Data: func() *data.Data { return current },
 		Off:  func() []string { return strings.Fields(cfg.Get("addons_off")) },
 	}
+	hooks.Repo = app.NewRepo(homeDir())
 	hooks.Exec = func(c app.Choice) error {
+		if c.Clone != "" {
+			dir := app.CloneTarget(homeDir(), c.Clone)
+			if dir == "" {
+				return fmt.Errorf("URL: %s", c.Clone)
+			}
+			return run("git", "clone", "--", c.Clone, dir)
+		}
+		if len(c.Files) > 0 { // Sync: cópia antes de aplicar só os marcados
+			if _, err := backups().Create(); err != nil {
+				return err
+			}
+			args := []string{"apply", "--"}
+			for _, f := range c.Files {
+				args = append(args, filepath.Join(homeDir(), f))
+			}
+			return run("chezmoi", args...)
+		}
 		if len(c.Pkgs) > 0 {
 			return pm.Install(env.Key, c.Pkgs)
 		}

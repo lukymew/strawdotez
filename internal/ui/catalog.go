@@ -19,18 +19,13 @@ type catalogPane struct {
 
 // catID é o catálogo que a tela atual mostra ("" = nenhum).
 func (a *App) catID() string {
-	switch a.ID() {
-	case "profiles", "scripts":
-		return a.ID()
-	case "tools":
-		if a.cmd.addons {
-			return "store"
-		}
+	if a.sub == "addons" {
+		return "store"
 	}
-	return ""
+	return a.sub
 }
 
-func (a *App) hasCatalog() bool { return a.Catalog != nil && a.catID() != "" }
+func (a *App) hasCatalog() bool { return a.Catalog != nil && a.sub != "" }
 
 // itemLabel é o texto da linha na lista.
 func (a *App) itemLabel(it app.Item) string {

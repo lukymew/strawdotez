@@ -1,0 +1,86 @@
+package ui
+
+import (
+	"testing"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
+
+type fakeRepo struct{}
+
+func (fakeRepo) list() ([]app.File, error) {
+	return []app.File{{Path: ".bashrc", Note: "M"}, {Path: ".config/nvim/init.lua", Note: "A"}}, nil
+}
+func (f fakeRepo) Status() ([]app.File, error)        { return f.list() }
+func (f fakeRepo) Managed() ([]app.File, error)       { return f.list() }
+func (f fakeRepo) Source() ([]app.File, error)        { return f.list() }
+func (fakeRepo) Diff(string) (string, error)          { return "+novo\x1b]52;roubo\x07\n-velho", nil }
+func (fakeRepo) Content(string) (string, error)       { return "conteudo", nil }
+func (fakeRepo) SourceContent(string) (string, error) { return "fonte", nil }
+
+func TestAbasDeArquivos(t *testing.T) {
+	a := newApp(46, 40)
+	a.Repo = fakeRepo{}
+	a.activate("status")
+	tapOn(t, a, "~/.bashrc")
+	if a.files.text[0] != "+novo]52;roubo" {
+		t.Fatalf("controles do terminal não podem passar: %q", a.files.text[0])
+	}
+	a.Update(Key{Kind: KEsc})
+	if a.files.open != "" || a.ID() != "status" {
+		t.Fatal("Esc fecha o detalhe")
+	}
+	a.activate("managed")
+	tapOn(t, a, "~/.config/nvim")
+	tapOn(t, a, "init.lua")
+	if a.files.text[0] != "conteudo" {
+		t.Fatal("conteúdo")
+	}
+	tapOn(t, a, "Voltar")
+	tapOn(t, a, "Voltar")
+	if a.ID() != "managed" || a.files.folder != "" {
+		t.Fatal("Voltar sobe um passo de cada vez")
+	}
+	a.activate("sync")
+	tapOn(t, a, "~/.bashrc")
+	a.D.Msg["menu_apply"], a.D.Msg["confirm_btn"] = "Aplicar", "Confirmar?"
+	if tapOn(t, a, "Aplicar") != ActNone {
+		t.Fatal("aplicar pede o 2º toque")
+	}
+	if tapOn(t, a, "Confirmar?") != ActRun || len(a.Run.Files) != 1 || a.Run.Files[0] != ".bashrc" {
+		t.Fatalf("aplica só os marcados: %+v", a.Run)
+	}
+}
+
+func TestProjetos(t *testing.T) {
+	a := newApp(46, 40)
+	a.activate("store")
+	tapOn(t, a, "Projetos")
+	tapOn(t, a, "chezmoi-tui")
+	a.D.Msg["confirm_yes"] = "Confirmar"
+	if tapOn(t, a, "Confirmar") != ActRun || a.Run.Clone != "https://github.com/tetsuya-dev-jp/chezmoi-tui" {
+		t.Fatalf("%+v", a.Run)
+	}
+	for _, r := range "https://github.com/a/q" {
+		if a.Update(Key{Kind: KRune, R: r}) != ActNone {
+			t.Fatal("digitar não pode sair do menu")
+		}
+	}
+	a.shop.cursor = 99
+	a.Update(Key{Kind: KEnter})
+	if a.shop.clone != "https://github.com/a/q" {
+		t.Fatal(a.shop.clone)
+	}
+}
+
+func TestPreviaDePacotes(t *testing.T) {
+	a := newApp(46, 40)
+	a.activate("store")
+	a.Update(Key{Kind: KSpace})
+	if a.Update(Key{Kind: KEnter}) != ActNone || !a.shop.preview {
+		t.Fatal("Enter mostra a prévia antes de instalar")
+	}
+	if a.Update(Key{Kind: KEnter}) != ActInstall {
+		t.Fatal("2º Enter instala")
+	}
+}

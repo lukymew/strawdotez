@@ -25,6 +25,7 @@ type AppHooks struct {
 	Apply   func(key, value string) error
 	Reload  func() (*data.Data, error)
 	Catalog Catalog
+	Repo    Repo
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
 	Exec func(app.Choice) error
 }
@@ -33,16 +34,17 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, Catalog: h.Catalog}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, Catalog: h.Catalog}
+	a.Resize(w, rows)
 	if h.Hooks != nil {
-		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
+		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }
 	}
 	var pause func() bool
 	var paused *Model
 	for {
 		act, err := loop(fd,
 			func(w, h int) bool {
-				if w == a.W && h == a.H {
+				if sw, sh := a.screen(); w == sw && h == sh {
 					return false
 				}
 				a.Resize(w, h)
@@ -51,7 +53,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			a.View,
 			a.Update,
 			func() bool {
-				if !a.inTools() {
+				if !a.inTools() { // só a Loja tem campo de texto
 					return true
 				}
 				if paused != a.Tools {
@@ -102,12 +104,12 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 				d, a.D = nd, nd
 			}
 			a.Tools = nil // pode ter instalado algo
-			a.show(a.Tab)
+			a.reload()
 		case ActOpen:
 			if err := h.Open(a.Open); err != nil {
 				fmt.Fprintln(os.Stderr, "straw:", err)
 			}
-			a.show(a.Tab) // continua na aba de onde saiu
+			a.reload() // continua na tela de onde saiu
 			if nd, err := h.Reload(); err == nil {
 				d, a.D = nd, nd // atualizar e aplicar podem trocar os textos
 			}

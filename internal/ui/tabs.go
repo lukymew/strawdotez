@@ -8,22 +8,21 @@ type appTab struct {
 	ID, Key string
 }
 
-// appTabs são as abas do menu: "tools" são os comandos do straw e "store", os pacotes.
+// appTabs são as abas do menu, na ordem do protótipo.
 var appTabs = []appTab{
-	{"home", "tab_home"}, {"tools", "tab_tools"}, {"store", "tab_store"},
-	{"profiles", "tab_profiles"}, {"scripts", "tab_scripts"}, {"config", "tab_config"},
+	{"home", "tab_home"}, {"status", "tab_status"}, {"managed", "tab_managed"}, {"source", "tab_source"},
+	{"store", "tab_store"}, {"sync", "tab_sync"}, {"tools", "tab_tools"}, {"config", "tab_config"},
 	{"backup", "tab_backup"}, {"more", "tab_more"},
 }
 
-var tabIcons = map[string]string{"home": "🏠", "tools": "🔨", "store": "📦", "profiles": "🎭",
-
-	"scripts": "📜", "config": "🔧", "backup": "💾", "more": "💬"}
+var tabIcons = map[string]string{"home": "🏠", "status": "◉", "managed": "📁", "source": "▦",
+	"store": "📦", "sync": "🔄", "tools": "🔨", "config": "🔧", "backup": "💾", "more": "…"}
 
 // titleBar: a barra de cima do protótipo, quando há altura.
 func (a *App) titleBar() bool { return a.H >= 24 && a.W >= 30 }
 
 // tallTabs: abas com ícone em cima do nome.
-func (a *App) tallTabs() bool { return !a.Th.Plain && a.boxedTabs() && a.H >= 36 }
+func (a *App) tallTabs() bool { return !a.Th.Plain && a.boxedTabs() && a.H >= 30 }
 
 // barRows distribui as abas em linhas: blocos iguais quando a largura deixa.
 func (a *App) barRows() [][]int {
@@ -75,13 +74,13 @@ func (a *App) boxedTabs() bool {
 func (a *App) barHeight() int {
 	n := len(a.barRows()) + 1
 	if a.boxedTabs() {
-		n = 3 * len(a.barRows())
+		n = 3*len(a.barRows()) + 1
 	}
 	if a.tallTabs() {
 		n += len(a.barRows())
 	}
 	if a.titleBar() {
-		n++
+		n += 2
 	}
 	return n
 }
@@ -92,13 +91,17 @@ func (a *App) tabBar() []string {
 	cw := a.cellWidth()
 	if a.titleBar() {
 		lines = append(lines, " "+a.Th.c("31", "●")+" "+a.Th.c("33", "●")+" "+a.Th.c("32", "●")+
-			a.Th.c("2", center("strawdotez — ~", a.W-8)))
+			a.Th.c("2", center("strawdotez — "+a.screenName(), a.W-8)), rule)
 	}
 	for _, row := range a.barRows() {
 		if a.boxedTabs() {
 			boxes := make([]string, 3)
 			if a.tallTabs() {
 				boxes = make([]string, 4)
+			}
+			margin := max(a.W-(a.W/cw)*cw, 0) / 2
+			for l := range boxes {
+				boxes[l] = strings.Repeat(" ", margin)
 			}
 			for n, i := range row {
 				border, text := "90", "2"
@@ -112,7 +115,7 @@ func (a *App) tabBar() []string {
 				body = append(body, a.Th.c(text, center(a.D.M(appTabs[i].Key), cw-2)))
 				for l, s := range a.Th.bubble(cw, border, body) {
 					boxes[l] += s
-					a.zones = append(a.zones, zone{n * cw, (n + 1) * cw, len(lines) + l, appTabs[i].ID})
+					a.zones = append(a.zones, zone{margin + n*cw, margin + (n+1)*cw, len(lines) + l, appTabs[i].ID})
 				}
 			}
 			lines = append(lines, boxes...)
@@ -134,8 +137,6 @@ func (a *App) tabBar() []string {
 		}
 		lines = append(lines, line)
 	}
-	if !a.boxedTabs() {
-		lines = append(lines, a.Th.c("90", strings.Repeat("─", a.W)))
-	}
+	lines = append(lines, rule)
 	return lines
 }
