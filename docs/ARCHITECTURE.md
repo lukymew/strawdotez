@@ -41,15 +41,9 @@ strawdotez/
 ├── cmd/
 │   └── straw/                      # binário único (substitui o straw-ui)
 ├── internal/
-│   ├── config/                     # shell, fonte, tema, prompt, idioma
-│   ├── store/                      # catálogo de addons (projeto, meus, criar)
-│   ├── profiles/                   # perfis (projeto, meus, criar)
-│   ├── scripts/                    # scripts (projeto, meus, criar)
-│   ├── tools/                      # busca e instalação de ferramentas
-│   ├── doctor/                     # diagnóstico
-│   ├── update/                     # atualização e aviso de versão
-│   ├── ui/                         # telas, tema visual, navegação
-│   └── proc/                       # execução de processos (já existe)
+│   ├── ui/                         # telas, toque, teclado e navegação
+│   ├── app/                        # ações: aplicar, backup, extras, config, perfis
+│   └── system/                     # chezmoi, pacotes e arquivos (usa o proc)
 ├── scripts/                        # só para quem desenvolve (checagens, bench)
 ├── tests/                          # bats do fallback em bash
 ├── dot_* private_dot_* ...         # arquivos do chezmoi, na raiz
@@ -57,9 +51,26 @@ strawdotez/
 └── .github/workflows/
 ```
 
+### Camadas
+
+`ui` chama `app`, e só `app` chama `system`. A tela nunca roda um comando nem escreve um arquivo direto.
+
+Regras:
+
+- **Uma porta para escrever.** Toda mudança passa por uma função de `app` que checa o modo somente leitura, exige a confirmação e cria o backup.
+- **A interface não reimplementa o chezmoi.** Ela chama `diff`, `apply` e `update`.
+- **Programas rodam só pelo `proc`,** que evita o `faccessat2`, bloqueado em alguns Androids.
+- **Sem dependências externas.**
+- **Testes com um sistema falso,** sem tocar no aparelho.
+- **Sem loop de atualização:** redesenhar só quando algo muda.
+
+Os pacotes atuais (`pm`, `proc`, `data`, `doctor`, `tools`, `cli`) continuam onde estão. `app` e `system` nascem junto com o backup, e o resto migra aos poucos.
+
 ### Dados do `straw`
 
-Hoje: `fonts.yaml`, `themes.yaml`, `addons.yaml` e `i18n.yaml` ficam em `.chezmoidata/` porque os templates também usam. Eles continuam lá enquanto os templates precisarem. Quando o Go ler os mesmos arquivos (por exemplo, embutidos no binário com `go:embed`), existe uma única fonte de verdade.
+A fonte é única: `.chezmoidata/`. O chezmoi gera o `straw.json`, e o Go lê esse arquivo. Não usamos `go:embed` para os YAML, porque a biblioteca padrão do Go não lê YAML.
+
+O `straw.json` leva um número de versão do formato. Se o binário encontrar uma versão que não entende, avisa e pede para atualizar, em vez de ler errado.
 
 ### O fallback em bash
 
@@ -72,19 +83,22 @@ Hoje: `fonts.yaml`, `themes.yaml`, `addons.yaml` e `i18n.yaml` ficam em `.chezmo
 ### Interface (UI)
 
 - Uma coluna só, itens grandes, fáceis de tocar.
-- Tela inicial com os itens do menu atual: Tools, Perfis, Store, Scripts, Configurações.
+- Telas e fases em `docs/prototipo/ROADMAP-interface.md`. Os addons aparecem como "Extras do shell", dentro de Config.
+- Toque e teclado. Um painel em tela estreita, dois em tela larga.
 - O botão de voltar fica sempre no mesmo lugar.
 - Prévia antes de aplicar: tema e fonte no `config`, e "o que vai mudar" (`chezmoi diff`) em linguagem simples.
-- Cores e ícones seguem o tema escolhido; emoji só nos títulos de grupo, como hoje.
+- Cores e ícones seguem o tema escolhido; emojis desligados por padrão, com opção de ligar.
 
 ## Ordem da migração
 
 Cada etapa só termina com os testes verdes e uma release.
 
+As etapas 1 e 2 estão feitas. Para o que vem depois, a prioridade é a das fases em `docs/prototipo/ROADMAP-interface.md` (primeiro toque, aplicar e backup); os itens 3 a 6 abaixo seguem valendo como lista do que migrar.
+
 1. **Este documento** e a reorganização da documentação em `docs/`.
 2. **Esqueleto** `cmd/straw` com a tela inicial e o mesmo menu de hoje. O bash chama o binário se ele existir.
 3. **`config`** com prévia de tema e fonte. Medir o tempo contra o bash, com o mesmo teste nos dois.
-4. **Store, Scripts e Perfis**, um por vez, cada um com Meus e Criar.
+4. **Extras, Scripts e Perfis**, um por vez, cada um com Meus e Criar.
 5. **`update` e `doctor`** passam a ser subcomandos do mesmo binário; o `straw-ui` é aposentado.
 6. **Alpine**: com o binário único, o bash deixa de ser requisito.
 
@@ -98,5 +112,5 @@ Cada etapa só termina com os testes verdes e uma release.
 ## Decisões (2026-11-30)
 
 - **Documentação em `docs/`:** ROADMAP, SECURITY, CONTRIBUTING e CHECKLIST saem da raiz. A raiz fica com README (pt e en), LICENSE, CHANGELOG e `install.sh`. Ao mover, atualizar os links nos README e no CLAUDE.md, e conferir se algum script de CI aponta para esses arquivos.
-- **Dados embutidos no binário:** os dados de temas, fontes e addons entram com `go:embed`, então o `straw` funciona sozinho, sem depender do chezmoi. A origem continua sendo `.chezmoidata/`, para existir uma única fonte de verdade.
+- **Dados lidos do `straw.json`** (revisto em 2026-12-22): substitui a ideia de embutir os dados com `go:embed`. A origem continua sendo `.chezmoidata/`.
 - **Nome do binário: `straw`.** O binário em Go passa a se chamar `straw` desde o começo (o asset da release vira `straw-linux-<arch>`). Como o script bash também se chama `straw`, o ponto de instalação do binário precisa ser outro durante a transição (por exemplo `~/.local/share/strawdotez/bin/straw`), e o script bash chama esse caminho. Isso se resolve na etapa 2.
