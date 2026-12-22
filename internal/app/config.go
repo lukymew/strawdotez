@@ -212,3 +212,19 @@ func SetEmoji(home string, on bool) error {
 	}
 	return os.WriteFile(emojiFile(home), nil, 0o644)
 }
+
+func themeFile(home string) string { return filepath.Join(home, ".config", "strawdotez", "theme") }
+
+// MenuTheme é o tema das telas do straw ("" = cores do terminal).
+func MenuTheme(home string) string {
+	b, _ := os.ReadFile(themeFile(home))
+	return strings.TrimSpace(string(b))
+}
+
+// SetMenuTheme grava o tema das telas. Não mexe nas cores do terminal.
+func SetMenuTheme(home, id string) error {
+	if err := os.MkdirAll(filepath.Dir(themeFile(home)), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(themeFile(home), []byte(id+"\n"), 0o644)
+}

@@ -9,13 +9,17 @@ import (
 
 // Theme controla cores e emojis.
 type Theme struct {
-	Color bool
-	Plain bool // sem emojis
+	Color   bool
+	Plain   bool // sem emojis
+	Palette Palette
 }
 
 func (t Theme) c(code, s string) string {
 	if !t.Color {
 		return s
+	}
+	if alt, ok := t.Palette.colors[code]; ok {
+		code = alt
 	}
 	return "\x1b[" + code + "m" + s + "\x1b[0m"
 }

@@ -59,6 +59,12 @@ func Plain() bool {
 	return os.Getenv("STRAW_PLAIN") == "1" || !app.Emoji(h)
 }
 
+// Palette é o tema escolhido para as telas.
+func Palette() ui.Palette {
+	h, _ := os.UserHomeDir()
+	return ui.PaletteByID(app.MenuTheme(h))
+}
+
 // Hooks liga a tela de ferramentas ao gerenciador de pacotes do ambiente.
 func Hooks(env string) ui.Hooks {
 	return ui.Hooks{
@@ -97,7 +103,7 @@ func RunTools(prog string, args []string) int {
 		return 0
 	}
 	if os.Getenv("STRAW_UI_SIMPLE") != "1" && env.Key != "" {
-		th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: plain}
+		th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: plain, Palette: Palette()}
 		return ui.Run(d, all, th, Hooks(env.Key))
 	}
 	show("")

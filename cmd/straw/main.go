@@ -136,7 +136,7 @@ func home() int {
 	if os.Getenv("STRAW_UI_SIMPLE") == "1" {
 		return simple(d, env.Name, true)
 	}
-	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain()}
+	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain(), Palette: cli.Palette()}
 	info := ui.AppInfo{Env: env.Name}
 	info.GitName, info.GitEmail = gitUser()
 	hooks := ui.AppHooks{Open: func(id string) error { return open(d, id) }, Backups: backups()}
@@ -151,6 +151,7 @@ func home() int {
 	}
 	hooks.Config, hooks.Apply = cfg, cfg.Apply
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
+	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	hooks.Reload = func() (*data.Data, error) { return data.Load(data.DefaultPath()) }
 	return ui.RunApp(d, info, th, hooks)
 }

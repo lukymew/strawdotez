@@ -24,7 +24,14 @@ func TestAbaConfig(t *testing.T) {
 			"cfg_apply": "Aplicar: %s", "cfg_on": "ligado", "cfg_off": "desligado"} {
 			a.D.Msg[k] = v
 		}
+		a.D.Msg["cfg_menu_theme"] = "Tema do menu"
+		theme := ""
+		a.SetTheme = func(id string) error { theme = id; return nil }
 		tapOn(t, a, "Config")
+		tapOn(t, a, "Tema do menu: Terminal")
+		if theme != "dracula" || a.Th.Palette.ID != "dracula" {
+			t.Fatal("o toque deveria trocar o tema:", theme)
+		}
 		tapOn(t, a, "Emojis: desligado")
 		if !on || a.Th.Plain {
 			t.Fatal("deveria ligar os emojis")

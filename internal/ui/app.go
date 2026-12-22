@@ -64,6 +64,7 @@ type App struct {
 	Config     Settings // nil: a aba Config abre o menu antigo
 	cfg        configPane
 	SetEmoji   func(on bool) error
+	SetTheme   func(id string) error
 	Key, Value string // o que aplicar (quando Update devolve ActApply)
 	zones      []zone
 }
@@ -417,6 +418,7 @@ type AppHooks struct {
 	Backups  Backups
 	Config   Settings
 	SetEmoji func(on bool) error
+	SetTheme func(id string) error
 	// Apply aplica uma opção (mostra a saída); Reload relê os textos depois.
 	Apply  func(key, value string) error
 	Reload func() (*data.Data, error)
@@ -426,7 +428,7 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji}
+	a := &App{D: d, Th: th, Info: info, W: w, H: rows, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme}
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.toolsWidth(), a.bodyHeight()) }
 	}

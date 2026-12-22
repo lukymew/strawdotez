@@ -46,7 +46,8 @@ func (a *App) configItems() []string {
 		if !a.Th.Plain {
 			state = a.D.M("cfg_on")
 		}
-		return append(out, a.D.M("cfg_emoji")+": "+state, a.D.M("cfg_more"))
+		theme := a.D.M("cfg_menu_theme") + ": " + PaletteByID(a.Th.Palette.ID).Name
+		return append(out, theme, a.D.M("cfg_emoji")+": "+state, a.D.M("cfg_more"))
 	}
 	out = []string{"[ " + a.D.M("ui_back") + " ]"}
 	for i, o := range a.Config.Options(p.key) {
@@ -71,7 +72,12 @@ func (a *App) chooseConfig(i int) Action {
 		switch {
 		case i < len(keys):
 			p.key, p.cursor, p.confirm = keys[i], 0, 0
-		case i == len(keys): // emojis: vale na hora
+		case i == len(keys): // tema do menu: cada toque passa para o próximo
+			next := PaletteByID(a.Th.Palette.ID).next()
+			if a.SetTheme != nil && a.SetTheme(next.ID) == nil {
+				a.Th.Palette = next
+			}
+		case i == len(keys)+1: // emojis: vale na hora
 			if a.SetEmoji != nil && a.SetEmoji(a.Th.Plain) == nil {
 				a.Th.Plain = !a.Th.Plain
 			}
