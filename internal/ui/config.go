@@ -237,12 +237,17 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 	if !a.cfg.closed[g.id] {
 		inner := w - 4
 		half := inner / 2
-		fits := func(c cfgCell) bool { return !g.wide && cells(a.Th.label(c.text)) <= half-4 }
+		fits := func(c cfgCell) bool { return !g.wide && !hasArrows(c.id) && cells(a.Th.label(c.text)) <= half-4 }
 		for i := 0; i < len(g.cells); i++ {
 			c := g.cells[i]
 			if i+1 < len(g.cells) && fits(c) && fits(g.cells[i+1]) {
 				add(g.cells[i:i+2], []int{half, inner - half})
 				i++
+				continue
+			}
+			if hasArrows(c.id) { // setas para voltar e avançar nos temas
+				const side = 5
+				add([]cfgCell{{"prev:" + c.id, "‹", "37"}, c, {"next:" + c.id, "›", "37"}}, []int{side, inner - 2*side, side})
 				continue
 			}
 			add(g.cells[i:i+1], []int{inner})
@@ -293,9 +298,18 @@ func (a *App) enterButton(p *page, top int) []string {
 	return append(lines, prefix(a.Th.box(w, "", "36", "1;36", center("⏎ Enter", w-4)))...)
 }
 
+// hasArrows diz se a opção tem setas de voltar e avançar.
+func hasArrows(id string) bool { return id == "key:theme" || id == "menutheme" }
+
 // configTap trata o toque (ou Enter) num item da tela.
 func (a *App) configTap(id string) Action {
 	p := &a.cfg
+	step := 1
+	if target, ok := strings.CutPrefix(id, "prev:"); ok {
+		id, step = target, -1
+	} else if target, ok := strings.CutPrefix(id, "next:"); ok {
+		id = target // o destaque fica na opção, não na seta
+	}
 	for i, other := range a.configIDs() {
 		if other == id {
 			p.cursor = i
@@ -309,9 +323,12 @@ func (a *App) configTap(id string) Action {
 		}
 		p.closed[arg] = !p.closed[arg]
 	case "key":
-		a.cycle(arg)
+		a.cycle(arg, step)
 	case "menutheme": // vale na hora
 		next := PaletteByID(a.Th.Palette.ID).next()
+		if step < 0 {
+			next = PaletteByID(a.Th.Palette.ID).prev()
+		}
 		if a.SetTheme != nil && a.SetTheme(next.ID) == nil {
 			a.Th.Palette = next
 		}
@@ -354,8 +371,8 @@ func (a *App) configTap(id string) Action {
 	return ActNone
 }
 
-// cycle escolhe o próximo valor da opção; voltar ao gravado desfaz a escolha.
-func (a *App) cycle(key string) {
+// cycle anda step valores na opção (1 avança, -1 volta); voltar ao gravado desfaz a escolha.
+func (a *App) cycle(key string, step int) {
 	opts := a.options(key)
 	if len(opts) == 0 {
 		return
@@ -364,7 +381,7 @@ func (a *App) cycle(key string) {
 	next := 0
 	for i, o := range opts {
 		if o.Value == current {
-			next = (i + 1) % len(opts)
+			next = (i + step + len(opts)) % len(opts)
 		}
 	}
 	if opts[next].Value == a.setting(key) {
