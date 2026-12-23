@@ -7,6 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - Store, Packages: the Clear button is now Unmark all.
+- Config on wide screens (tablet): the boxes stay in a narrower column in the middle.
 
 ## [1.11.0] - 2026-12-23
 

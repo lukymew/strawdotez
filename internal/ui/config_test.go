@@ -134,3 +134,23 @@ func (l *logoCfg) LogoText(name string) string { return "desenho de " + name }
 func (l *logoCfg) OwnLogo(name string) bool    { return name == "meu-1" }
 
 func (l *logoCfg) Keys() []string { return []string{"lang", "logo"} }
+
+func TestConfigEmTelaLarga(t *testing.T) {
+	a := newApp(120, 40)
+	a.Config = &fakeCfg{"pt"}
+	a.activate("config")
+	lines := strings.Split(a.View(), "\n")
+	found := false
+	for _, l := range lines {
+		if i := strings.Index(l, "╭"); i >= 0 && cells(l[:i]) >= 30 {
+			found = true
+			if cells(strings.TrimRight(l, " ")) > 30+configWidth {
+				t.Fatalf("caixa larga demais: %q", l)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("as caixas deveriam ficar no meio:\n%s", a.View())
+	}
+	tapOn(t, a, "cfg_b_lang")
+}
