@@ -216,6 +216,8 @@ func home() int {
 	hooks.StoreView = app.StoreView(homeDir())
 	hooks.Stats = app.Stats(homeDir())
 	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
+	hooks.Prefetch = app.Prefetch(homeDir())
+	hooks.SetPrefetch = func(on bool) error { return app.SetPrefetch(homeDir(), on) }
 	hooks.SwipeScroll = app.SwipeScroll(homeDir())
 	hooks.SetSwipeScroll = func(areas map[string]bool) error { return app.SetSwipeScroll(homeDir(), areas) }
 	hooks.SetView = func(v string) error { return app.SetStoreView(homeDir(), v) }

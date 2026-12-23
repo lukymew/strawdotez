@@ -118,8 +118,13 @@ func (a *App) configGroups() []cfgGroup {
 	if a.Stats {
 		stats = a.D.M("cfg_on")
 	}
+	prefetch := a.D.M("cfg_off")
+	if a.Prefetch {
+		prefetch = a.D.M("cfg_on")
+	}
 	out = append(out, cfgGroup{id: "advanced", title: "⚙ " + a.D.M("cfg_group_advanced"), cells: []cfgCell{
 		{"stats", "📊 " + a.D.M("cfg_b_stats") + ": " + stats, "37"},
+		{"prefetch", "⏳ " + a.D.M("cfg_b_prefetch") + ": " + prefetch, "37"},
 	}})
 	if len(a.cfg.addons) > 0 {
 		out = append(out, a.addonGroup())
@@ -338,6 +343,14 @@ func (a *App) configTap(id string) Action {
 		}
 	case "swipe":
 		a.toggleSwipe(arg)
+	case "stats": // vale na hora
+		if a.SetStats != nil && a.SetStats(!a.Stats) == nil {
+			a.Stats = !a.Stats
+		}
+	case "prefetch": // vale na próxima abertura
+		if a.SetPrefetch != nil && a.SetPrefetch(!a.Prefetch) == nil {
+			a.Prefetch = !a.Prefetch
+		}
 	case "logoedit":
 		a.Open = "logo-edit"
 		return ActOpen

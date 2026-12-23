@@ -34,6 +34,8 @@ type AppHooks struct {
 	// StoreView é a escolha gravada para a Loja; SetView grava a nova.
 	Stats          bool
 	SetStats       func(on bool) error
+	Prefetch       bool
+	SetPrefetch    func(on bool) error
 	SwipeScroll    map[string]bool
 	SetSwipeScroll func(areas map[string]bool) error
 	StoreView      string
@@ -44,8 +46,11 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, Stats: h.Stats, SetStats: h.SetStats, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, Stats: h.Stats, SetStats: h.SetStats, Prefetch: h.Prefetch, SetPrefetch: h.SetPrefetch, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
 	a.Resize(w, rows)
+	if a.Prefetch {
+		a.prefetchStatus()
+	}
 	if h.Hooks != nil {
 		a.InstalledAll = h.Hooks.InstalledAll
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }
@@ -77,6 +82,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
 		}
+		a.dropPrefetch()
 		switch act {
 		case ActInstall:
 			pk := a.Tools.MarkedList()

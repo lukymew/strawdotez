@@ -27,7 +27,7 @@ Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada 
 
 Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. No **Backup**, **Ver arquivos** lista o que cada cópia guarda, com o tamanho e as linhas de cada arquivo.
 
-Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir.
+Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir. **Carregar antes** (também desligado) consulta o Status em segundo plano assim que o menu abre; vale na próxima abertura.
 
 - **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
 - **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).

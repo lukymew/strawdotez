@@ -271,6 +271,12 @@ func Stats(home string) bool { return flag(home, "stats") }
 // SetStats liga ou desliga os indicadores.
 func SetStats(home string, on bool) error { return setFlag(home, "stats", on) }
 
+// Prefetch diz se o menu já consulta o Status em segundo plano ao abrir.
+func Prefetch(home string) bool { return flag(home, "prefetch") }
+
+// SetPrefetch liga ou desliga a consulta adiantada.
+func SetPrefetch(home string, on bool) error { return setFlag(home, "prefetch", on) }
+
 func storeViewFile(home string) string { return flagFile(home, "store-view") }
 
 // StoreView é o jeito de mostrar a Loja ("" = lista).

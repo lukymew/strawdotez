@@ -61,6 +61,9 @@ type App struct {
 	free           bool                                // o dedo rolou: a página não segue o cursor
 	reserve        int                                 // linhas guardadas embaixo da página (botão fixo)
 	Run            app.Choice                          // o que executar (quando Update devolve ActRun)
+	Prefetch       bool                                // consultar o Status em segundo plano ao abrir
+	SetPrefetch    func(on bool) error                 // grava a escolha
+	prefetched     chan statusResult                   // consulta em andamento ou pronta
 	InstalledAll   func(pkgs []string) map[string]bool // quais pacotes já estão instalados
 	Stats          bool                                // indicadores no rodapé
 	SetStats       func(on bool) error                 // grava a escolha
@@ -119,6 +122,9 @@ func (a *App) show(i int) {
 		a.cfg = configPane{closed: map[string]bool{"swipe": true}} // longo: abre só quando pedem
 	} else {
 		delete(a.lists, a.ID()) // tocar de novo na aba relê
+		if a.ID() == "status" {
+			a.dropPrefetch()
+		}
 	}
 	a.opened = time.Now()
 	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
