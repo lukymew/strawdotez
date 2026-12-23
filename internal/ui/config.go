@@ -105,6 +105,11 @@ func (a *App) configGroups() []cfgGroup {
 	}
 	view := a.D.M(storeViews[a.storeView()].key)
 	look.cells = append(look.cells, cfgCell{"storeview", "📦 " + a.D.M("cfg_b_store") + ": " + view, "37"})
+	swipe := a.D.M("cfg_swipe_select")
+	if a.SwipeScroll {
+		swipe = a.D.M("cfg_swipe_scroll")
+	}
+	look.cells = append(look.cells, cfgCell{"swipe", "👆 " + a.D.M("cfg_b_swipe") + ": " + swipe, "37"})
 	extras := cfgGroup{id: "extras", title: "🔧 " + a.D.M("cfg_group_extras"), cells: []cfgCell{
 		{"emoji", "🔣 " + a.D.M("cfg_emoji") + ": " + state, "37"},
 		{"more", "👤 " + a.D.M("cfg_b_more"), "37"},
@@ -207,6 +212,21 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 		head.zones = append(head.zones, zone{1, 1 + w, y, "cfg:group:" + g.id})
 	}
 	p.add(head)
+	var preview []string
+	if g.id == "look" && !a.cfg.closed[g.id] {
+		preview = a.previewBlock(w)
+	}
+	// a prévia vem logo abaixo do botão do tema (e aparece junto quando ele está destacado)
+	add := func(cells []cfgCell, widths []int) {
+		row := a.configRow(cells, widths, focused, "│")
+		for _, c := range cells {
+			if c.id == "key:theme" {
+				row.lines = append(row.lines, preview...)
+				preview = nil
+			}
+		}
+		p.add(row)
+	}
 	if !a.cfg.closed[g.id] {
 		inner := w - 4
 		half := inner / 2
@@ -214,16 +234,14 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 		for i := 0; i < len(g.cells); i++ {
 			c := g.cells[i]
 			if i+1 < len(g.cells) && fits(c) && fits(g.cells[i+1]) {
-				p.add(a.configRow(g.cells[i:i+2], []int{half, inner - half}, focused, "│"))
+				add(g.cells[i:i+2], []int{half, inner - half})
 				i++
 				continue
 			}
-			p.add(a.configRow(g.cells[i:i+1], []int{inner}, focused, "│"))
+			add(g.cells[i:i+1], []int{inner})
 		}
-		if g.id == "look" {
-			if preview := a.previewBlock(w); preview != nil {
-				p.add(block{lines: preview})
-			}
+		if preview != nil { // sem botão de tema, fica no fim do grupo
+			p.add(block{lines: preview})
 		}
 	}
 	p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
@@ -251,7 +269,7 @@ func (a *App) viewConfig(top int) []string {
 // enterButton mostra a página com um botão Enter fixo embaixo, para escolher a opção
 // destacada sem subir o dedo. Em tela baixa o botão não entra.
 func (a *App) enterButton(p *page, top int) []string {
-	if a.H < 16 {
+	if a.H < 16 || a.SwipeScroll { // rolando livre, o destaque pode estar fora da tela
 		return a.window(p, top)
 	}
 	const height = 3
@@ -298,6 +316,10 @@ func (a *App) configTap(id string) Action {
 		next := storeViews[(a.storeView()+1)%len(storeViews)].id
 		if a.SetView != nil && a.SetView(next) == nil {
 			a.StoreView = next
+		}
+	case "swipe": // vale na hora
+		if a.SetSwipeScroll != nil && a.SetSwipeScroll(!a.SwipeScroll) == nil {
+			a.SwipeScroll = !a.SwipeScroll
 		}
 	case "logoedit":
 		a.Open = "logo-edit"

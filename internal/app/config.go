@@ -235,6 +235,12 @@ func Emoji(home string) bool { return flag(home, "emoji") }
 // SetEmoji liga ou desliga os emojis das telas em Go.
 func SetEmoji(home string, on bool) error { return setFlag(home, "emoji", on) }
 
+// SwipeScroll diz se arrastar o dedo só rola a tela, em vez de mover a seleção.
+func SwipeScroll(home string) bool { return flag(home, "swipe-scroll") }
+
+// SetSwipeScroll grava o que o arrastar faz nas telas em Go.
+func SetSwipeScroll(home string, on bool) error { return setFlag(home, "swipe-scroll", on) }
+
 func storeViewFile(home string) string { return flagFile(home, "store-view") }
 
 // StoreView é o jeito de mostrar a Loja ("" = lista).

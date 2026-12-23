@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-// Prévia do tema do Termux que está valendo, como no protótipo: um prompt de exemplo
-// e as cores, sobre o fundo do tema.
+// Prévia do tema do Termux que está valendo, como no protótipo: comandos de exemplo
+// e as 16 cores, sobre o fundo do tema.
 
 // rgbCode converte "#rrggbb" no código de cor (38 = letra, 48 = fundo).
 func rgbCode(kind, hex string) string {
@@ -28,27 +28,50 @@ func (a *App) previewBlock(w int) []string {
 		return nil
 	}
 	inner := w - 8
-	part := func(color, s string) string {
-		if code := rgbCode("38", colors[color]); code != "" {
-			return a.Th.c(code+";"+bg, s)
+	type piece struct{ color, text string }
+	var body []string
+	// line pinta os pedaços sobre o fundo do tema, cortando no que couber
+	line := func(pieces ...piece) {
+		out, used := "", 0
+		for _, p := range pieces {
+			if inner <= used {
+				break
+			}
+			text := p.text
+			if cells(text) > inner-used { // o clip tira espaços das pontas: só quando precisa
+				text = clip(text, inner-used)
+			}
+			code := rgbCode("38", colors[p.color])
+			if code == "" {
+				code = fg
+			}
+			out += a.Th.c(code+";"+bg, text)
+			used += cells(text)
 		}
-		return a.Th.c(fg+";"+bg, s)
+		body = append(body, out+a.Th.c(bg, strings.Repeat(" ", max(inner-used, 0))))
 	}
-	pad := func(s string, used int) string {
-		return s + a.Th.c(bg, strings.Repeat(" ", max(inner-used, 0)))
+	prompt := func(command string) {
+		line(piece{"color2", "straw"}, piece{"color4", " ~"}, piece{"color3", " $ "}, piece{"foreground", command})
 	}
-	sample := clip("straw ~ $ echo \"olá\"", inner)
-	line := part("color1", sample)
-	if len(sample) > len("straw ~ $ ") {
-		line = part("color2", "straw") + part("color4", " ~") + part("color3", " $") + part("foreground", sample[len("straw ~ $"):])
+	prompt("ls")
+	line(piece{"color4", "docs/  "}, piece{"color2", "menu.sh  "}, piece{"color1", "bkp.zip  "}, piece{"foreground", "nota.txt"})
+	prompt("git status")
+	line(piece{"color1", "  M .zshrc  "}, piece{"color2", "A .vimrc  "}, piece{"color3", "? tmp"})
+	prompt("echo \"olá\"")
+	line(piece{"foreground", "olá "}, piece{"color5", "123 "}, piece{"color6", "https://termux.dev"})
+	line()
+	for _, first := range []int{0, 8} { // as 16 cores: normais e fortes
+		var blocks []piece
+		for i := first; i < first+8; i++ {
+			blocks = append(blocks, piece{"color" + strconv.Itoa(i), "███"})
+		}
+		line(blocks...)
 	}
-	blocks, used := "", 0
-	for i := 1; i <= 7 && used+3 <= inner; i++ {
-		blocks += part("color"+strconv.Itoa(i), "██") + a.Th.c(bg, " ")
-		used += 3
+	title := "👀 " + a.D.M("cfg_preview")
+	if name := a.setting("theme"); name != "" {
+		title += " · " + a.value("theme", name)
 	}
-	out := a.Th.frameBox(w-4, a.Th.label("👀 "+a.D.M("cfg_preview")), "90",
-		[]string{pad(line, cells(sample)), pad(blocks, used)})
+	out := a.Th.frameBox(w-4, a.Th.label(title), "90", body)
 	side := a.Th.c("90", "│")
 	for i := range out {
 		out[i] = " " + side + " " + out[i] + " " + side

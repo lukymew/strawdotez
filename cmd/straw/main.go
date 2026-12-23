@@ -213,6 +213,8 @@ func home() int {
 	hooks.Config, hooks.Apply, hooks.Colors = cfg, cfg.Apply, cfg.Colors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.StoreView = app.StoreView(homeDir())
+	hooks.SwipeScroll = app.SwipeScroll(homeDir())
+	hooks.SetSwipeScroll = func(on bool) error { return app.SetSwipeScroll(homeDir(), on) }
 	hooks.SetView = func(v string) error { return app.SetStoreView(homeDir(), v) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d

@@ -38,3 +38,15 @@ func TestRodapeMostraRAM(t *testing.T) {
 		}
 	}
 }
+
+func TestArrastarSoRola(t *testing.T) {
+	a := newApp(48, 20)
+	a.SwipeScroll = true
+	a.show(tabIndex("more"))
+	a.View()
+	a.Update(Key{Kind: KWheelDown})
+	a.View()
+	if a.cursorAt != 0 || a.scroll == 0 {
+		t.Fatalf("devia só rolar: destaque %d, rolagem %d", a.cursorAt, a.scroll)
+	}
+}
