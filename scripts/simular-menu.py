@@ -42,6 +42,7 @@ def press(key, wait=0.4):
 
 
 read(2)
+press(b"q", 1.0)  # pula a apresentação da primeira abertura
 for tab in range(1, TABS):
     press(RIGHT, 1.0)
     if tab == BACKUP:

@@ -12,6 +12,9 @@ func (a *App) activate(id string) Action {
 		return ActQuit
 	}
 	switch id {
+	case "tour":
+		a.openTour()
+		return ActNone
 	case "uninstall":
 		if a.Uninstall != nil {
 			a.openUninstall()
@@ -77,6 +80,9 @@ func (a *App) back() Action {
 // tap trata o toque numa zona.
 func (a *App) tap(id string) Action {
 	switch id {
+	case "cancelpending":
+		a.cancelPending()
+		return ActNone
 	case "back":
 		return a.back()
 	case "quit":
@@ -151,6 +157,9 @@ func isTab(id string) bool {
 
 // Update aplica uma tecla ou um toque.
 func (a *App) Update(k Key) Action {
+	if a.tourStep > 0 && k.Kind != KNone {
+		return a.updateTour(k)
+	}
 	switch k.Kind {
 	case KNone:
 		return ActNone

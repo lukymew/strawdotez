@@ -11,6 +11,16 @@ func (a *App) bottom() int { return a.H - a.footerHeight() }
 func (a *App) View() string {
 	a.zones = a.zones[:0]
 	var lines []string
+	if a.tourStep > 0 {
+		lines = a.viewTour()
+		for len(lines) < a.H {
+			lines = append(lines, "")
+		}
+		for i, l := range lines {
+			lines[i] = a.Th.paint(l, a.W)
+		}
+		return strings.Join(lines[:max(a.H, 1)], "\n")
+	}
 	if a.top() > 0 {
 		lines = a.tabBar()
 	}
@@ -57,7 +67,23 @@ func (a *App) View() string {
 			lines = append(lines, "")
 		}
 		lines = lines[:end]
+		if a.hintHeight() > 0 {
+			lines = append(lines, a.hintLine(len(lines)))
+		}
 		lines = append(lines, a.footerLines(len(lines))...)
+	}
+	if a.Tab == 0 && a.pending() { // no Início o Cancelar fica na última linha
+		for len(lines) < a.H {
+			lines = append(lines, "")
+		}
+		lines = append(lines[:a.H-1], a.hintLine(a.H-1))
+		kept := a.zones[:0] // o que foi coberto não recebe mais toque
+		for _, z := range a.zones {
+			if z.y != a.H-1 || z.id == "cancelpending" {
+				kept = append(kept, z)
+			}
+		}
+		a.zones = kept
 	}
 	for len(lines) < a.H {
 		lines = append(lines, "")

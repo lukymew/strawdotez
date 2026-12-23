@@ -75,7 +75,7 @@ func (a *App) footerLines(y int) []string {
 
 func (a *App) footerHeight() int {
 	if a.hasFooter() {
-		return 1
+		return 1 + a.hintHeight()
 	}
 	return 0
 }

@@ -308,3 +308,9 @@ func SetMenuTheme(home, id string) error {
 	}
 	return os.WriteFile(themeFile(home), []byte(id+"\n"), 0o644)
 }
+
+// TourSeen diz se a apresentação da primeira abertura já foi vista.
+func TourSeen(home string) bool { return flag(home, "tour") }
+
+// SetTourSeen grava que ela foi vista.
+func SetTourSeen(home string) error { return setFlag(home, "tour", true) }

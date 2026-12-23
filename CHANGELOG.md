@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- A hint line above the footer says what a tap does; while something waits for confirmation it becomes a Cancel button.
+- A short, skippable introduction on the first run (More, How to use, shows it again).
 - Add a file: Files tab can put a small config file of this device into the dotfiles.
 - Save into dotfiles: on the Status tab, keep the device version of a changed file (not for templates).
 

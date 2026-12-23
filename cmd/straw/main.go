@@ -214,6 +214,8 @@ func home() int {
 	hooks.ThemeColors = cfg.ThemeColors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.StoreView = app.StoreView(homeDir())
+	hooks.Tour = !app.TourSeen(homeDir())
+	hooks.TourDone = func() error { return app.SetTourSeen(homeDir()) }
 	hooks.Stats = app.Stats(homeDir())
 	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
 	hooks.Prefetch = app.Prefetch(homeDir())
