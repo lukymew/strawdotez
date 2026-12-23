@@ -21,6 +21,8 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 
 Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes.
 
+O botão **Arrastar** escolhe o que o dedo faz: move a seleção (padrão) ou só rola a tela. Vale para todas as abas e na hora.
+
 - **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
 - **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).
 - **Extras:** emojis, nome e e-mail, e os addons do shell.
