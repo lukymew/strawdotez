@@ -21,6 +21,7 @@ type Backups interface {
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
 // para cada cópia, Restaurar, Limpar e Ver arquivos.
 type backupPane struct {
+	before  int // destaque de antes do 1º toque, para o Cancelar
 	list    []app.Backup
 	cursor  int
 	confirm int // item esperando o 2º toque (0 = nenhum)
@@ -62,6 +63,7 @@ func (a *App) done(err error, ok string) {
 // chooseBackup age sobre o item. Restaurar e Limpar pedem um segundo toque.
 func (a *App) chooseBackup(i int) {
 	p := &a.bkp
+	before := p.cursor
 	p.cursor, p.file = i, 0
 	if i == 0 {
 		p.confirm = 0
@@ -75,7 +77,7 @@ func (a *App) chooseBackup(i int) {
 	}
 	n, kind := (i-1)/3, (i-1)%3
 	if p.cancels(i) {
-		p.confirm, p.msg = 0, ""
+		p.cancel()
 		return
 	}
 	if n >= len(p.list) {
@@ -88,6 +90,9 @@ func (a *App) chooseBackup(i int) {
 	}
 	restore := kind == 0
 	if p.confirm != i {
+		if p.confirm == 0 {
+			p.before = before
+		}
 		p.confirm, p.msg = i, a.D.M("bkp_delete_confirm")
 		if restore {
 			p.msg = a.D.M("bkp_confirm")
@@ -233,6 +238,11 @@ func sizeText(n int) string {
 		return strconv.FormatFloat(float64(n)/1024, 'f', 1, 64) + " KB"
 	}
 	return strconv.Itoa((n+512)/1024) + " KB"
+}
+
+// cancel desfaz a espera do 2º toque; o destaque volta para onde estava.
+func (p *backupPane) cancel() {
+	p.cursor, p.confirm, p.msg = p.before, 0, ""
 }
 
 // cancels diz se o item i é o vizinho do botão que espera o 2º toque: ele vira "Cancelar".

@@ -14,9 +14,9 @@ func (a *App) pending() bool {
 
 func (a *App) cancelPending() {
 	if a.bkp.confirm > 0 {
-		a.bkp.msg = ""
+		a.bkp.cancel()
 	}
-	a.confirm, a.bkp.confirm, a.cat.confirm, a.free = "", 0, 0, true
+	a.confirm, a.cat.confirm, a.free = "", 0, true
 }
 
 // hintKey é a mensagem da dica para o que está na tela.

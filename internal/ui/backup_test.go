@@ -151,3 +151,17 @@ func TestApresentacao(t *testing.T) {
 		t.Fatal("pular fecha e grava")
 	}
 }
+
+func TestCancelarDevolveODestaque(t *testing.T) {
+	a := newApp(46, 40)
+	a.Backups = &fakeBkp{list: []app.Backup{{ID: "1"}}}
+	a.activate("backup")
+	for _, cancel := range []func(){func() { a.chooseBackup(2) }, a.cancelPending} {
+		a.bkp.cursor = 0
+		a.chooseBackup(1)
+		cancel()
+		if a.bkp.confirm != 0 || a.bkp.cursor != 0 {
+			t.Fatal("o destaque deveria voltar", a.bkp.confirm, a.bkp.cursor)
+		}
+	}
+}

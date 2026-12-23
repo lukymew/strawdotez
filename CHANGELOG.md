@@ -14,6 +14,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Add a file: Files tab can put a small config file of this device into the dotfiles.
 - Save into dotfiles: on the Status tab, keep the device version of a changed file (not for templates).
 
+### Fixed
+- Cancel no longer leaves the neighbor button highlighted.
+
 ## [1.10.1] - 2026-12-23
 
 ### Added
