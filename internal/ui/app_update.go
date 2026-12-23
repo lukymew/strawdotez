@@ -109,6 +109,11 @@ func (a *App) tap(id string) Action {
 		}
 		return ActNone
 	}
+	if tab, ok := strings.CutPrefix(id, "bkptab:"); ok {
+		a.free = true
+		a.showWhole(tab == "content")
+		return ActNone
+	}
 	if n, ok := strings.CutPrefix(id, "cfg:bkp:"); ok {
 		i, _ := strconv.Atoi(n)
 		a.free = true

@@ -28,3 +28,24 @@ func TestTecladoPassaPelosArquivos(t *testing.T) {
 	step(KUp, 3, 1)
 	step(KUp, 3, 0)
 }
+
+// A linha do arquivo abre; no mudado, as abas trocam entre o que mudou e o conteúdo.
+func TestAbasDoArquivoMudado(t *testing.T) {
+	a := newApp(46, 40)
+	a.Backups = &fakeBkp{}
+	a.bkp.shown, a.bkp.files = "1", []app.BackupFile{{Name: "x", State: app.Changed}}
+	a.bkp.file = 1
+	a.updateBackup(Key{Kind: KEnter})
+	a.updateBackup(Key{Kind: KSpace})
+	if a.bkp.open != "x" || !a.bkp.whole {
+		t.Fatal("Enter abre e Espaço troca de aba")
+	}
+	a.tap("bkptab:changes")
+	if a.bkp.whole {
+		t.Fatal("o toque volta para Mudanças")
+	}
+	a.updateBackup(Key{Kind: KEnter})
+	if a.bkp.open != "" {
+		t.Fatal("Enter de novo fecha")
+	}
+}

@@ -14,27 +14,50 @@ const (
 	maxWraps   = 4   // linhas de tela para uma linha comprida
 )
 
-// openFile abre ou fecha um arquivo da lista: o mudado mostra as diferenças; os
-// outros, o que está guardado na cópia.
+// openFile abre ou fecha um arquivo da lista. O mudado começa nas diferenças; os
+// outros mostram o que está guardado na cópia.
 func (a *App) openFile(f app.BackupFile) {
 	p := &a.bkp
-	if p.open == f.Name {
-		p.open, p.rows, p.text = "", nil, nil
+	closing := p.open == f.Name
+	p.open, p.rows, p.text, p.whole = "", nil, nil, false
+	if closing {
 		return
 	}
-	var rows []app.DiffRow
-	var text []string
 	var err error
 	if f.State == app.Changed {
-		rows, err = a.Backups.Diff(p.shown, f.Name)
-	} else {
-		text, err = a.Backups.Lines(p.shown, f.Name)
+		p.rows, err = a.Backups.Diff(p.shown, f.Name)
+	}
+	if err == nil {
+		p.text, err = a.Backups.Lines(p.shown, f.Name)
 	}
 	if err != nil {
-		p.msg = a.D.M("bkp_fail", err.Error())
+		p.msg, p.rows = a.D.M("bkp_fail", err.Error()), nil
 		return
 	}
-	p.open, p.rows, p.text = f.Name, rows, text
+	p.open = f.Name
+}
+
+// showWhole troca a aba do arquivo mudado.
+func (a *App) showWhole(whole bool) { a.bkp.whole = whole }
+
+// fileTabs desenha as duas abas do arquivo mudado.
+func (a *App) fileTabs(w int, side func(string) string) block {
+	changes, content := " "+a.D.M("bkp_tab_changes")+" ", " "+a.D.M("bkp_tab_content")+" "
+	on, off := "7;36", "2"
+	first, second := on, off
+	if a.bkp.whole {
+		first, second = off, on
+	}
+	room := max(w-3-cells(changes), 0)
+	content = clip(content, room)
+	row := "  " + a.Th.c(first, changes) + " " + a.Th.c(second, content) +
+		strings.Repeat(" ", max(room-cells(content), 0))
+	x := 5 // margem, borda, espaço e recuo
+	mid := x + cells(changes)
+	return block{lines: []string{side(row)}, zones: []zone{
+		{x, mid, 0, "bkptab:changes"},
+		{mid + 1, mid + 1 + cells(content), 0, "bkptab:content"},
+	}}
 }
 
 // textView mostra o que está guardado, com o número de cada linha.
