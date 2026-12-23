@@ -9,6 +9,7 @@
 ## Para quem desenvolve
 
 - Comece aqui para manter o projeto: [guia](dev/GUIA-IA.md), [decisões](dev/DECISOES.md) e [mapa do código](dev/CODIGO.md)
+- [Especificações](dev/spec/README.md): como cada parte funciona
 - [Contribuindo](CONTRIBUTING.md)
 - [Arquitetura](dev/ARCHITECTURE.md)
 - [Checklist antes do push](dev/CHECKLIST.md)
