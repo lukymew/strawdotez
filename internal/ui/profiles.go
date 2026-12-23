@@ -61,7 +61,7 @@ func (a *App) viewProfiles(top int) []string {
 			switch have := a.countInstalled(it.Pkgs); {
 			case have == 0:
 			case have == len(it.Pkgs):
-				title.mark, title.color = "✔ ", "32"
+				title.mark, title.color = "● ", "32"
 			default:
 				title.mark, title.color = "◐ ", "33"
 			}
@@ -144,12 +144,12 @@ func (a *App) installedPkg(pkg string) bool {
 	return a.Tools != nil && a.Tools.Installed[pkg]
 }
 
-// profileList são os pacotes do perfil: um por linha, verde com ✔ se já instalado.
+// profileList são os pacotes do perfil: um por linha, bolinha cheia e verde se já instalado.
 func (a *App) profileList(pkgs []string, w int) []profileLine {
 	var lines []profileLine
 	for _, pkg := range pkgs {
 		if a.installedPkg(pkg) {
-			lines = append(lines, profileLine{mark: "✔ ", color: "32", text: pkg})
+			lines = append(lines, profileLine{mark: "● ", color: "32", text: pkg})
 			continue
 		}
 		lines = append(lines, profileLine{mark: "○ ", color: "90", text: pkg})
