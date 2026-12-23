@@ -2,10 +2,13 @@
 {{- if hasKey . "banner" }}{{ $banner = .banner }}{{ end -}}
 {{- $logo := index . "logo" | default "obscure" -}}
 {{- if and $banner (ne $logo "none") -}}
-# --- logo ao abrir o zsh (straw config set logo NOME; "custom" usa ~/.config/strawdotez/logo.txt) ---
+# --- logo ao abrir o zsh (straw config set logo NOME) ---
+# os seus ficam em ~/.config/strawdotez/logos; "custom" é o antigo ~/.config/strawdotez/logo.txt
 if [[ -o interactive ]]; then
-    _straw_logo="{{ if eq $logo "custom" }}$HOME/.config/strawdotez/logo.txt{{ else }}$HOME/.local/share/strawdotez/logos/{{ $logo }}.txt{{ end }}"
-    if [[ -r $_straw_logo ]]; then
+{{ if eq $logo "custom" }}    _straw_logo="$HOME/.config/strawdotez/logo.txt"
+{{ else }}    _straw_logo="$HOME/.config/strawdotez/logos/{{ $logo }}.txt"
+    [[ -r $_straw_logo ]] || _straw_logo="$HOME/.local/share/strawdotez/logos/{{ $logo }}.txt"
+{{ end }}    if [[ -r $_straw_logo ]]; then
         if (( $+commands[lolcat] )); then
             print -r -- "$(<$_straw_logo)" | lolcat
         else
@@ -13,5 +16,24 @@ if [[ -o interactive ]]; then
         fi
     fi
     unset _straw_logo
+fi
+{{ end -}}
+{{- if $banner }}
+# --- as linhas do cabeçalho, como no bash, na largura da tela ---
+if [[ -o interactive ]]; then
+    () {
+        local cols=${COLUMNS:-80} n w d t={{ .ui.banner_title | squote }}
+        (( cols > 0 )) || cols=80
+        (( n = (cols - 2) / 3, n = n > 17 ? 17 : n ))
+        (( w = 3 * n + 2 ))
+        local pad="${(l:(cols - w) / 2:: :)}" seg="${(l:n::=:)}"
+        local g=$'\e[32m' r=$'\e[31m' y=$'\e[33m' b=$'\e[34m' br=$'\e[1;31m' z=$'\e[0m'
+        local edge="$pad$g⧏$r$seg$y$seg$r$seg$g⧐$z"
+        (( d = (w - ${#t} - 2) / 2, d = d > 0 ? d : 0 ))
+        local dash="${(l:d::-:)}"
+        print -r -- "$edge"
+        print -r -- "$pad$r$dash$b{$br$t$b}$r$dash$z"
+        print -r -- "$edge"
+    }
 fi
 {{ end -}}

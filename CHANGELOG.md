@@ -5,6 +5,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-23
+
+### Added
+- A hint line above the footer says what a tap does; while something waits for confirmation it becomes a Cancel button.
+- A short, skippable introduction on the first run (More, How to use, shows it again).
+- The title bar shows the installed version.
+- Several logos of your own: Config, Logo opens the list with a preview; New logo opens your editor. Saving it empty deletes it.
+- zsh also shows the header lines under the logo, sized to the screen (bash already had them).
+- Add a file: Files tab can put a small config file of this device into the dotfiles.
+- Save into dotfiles: on the Status tab, keep the device version of a changed file (not for templates).
+
+### Fixed
+- Cancel no longer leaves the neighbor button highlighted.
+
 ## [1.10.1] - 2026-12-23
 
 ### Added

@@ -7,6 +7,7 @@ import "strings"
 // viewDetail mostra o conteúdo ou as diferenças de um arquivo.
 func (a *App) viewDetail(p *page) {
 	a.hint(p, a.files.open)
+	a.keepButtons(p)
 	for i, l := range a.files.text {
 		color := "37"
 		switch {

@@ -18,6 +18,11 @@ type Repo interface {
 	Diff(path string) (string, error)
 	Content(path string) (string, error)
 	SourceContent(path string) (string, error)
+	Unmanaged() ([]app.File, error)
+	Current(path string) (string, error)
+	CanReAdd(path string) bool
+	ReAdd(path string) error
+	Add(path string) error
 }
 
 type filesPane struct {
@@ -28,6 +33,12 @@ type filesPane struct {
 	text   []string
 	cursor int
 	marked map[string]bool // Sync
+
+	file       string // arquivo do detalhe aberto
+	keep       string // o que dá para fazer com ele: "readd", "add" ou nada
+	note       string // resultado ou explicação no detalhe
+	picking    bool   // Ger.: escolhendo um arquivo para adicionar
+	candidates []app.File
 }
 
 func isFiles(id string) bool {
@@ -103,6 +114,12 @@ func (a *App) fileRows() []fileRow {
 			out = append(out, fileRow{"file:" + x.Path, "▦ " + x.Path, ""})
 		}
 	case "managed":
+		if f.picking {
+			for _, x := range f.candidates {
+				out = append(out, fileRow{"new:" + x.Path, "~/" + x.Path, ""})
+			}
+			break
+		}
 		if f.folder != "" {
 			for _, x := range f.list {
 				if folderOf(x.Path) == f.folder {
@@ -121,6 +138,7 @@ func (a *App) fileRows() []fileRow {
 			count[d]++
 		}
 		slices.Sort(names)
+		out = append(out, fileRow{"pick:", "➕ " + a.D.M("add_file"), a.D.M("add_file_desc")})
 		for _, d := range names {
 			out = append(out, fileRow{"dir:" + d, a.Th.pathIcon(true) + d, a.D.M("files_n", count[d])})
 		}
@@ -163,7 +181,11 @@ func (a *App) viewFiles(top int) []string {
 		if where == "" {
 			where = a.D.M("by_folder")
 		}
-		a.hint(p, a.Th.pathIcon(true)+where)
+		if f.picking {
+			a.hint(p, a.D.M("add_hint"))
+		} else {
+			a.hint(p, a.Th.pathIcon(true)+where)
+		}
 	case "sync":
 		a.hint(p, a.D.M("sync_hint"))
 	}
@@ -195,6 +217,7 @@ func (a *App) viewFiles(top int) []string {
 func (a *App) filesTap(id string) Action {
 	f := &a.files
 	kind, arg, _ := strings.Cut(id, ":")
+	confirm := a.confirm
 	if kind != "syncapply" {
 		a.confirm = ""
 	}
@@ -213,6 +236,25 @@ func (a *App) filesTap(id string) Action {
 			text, err = a.Repo.Content(arg)
 		}
 		a.showText(arg, text, err)
+		f.file, f.keep, f.note = arg, "", ""
+		if a.ID() == "status" && err == nil {
+			if a.Repo.CanReAdd(arg) {
+				f.keep = "readd"
+			} else {
+				f.note = a.D.M("readd_no")
+			}
+		}
+	case "pick":
+		a.pickFiles()
+	case "new":
+		text, err := a.Repo.Current(arg)
+		a.showText(arg, text, err)
+		f.file, f.keep, f.note = arg, "add", ""
+	case "keep":
+		a.confirm = confirm
+		a.keep()
+	case "keepno":
+		a.scroll = 0
 	case "mark":
 		f.marked[arg] = !f.marked[arg]
 		f.cursor = slices.IndexFunc(f.list, func(x app.File) bool { return x.Path == arg })
@@ -254,6 +296,13 @@ func (a *App) filesBack() bool {
 	switch {
 	case f.open != "":
 		f.open, f.text, f.cursor, a.scroll = "", nil, 0, 0
+		a.confirm = ""
+		if f.keep == "" && f.note != "" && a.ID() != "source" {
+			a.loadFiles() // pode ter mudado: relê
+		}
+		f.file, f.keep, f.note = "", "", ""
+	case f.picking:
+		f.picking, f.cursor, a.scroll = false, 0, 0
 	case f.folder != "":
 		f.folder, f.cursor, a.scroll = "", 0, 0
 	default:
@@ -279,6 +328,9 @@ func (a *App) filesKey(k Key) Action {
 	case KEnter, KSpace:
 		if f.open == "" && f.cursor < len(rows) {
 			return a.filesTap(rows[f.cursor].id)
+		}
+		if f.open != "" && f.keep != "" {
+			return a.filesTap("keep:")
 		}
 	case KRune:
 		if a.ID() == "sync" && k.R == 'a' {

@@ -16,6 +16,7 @@ const (
 type AppInfo struct {
 	Env     string
 	Manager string // comando que instala pacotes, para a prévia
+	Version string // versão do binário ("dev" ou vazio: não aparece)
 }
 
 type zone struct {
@@ -75,6 +76,8 @@ type App struct {
 	SetView        func(view string) error
 	Uninstall      Uninstaller // nil: a aba Mais não oferece desinstalar
 	rm             uninstallPane
+	tourStep       int          // tela da apresentação (0: fechada)
+	TourDone       func() error // grava que já foi vista
 }
 
 // ID devolve a aba atual.

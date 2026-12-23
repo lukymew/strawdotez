@@ -40,6 +40,9 @@ type AppHooks struct {
 	SetSwipeScroll func(areas map[string]bool) error
 	StoreView      string
 	SetView        func(view string) error
+	// Tour mostra a apresentação ao abrir; TourDone grava que já foi vista.
+	Tour     bool
+	TourDone func() error
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
@@ -48,6 +51,10 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	w, rows := Size(fd)
 	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, Stats: h.Stats, SetStats: h.SetStats, Prefetch: h.Prefetch, SetPrefetch: h.SetPrefetch, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
 	a.Resize(w, rows)
+	a.TourDone = h.TourDone
+	if h.Tour {
+		a.openTour()
+	}
 	if a.Prefetch {
 		a.prefetchStatus()
 	}

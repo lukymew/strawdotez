@@ -322,7 +322,7 @@ cfg_opts() {
         shell)            printf 'bash\nzsh\n' ;;
         device)           printf 'cell\ntablet\n' ;;
         prompt)           printf 'default\nstarship\n' ;;
-        logo)             { for f in "$DATA"/logos/*.txt; do [ -f "$f" ] && basename "$f" .txt; done; printf 'custom\nnone\n'; } ;;
+        logo)             { for f in "$DATA"/logos/*.txt "$HOME"/.config/strawdotez/logos/*.txt; do [ -f "$f" ] && basename "$f" .txt; done; printf 'custom\nnone\n'; } ;;
         banner|hushlogin) printf 'true\nfalse\n' ;;
         font)             cut -f1 "$DATA/fonts.tsv" 2>/dev/null ;;
         theme)            cut -f1 "$DATA/themes.tsv" 2>/dev/null ;;

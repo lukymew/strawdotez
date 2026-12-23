@@ -97,6 +97,7 @@ func TestConfigPreviaELogo(t *testing.T) {
 	a.Th.Color = true
 	a.Config = &logoCfg{fakeCfg{"pt"}}
 	a.D.Msg["cfg_preview"], a.D.Msg["cfg_b_logoedit"] = "prévia", "Editar logo"
+	a.D.Msg["cfg_b_logo"], a.D.Msg["cfg_b_logonew"] = "Logo", "Novo logo"
 	a.TermColors = func() map[string]string {
 		return map[string]string{"background": "#000000", "foreground": "#ffffff", "color1": "#ff0000"}
 	}
@@ -111,11 +112,25 @@ func TestConfigPreviaELogo(t *testing.T) {
 		}
 	}
 	a.Th.Color = false
-	if tapOn(t, a, "Editar logo") != ActOpen || a.Open != "logo-edit" {
+	tapOn(t, a, "Logo:")
+	tapOn(t, a, "○ meu-1")
+	if a.cfg.pending["logo"] != "meu-1" {
+		t.Fatal("escolher o logo", a.cfg.pending)
+	}
+	if tapOn(t, a, "Editar logo") != ActOpen || a.Open != "logo-edit:meu-1" {
 		t.Fatal("editar o logo")
 	}
 }
 
 type logoCfg struct{ fakeCfg }
+
+func (l *logoCfg) Options(key string) []app.Option {
+	if key == "logo" {
+		return []app.Option{{Value: "obscure", Name: "obscure"}, {Value: "meu-1", Name: "meu-1"}}
+	}
+	return l.fakeCfg.Options(key)
+}
+func (l *logoCfg) LogoText(name string) string { return "desenho de " + name }
+func (l *logoCfg) OwnLogo(name string) bool    { return name == "meu-1" }
 
 func (l *logoCfg) Keys() []string { return []string{"lang", "logo"} }

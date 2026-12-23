@@ -110,3 +110,37 @@ func TestFerramentasDedo(t *testing.T) {
 		t.Fatal("o dedo deveria levar o destaque:", a.cursorAt)
 	}
 }
+
+func (f fakeRepo) Unmanaged() ([]app.File, error) { return []app.File{{Path: ".tmux.conf"}}, nil }
+func (fakeRepo) Current(string) (string, error)   { return "set -g mouse on", nil }
+func (fakeRepo) CanReAdd(string) bool             { return true }
+func (fakeRepo) ReAdd(p string) error             { kept = append(kept, "readd "+p); return nil }
+func (fakeRepo) Add(p string) error               { kept = append(kept, "add "+p); return nil }
+
+var kept []string
+
+// Guardar e adicionar pedem o 2º toque, e Cancelar não faz nada.
+func TestGuardarEAdicionar(t *testing.T) {
+	kept = nil
+	a := newApp(46, 40)
+	a.Repo = fakeRepo{}
+	a.D.Msg["readd_do"], a.D.Msg["add_do"], a.D.Msg["add_file"] = "Guardar", "Adicionar", "Novo arquivo"
+	a.D.Msg["confirm_btn"], a.D.Msg["cancel"] = "Confirmar?", "Cancelar"
+	a.activate("status")
+	tapOn(t, a, "~/.bashrc")
+	tapOn(t, a, "Guardar")
+	tapOn(t, a, "Cancelar")
+	tapOn(t, a, "Guardar")
+	if len(kept) != 0 {
+		t.Fatal("não podia agir sem confirmar:", kept)
+	}
+	tapOn(t, a, "Confirmar?")
+	a.activate("managed")
+	tapOn(t, a, "Novo arquivo")
+	tapOn(t, a, "~/.tmux.conf")
+	tapOn(t, a, "Adicionar")
+	tapOn(t, a, "Confirmar?")
+	if strings.Join(kept, ",") != "readd .bashrc,add .tmux.conf" {
+		t.Fatal(kept)
+	}
+}

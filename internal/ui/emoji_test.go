@@ -50,3 +50,15 @@ func TestPerfisNaLoja(t *testing.T) {
 		t.Fatal("abrir 'profiles' devia levar à Loja")
 	}
 }
+
+func TestVersaoNoTopo(t *testing.T) {
+	a := newApp(46, 30)
+	a.Info.Version = "v9.9.9"
+	if !strings.Contains(a.View(), "strawdotez v9.9.9 — ") {
+		t.Fatal("a versão deveria aparecer em cima")
+	}
+	a.Info.Version = "dev"
+	if strings.Contains(a.View(), "dev —") {
+		t.Fatal("build local não mostra versão")
+	}
+}

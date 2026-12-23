@@ -85,12 +85,21 @@ func (a *App) barHeight() int {
 	return n
 }
 
+// titleText é a barra de cima: o nome, a versão lançada e a tela.
+func (a *App) titleText() string {
+	name := "strawdotez"
+	if v := a.Info.Version; v != "" && v != "dev" {
+		name += " " + v
+	}
+	return name + " — " + a.screenName()
+}
+
 // tabBar desenha as abas e marca onde tocar.
 func (a *App) tabBar() []string {
 	var lines []string
 	cw := a.cellWidth()
 	if a.titleBar() {
-		lines = append(lines, a.Th.c("2", center("strawdotez — "+a.screenName(), a.W)), rule)
+		lines = append(lines, a.Th.c("2", center(clip(a.titleText(), a.W), a.W)), rule)
 	}
 	for _, row := range a.barRows() {
 		if a.boxedTabs() {

@@ -112,3 +112,56 @@ func TestCancelarRestauracao(t *testing.T) {
 		}
 	}
 }
+
+// Esperando confirmação, a linha de dica cancela, em qualquer tela.
+func TestDicaCancela(t *testing.T) {
+	f := &fakeBkp{list: []app.Backup{{ID: "1"}}}
+	a := newApp(46, 40)
+	a.Backups = f
+	a.D.Msg["cancel"] = "Cancelar"
+	a.activate("more")
+	a.confirm = "update"
+	tapOn(t, a, "[ Cancelar ]")
+	if a.confirm != "" {
+		t.Fatal("Mais: deveria cancelar")
+	}
+	a.show(0)
+	a.confirm = "apply"
+	tapOn(t, a, "[ Cancelar ]")
+	if a.confirm != "" {
+		t.Fatal("Início: deveria cancelar")
+	}
+}
+
+func TestApresentacao(t *testing.T) {
+	a := newApp(46, 30)
+	seen := 0
+	a.TourDone = func() error { seen++; return nil }
+	a.D.Msg["tour_next"], a.D.Msg["tour_skip"], a.D.Msg["tour_start"] = "Próximo", "Pular", "Começar"
+	a.openTour()
+	tapOn(t, a, "Próximo")
+	tapOn(t, a, "Próximo")
+	tapOn(t, a, "Começar")
+	if a.tourStep != 0 || seen != 1 {
+		t.Fatal("termina na 3ª tela", a.tourStep, seen)
+	}
+	a.openTour()
+	tapOn(t, a, "Pular")
+	if a.tourStep != 0 || seen != 2 {
+		t.Fatal("pular fecha e grava")
+	}
+}
+
+func TestCancelarDevolveODestaque(t *testing.T) {
+	a := newApp(46, 40)
+	a.Backups = &fakeBkp{list: []app.Backup{{ID: "1"}}}
+	a.activate("backup")
+	for _, cancel := range []func(){func() { a.chooseBackup(2) }, a.cancelPending} {
+		a.bkp.cursor = 0
+		a.chooseBackup(1)
+		cancel()
+		if a.bkp.confirm != 0 || a.bkp.cursor != 0 {
+			t.Fatal("o destaque deveria voltar", a.bkp.confirm, a.bkp.cursor)
+		}
+	}
+}

@@ -75,7 +75,12 @@ print_logo() {
 {{- $logoName := index . "logo" | default "obscure" }}
 {{- if ne $logoName "obscure" }}
     # logo escolhido em straw config; se o arquivo faltar, fica o padrão
-    local logofile="{{ if eq $logoName "custom" }}$HOME/.config/strawdotez/logo.txt{{ else }}$HOME/.local/share/strawdotez/logos/{{ $logoName }}.txt{{ end }}"
+{{- if eq $logoName "custom" }}
+    local logofile="$HOME/.config/strawdotez/logo.txt"
+{{- else }}
+    local logofile="$HOME/.config/strawdotez/logos/{{ $logoName }}.txt"
+    [ -r "$logofile" ] || logofile="$HOME/.local/share/strawdotez/logos/{{ $logoName }}.txt"
+{{- end }}
     [ -r "$logofile" ] && logo="$(<"$logofile")"
 {{- end }}
 
