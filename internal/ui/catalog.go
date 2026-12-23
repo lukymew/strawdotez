@@ -14,8 +14,9 @@ type catalogPane struct {
 	items     []app.Item
 	installed map[string]bool // pacotes dos perfis que já estão no aparelho
 	cursor    int
-	open      int // item com o detalhe aberto (índice+1; 0 = a lista)
-	confirm   int // ação esperando o 2º toque (índice+1)
+	pkg       string // pacote aberto dentro do perfil
+	open      int    // item com o detalhe aberto (índice+1; 0 = a lista)
+	confirm   int    // ação esperando o 2º toque (índice+1)
 }
 
 // catID é o catálogo que a tela atual mostra ("" = nenhum).
@@ -104,7 +105,9 @@ func (a *App) runChoice(c app.Choice) Action {
 	return ActNone
 }
 
-func (a *App) closeItem() { a.cat.cursor, a.cat.open, a.cat.confirm = a.cat.open-1, 0, 0 }
+func (a *App) closeItem() {
+	a.cat.cursor, a.cat.open, a.cat.confirm, a.cat.pkg = a.cat.open-1, 0, 0, ""
+}
 
 func (a *App) chooseCatalog(i int) Action {
 	if a.sub == "profiles" {

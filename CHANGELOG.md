@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - A borda ao lado do botão Apagar, no Backup, não fica mais desalinhada.
+- Perfis: dentro de um perfil, tocar num pacote mostra o que ele é e permite instalar só ele.
 - Perfis: instalado agora é uma bolinha cheia no lugar do ✔, que alguns aparelhos desenham como emoji.
 
 ### Changed

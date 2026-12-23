@@ -1,19 +1,34 @@
 package ui
 
-import "strconv"
+import (
+	"strconv"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
 
 // Os Perfis não trocam de tela: tocar num deles abre ali mesmo o que ele instala.
 
-// profileRow é uma parada do destaque: um perfil (choice -1) ou um botão do perfil aberto.
-type profileRow struct{ item, choice int }
+// profileRow é uma parada do destaque: um perfil (choice e pkg -1), um botão do perfil
+// aberto, um pacote dele ou o botão de instalar o pacote aberto.
+type profileRow struct {
+	item, choice, pkg int
+	install           bool
+}
 
 func (a *App) profileRows() []profileRow {
 	var out []profileRow
 	for i, it := range a.cat.items {
-		out = append(out, profileRow{i, -1})
-		if a.cat.open == i+1 {
-			for c := range it.Choices {
-				out = append(out, profileRow{i, c})
+		out = append(out, profileRow{item: i, choice: -1, pkg: -1})
+		if a.cat.open != i+1 {
+			continue
+		}
+		for c := range it.Choices {
+			out = append(out, profileRow{item: i, choice: c, pkg: -1})
+		}
+		for k, pkg := range it.Pkgs {
+			out = append(out, profileRow{item: i, choice: -1, pkg: k})
+			if pkg == a.cat.pkg && !a.installedPkg(pkg) {
+				out = append(out, profileRow{item: i, choice: -1, pkg: k, install: true})
 			}
 		}
 	}
@@ -31,6 +46,10 @@ func (a *App) viewProfiles(top int) []string {
 		row := rows[n]
 		id, on := "item:"+strconv.Itoa(n), n == a.cat.cursor
 		it := a.cat.items[row.item]
+		if row.pkg >= 0 {
+			a.packageRow(p, n, it.Pkgs[row.pkg], row.install)
+			continue
+		}
 		if row.choice >= 0 { // os botões do perfil aberto vão num bloco só: aparecem juntos
 			var labels []string
 			first, focus := n, -1
@@ -70,7 +89,6 @@ func (a *App) viewProfiles(top int) []string {
 				for _, l := range wrap(it.Desc, w) {
 					lines = append(lines, profileLine{text: l})
 				}
-				lines = append(lines, a.profileList(it.Pkgs, w)...)
 			} else if it.Desc != "" && a.H >= 16 {
 				lines = append(lines, profileLine{text: it.Desc})
 			}
@@ -78,6 +96,64 @@ func (a *App) viewProfiles(top int) []string {
 		a.profileCard(p, id, on, lines)
 	}
 	return a.window(p, top)
+}
+
+// packageRow é um pacote do perfil aberto: tocar mostra o que ele é e, se faltar,
+// o botão de instalar só ele.
+func (a *App) packageRow(p *page, n int, pkg string, install bool) {
+	on := n == a.cat.cursor
+	var lines []string
+	if install {
+		label := a.D.M("pkg_install", pkg)
+		if a.cat.confirm == n+1 {
+			label = a.D.M("confirm", label)
+		}
+		line := clip("[ "+label+" ]", a.W-8)
+		color := "32"
+		if on {
+			color = "7;32"
+		}
+		lines = []string{"     " + a.Th.c(color, line)}
+	} else {
+		mark, color, arrow := "○ ", "90", " ▸"
+		if a.installedPkg(pkg) {
+			mark, color = "● ", "32"
+		}
+		if pkg == a.cat.pkg {
+			arrow = " ▾"
+		}
+		name := fill(pkg+arrow, a.W-6)
+		if on {
+			name = a.Th.c("7", name)
+		}
+		lines = []string{"  " + a.Th.c(color, mark) + name}
+		if pkg == a.cat.pkg {
+			info := a.pkgInfo(pkg)
+			if a.installedPkg(pkg) {
+				info += " · " + a.D.M("pkg_have")
+			}
+			for _, l := range wrap(info, a.W-8) {
+				lines = append(lines, "     "+a.Th.c("2", a.Th.label(l)))
+			}
+		}
+	}
+	b := block{focus: on, lines: lines}
+	for y := range lines {
+		b.zones = append(b.zones, zone{1, a.W - 1, y, "item:" + strconv.Itoa(n)})
+	}
+	p.add(b)
+}
+
+// pkgInfo é a descrição do pacote no catálogo da Loja.
+func (a *App) pkgInfo(pkg string) string {
+	if a.Tools != nil {
+		for _, e := range a.Tools.All {
+			if e.Pkg == pkg {
+				return e.Label()
+			}
+		}
+	}
+	return a.D.M("pkg_noinfo")
 }
 
 // profileLine é uma linha da caixa do perfil: mark vai colorido antes do texto.
@@ -144,19 +220,6 @@ func (a *App) installedPkg(pkg string) bool {
 	return a.Tools != nil && a.Tools.Installed[pkg]
 }
 
-// profileList são os pacotes do perfil: um por linha, bolinha cheia e verde se já instalado.
-func (a *App) profileList(pkgs []string, w int) []profileLine {
-	var lines []profileLine
-	for _, pkg := range pkgs {
-		if a.installedPkg(pkg) {
-			lines = append(lines, profileLine{mark: "● ", color: "32", text: pkg})
-			continue
-		}
-		lines = append(lines, profileLine{mark: "○ ", color: "90", text: pkg})
-	}
-	return lines
-}
-
 func (a *App) chooseProfile(n int) Action {
 	rows := a.profileRows()
 	if n < 0 || n >= len(rows) {
@@ -166,6 +229,17 @@ func (a *App) chooseProfile(n int) Action {
 	p.cursor = n
 	it := p.items[row.item]
 	switch {
+	case row.install:
+		if p.confirm != n+1 {
+			p.confirm = n + 1
+			return ActNone
+		}
+		pkg := it.Pkgs[row.pkg]
+		a.Run = app.Choice{Key: "do_install", Pkgs: []string{pkg}}
+		return ActRun
+	case row.pkg >= 0:
+		a.togglePkg(it.Pkgs[row.pkg])
+		return ActNone
 	case row.choice >= 0:
 		if !it.Choices[row.choice].Safe && p.confirm != n+1 {
 			p.confirm = n + 1
@@ -177,7 +251,7 @@ func (a *App) chooseProfile(n int) Action {
 		a.Run = it.Choices[0]
 		return ActRun
 	}
-	p.confirm = 0
+	p.confirm, p.pkg = 0, ""
 	// antes dele fica tudo fechado, então a linha do perfil é o próprio índice
 	if p.open == row.item+1 {
 		p.open, p.cursor = 0, row.item
@@ -185,6 +259,22 @@ func (a *App) chooseProfile(n int) Action {
 		p.open, p.cursor = row.item+1, row.item+min(len(it.Choices), 1)
 	}
 	return ActNone
+}
+
+// togglePkg abre ou fecha um pacote e deixa o destaque nele.
+func (a *App) togglePkg(pkg string) {
+	p := &a.cat
+	if p.pkg == pkg {
+		p.pkg = ""
+	} else {
+		p.pkg = pkg
+	}
+	p.confirm = 0
+	for n, r := range a.profileRows() {
+		if r.pkg >= 0 && !r.install && p.items[r.item].Pkgs[r.pkg] == pkg {
+			p.cursor = n
+		}
+	}
 }
 
 // actionRows são os botões do perfil aberto, um por linha; focus é o destacado (-1 = nenhum).
