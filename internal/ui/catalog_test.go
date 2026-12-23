@@ -44,7 +44,11 @@ func TestAbasCatalogo(t *testing.T) {
 			if tapOn(t, a, "Editar") != ActRun {
 				t.Fatal("editar não pede confirmação")
 			}
-			tapOn(t, a, "Voltar")
+			if tab == "Perfis" { // o perfil abre no lugar: tocar nele de novo fecha
+				tapOn(t, a, "casa")
+			} else {
+				tapOn(t, a, "Voltar")
+			}
 			if a.cat.open != 0 {
 				t.Fatal("Voltar")
 			}

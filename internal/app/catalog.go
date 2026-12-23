@@ -28,6 +28,7 @@ type Item struct {
 	Desc    string
 	On      *bool // ligado ou desligado (só na Loja)
 	Choices []Choice
+	Pkgs    []string // o que um perfil instala, para mostrar
 }
 
 // Catalog lê o que existe no aparelho. Quem executa é o straw em bash (ou o pacote pm).
@@ -105,19 +106,44 @@ func (c *Catalog) profiles() []Item {
 			continue
 		}
 		slices.Sort(pkgs)
-		out = append(out, Item{Title: p.ID, Group: "project", Desc: p.Desc,
-			Choices: []Choice{{Key: "do_install", Pkgs: slices.Compact(pkgs)}}})
+		pkgs = slices.Compact(pkgs)
+		out = append(out, Item{Title: p.ID, Group: "project", Desc: p.Desc, Pkgs: pkgs,
+			Choices: []Choice{{Key: "do_install", Pkgs: pkgs}}})
 	}
 	files, _ := filepath.Glob(filepath.Join(c.Home, ".config", "strawdotez", "profiles", "*.txt"))
 	sort.Strings(files)
 	for _, f := range files {
 		n := strings.TrimSuffix(filepath.Base(f), ".txt")
-		out = append(out, Item{Title: n, Group: "mine", Choices: []Choice{
+		out = append(out, Item{Title: n, Group: "mine", Pkgs: c.profilePkgs(f), Choices: []Choice{
 			{Key: "do_install", Args: []string{"profiles", "install", n}},
 			{Key: "do_edit", Args: []string{"profiles", "edit", n}, Safe: true},
 		}})
 	}
 	return out
+}
+
+// profilePkgs resolve um perfil seu como o bash faz: um pacote por palavra,
+// "@modulo" inclui o módulo e "#" comenta.
+func (c *Catalog) profilePkgs(path string) []string {
+	b, _ := os.ReadFile(path)
+	var out []string
+	for _, ln := range strings.Split(string(b), "\n") {
+		ln, _, _ = strings.Cut(ln, "#")
+		for _, w := range strings.Fields(ln) {
+			id, module := strings.CutPrefix(w, "@")
+			if !module {
+				out = append(out, w)
+				continue
+			}
+			for _, m := range c.Data().Modules {
+				if m.ID == id {
+					out = append(out, m.Pkgs(c.Env)...)
+				}
+			}
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // scriptDesc lê a linha "# desc.pt: ..." do script.
