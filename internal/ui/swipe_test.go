@@ -3,6 +3,8 @@ package ui
 import (
 	"strings"
 	"testing"
+
+	"github.com/lukymew/strawdotez/internal/proc"
 )
 
 func TestArrastarMudaASelecao(t *testing.T) {
@@ -26,16 +28,21 @@ func TestArrastarMudaASelecao(t *testing.T) {
 	}
 }
 
-func TestRodapeMostraRAM(t *testing.T) {
-	if memoryText() == "" {
+func TestIndicadoresSoComAOpcao(t *testing.T) {
+	if proc.MemoryMB() == 0 {
 		t.Skip("sem /proc")
 	}
 	a := newApp(48, 40)
 	for _, id := range []string{"home", "more"} {
 		a.show(max(tabIndex(id), 0))
-		if !strings.Contains(a.View(), " MB") {
+		if strings.Contains(a.View(), " MB") {
+			t.Fatalf("%s: desligado não devia mostrar", id)
+		}
+		a.Stats = true
+		if v := a.View(); !strings.Contains(v, " MB") {
 			t.Fatalf("%s: sem a RAM no rodapé", id)
 		}
+		a.Stats = false
 	}
 }
 

@@ -3,6 +3,7 @@ package ui
 import (
 	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/data"
+	"time"
 )
 
 // Tela larga: dois painéis. Abaixo disso, um só.
@@ -60,6 +61,10 @@ type App struct {
 	free           bool                    // o dedo rolou: a página não segue o cursor
 	reserve        int                     // linhas guardadas embaixo da página (botão fixo)
 	Run            app.Choice              // o que executar (quando Update devolve ActRun)
+	Stats          bool                    // indicadores no rodapé
+	SetStats       func(on bool) error     // grava a escolha
+	opened         time.Time               // quando a aba foi aberta (zero: já medido)
+	openTime       time.Duration           // quanto ela levou para aparecer
 	SwipeScroll    bool                    // arrastar só rola a tela
 	SetSwipeScroll func(scroll bool) error // grava a escolha
 	StoreView      string                  // viewList, viewShort ou viewBoxes
@@ -113,6 +118,7 @@ func (a *App) show(i int) {
 	} else {
 		delete(a.lists, a.ID()) // tocar de novo na aba relê
 	}
+	a.opened = time.Now()
 	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
 	switch id := a.ID(); {
 	case id == "store" && a.Tools == nil && a.NewTools != nil:

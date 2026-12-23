@@ -32,6 +32,8 @@ type AppHooks struct {
 	Exec      func(app.Choice) error
 	Uninstall Uninstaller
 	// StoreView é a escolha gravada para a Loja; SetView grava a nova.
+	Stats          bool
+	SetStats       func(on bool) error
 	SwipeScroll    bool
 	SetSwipeScroll func(scroll bool) error
 	StoreView      string
@@ -42,7 +44,7 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, Stats: h.Stats, SetStats: h.SetStats, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
 	a.Resize(w, rows)
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }

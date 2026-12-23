@@ -119,6 +119,13 @@ func (a *App) configGroups() []cfgGroup {
 		out = append(out, behavior)
 	}
 	out = append(out, extras)
+	stats := a.D.M("cfg_off")
+	if a.Stats {
+		stats = a.D.M("cfg_on")
+	}
+	out = append(out, cfgGroup{id: "advanced", title: "⚙ " + a.D.M("cfg_group_advanced"), cells: []cfgCell{
+		{"stats", "📊 " + a.D.M("cfg_b_stats") + ": " + stats, "37"},
+	}})
 	if len(a.cfg.addons) > 0 {
 		out = append(out, a.addonGroup())
 	}
@@ -320,6 +327,10 @@ func (a *App) configTap(id string) Action {
 	case "swipe": // vale na hora
 		if a.SetSwipeScroll != nil && a.SetSwipeScroll(!a.SwipeScroll) == nil {
 			a.SwipeScroll = !a.SwipeScroll
+		}
+	case "stats": // vale na hora
+		if a.SetStats != nil && a.SetStats(!a.Stats) == nil {
+			a.Stats = !a.Stats
 		}
 	case "logoedit":
 		a.Open = "logo-edit"

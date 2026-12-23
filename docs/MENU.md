@@ -23,6 +23,8 @@ Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma
 
 O botão **Arrastar** escolhe o que o dedo faz: move a seleção (padrão) ou só rola a tela. Vale para todas as abas e na hora.
 
+Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir.
+
 - **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
 - **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).
 - **Extras:** emojis, nome e e-mail, e os addons do shell.

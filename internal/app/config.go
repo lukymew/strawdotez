@@ -241,6 +241,12 @@ func SwipeScroll(home string) bool { return flag(home, "swipe-scroll") }
 // SetSwipeScroll grava o que o arrastar faz nas telas em Go.
 func SetSwipeScroll(home string, on bool) error { return setFlag(home, "swipe-scroll", on) }
 
+// Stats diz se o rodapé mostra os indicadores (RAM e tempo de abrir a aba).
+func Stats(home string) bool { return flag(home, "stats") }
+
+// SetStats liga ou desliga os indicadores.
+func SetStats(home string, on bool) error { return setFlag(home, "stats", on) }
+
 func storeViewFile(home string) string { return flagFile(home, "store-view") }
 
 // StoreView é o jeito de mostrar a Loja ("" = lista).

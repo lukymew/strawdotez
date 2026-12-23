@@ -2,6 +2,7 @@ package ui
 
 import (
 	"strconv"
+	"time"
 
 	"github.com/lukymew/strawdotez/internal/proc"
 )
@@ -84,13 +85,26 @@ func (a *App) statusText() string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		s += " · " + a.setting("shell")
 	}
-	return "📱 " + s + memoryText()
+	return "📱 " + s + a.indicators()
 }
 
-// memoryText é a RAM do menu no rodapé; é lida só quando a tela é redesenhada.
-func memoryText() string {
-	if mb := proc.MemoryMB(); mb > 0 {
-		return " · " + strconv.Itoa(mb) + " MB"
+// indicators são a RAM do menu e o tempo que a aba levou para abrir. Só com a
+// opção ligada, e só são lidos quando a tela é redesenhada.
+func (a *App) indicators() string {
+	if !a.Stats {
+		return ""
 	}
-	return ""
+	out := ""
+	if mb := proc.MemoryMB(); mb > 0 {
+		out = " · " + strconv.Itoa(mb) + " MB"
+	}
+	if !a.opened.IsZero() {
+		a.openTime, a.opened = time.Since(a.opened), time.Time{}
+	}
+	if ms := a.openTime.Milliseconds(); ms > 0 {
+		out += " · " + strconv.FormatInt(ms, 10) + " ms"
+	} else if a.openTime > 0 {
+		out += " · <1 ms"
+	}
+	return out
 }
