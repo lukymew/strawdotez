@@ -1,5 +1,6 @@
+{{- /* A busca do texto fica aqui: chamar o modelo "t" a cada mensagem relê o arquivo e deixa o chezmoi lento. */ -}}
 {{- range $k, $_ := .i18n.pt -}}
 {{- if hasPrefix "straw_" $k -}}
-M_{{ trimPrefix "straw_" $k }}={{ includeTemplate "t" (list $ $k) | quote }}
+M_{{ trimPrefix "straw_" $k }}={{ index $.i18n $.lang $k | default (index $.i18n "en" $k) | default (index $.i18n "pt" $k) | default $k | quote }}
 {{ end -}}
 {{- end -}}
