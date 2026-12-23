@@ -42,6 +42,7 @@ type Model struct {
 	Keyboard bool // toque desligado para o Android poder abrir o teclado
 	Confirm  bool // o 1º toque em Instalar pede um 2º
 	CanQuit  bool // mostra o botão Sair ao lado do Voltar (dentro do menu)
+	cache    visibleCache
 	quitW    int
 	backW    int // largura dos botões do rodapé, para o toque
 	actionW  int
@@ -54,7 +55,27 @@ func New(all []tools.Entry, installed map[string]bool, w, h int) *Model {
 
 // Visible devolve as entradas que passam na busca. Sem nada no catálogo, mostra
 // o que a busca no repositório achou para essa mesma consulta.
+// O resultado é guardado: a tela pergunta várias vezes a cada desenho.
 func (m *Model) Visible() []tools.Entry {
+	key := visibleKey{string(m.Query), m.Area, m.Searched, len(m.All), len(m.Found)}
+	if !m.cache.ok || m.cache.key != key {
+		m.cache = visibleCache{true, key, m.filter()}
+	}
+	return m.cache.list
+}
+
+type visibleKey struct {
+	query, area, searched string
+	all, found            int
+}
+
+type visibleCache struct {
+	ok   bool
+	key  visibleKey
+	list []tools.Entry
+}
+
+func (m *Model) filter() []tools.Entry {
 	f := tools.Filter(m.All, string(m.Query))
 	if m.Area != "" {
 		f = slices.DeleteFunc(slices.Clone(f), func(e tools.Entry) bool { return e.Group != m.Area })

@@ -5,6 +5,33 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-23
+
+### Removed
+- The `straw-ui` binary. `straw doctor` and `straw tools` run in `straw`; `straw update` and the installer delete the old `~/.local/bin/straw-ui` once the new binary is in place.
+
+### Added
+- Optional indicators (Config, Advanced options, off by default): the footer shows the menu's RAM use and how long the tab took to open.
+- Config has ‹ and › arrows to go back and forward through the Termux and menu themes and the fonts.
+- Advanced option (off by default): load the Status list in the background when the menu opens.
+- Backup has a View files button on each copy, with the size and line count of each file, and marks what changed or is missing now; tap a file (▸) to see inside. Changed files have Changes (differing lines, side by side on wide screens) and Contents tabs.
+- Profiles show a colored mark: all installed (✔) or partly installed (◐); installed packages are green inside.
+- Tapping a profile expands it in place and lists what it installs.
+
+### Changed
+- Swiping moves the highlight in Packages (every view), Projects and More.
+- Config lets you choose, tab by tab, whether swiping moves the highlight or only scrolls the screen (Backup scrolls by default).
+- The Termux theme preview is larger: sample commands and all 16 colors, right below the theme button. It follows the theme you are choosing, before Apply.
+- Package profiles live in Store, next to Packages and Projects (no longer in More).
+
+### Fixed
+- On Android, backup times are shown in the phone's time zone instead of UTC.
+- The theme preview now appears for themes that write colors as `key: value` (Gruvbox, Material).
+- No emoji is shown with the emoji option off: the bash menu now reads the same setting, and ⚙ ⚠ ✅ ⚪ ➕ are filtered too.
+
+### Performance
+- The menu reads each file once per screen instead of on every touch, and measures text without regular expressions; the `straw` binary is about 250 KB smaller.
+
 ### Added
 - The menu follows the prototype: a title bar, a thin status bar, the theme background covering the whole Termux window, ten tabs, "Back" and a title on each screen.
 - Status, Files, Source and Sync tabs, backed by chezmoi. Sync applies only the marked files, after a backup.

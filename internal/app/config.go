@@ -235,6 +235,48 @@ func Emoji(home string) bool { return flag(home, "emoji") }
 // SetEmoji liga ou desliga os emojis das telas em Go.
 func SetEmoji(home string, on bool) error { return setFlag(home, "emoji", on) }
 
+// SwipeScroll são as abas em que arrastar o dedo só rola a tela, em vez de mover a
+// seleção. Sem escolha gravada, só o Backup rola.
+func SwipeScroll(home string) map[string]bool {
+	b, err := os.ReadFile(flagFile(home, "swipe"))
+	if err != nil {
+		return map[string]bool{"backup": true}
+	}
+	out := map[string]bool{}
+	for _, area := range strings.Fields(string(b)) {
+		out[area] = true
+	}
+	return out
+}
+
+// SetSwipeScroll grava as abas em que arrastar só rola.
+func SetSwipeScroll(home string, areas map[string]bool) error {
+	var list []string
+	for area, on := range areas {
+		if on {
+			list = append(list, area)
+		}
+	}
+	slices.Sort(list)
+	path := flagFile(home, "swipe")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(strings.Join(list, "\n")+"\n"), 0o644)
+}
+
+// Stats diz se o rodapé mostra os indicadores (RAM e tempo de abrir a aba).
+func Stats(home string) bool { return flag(home, "stats") }
+
+// SetStats liga ou desliga os indicadores.
+func SetStats(home string, on bool) error { return setFlag(home, "stats", on) }
+
+// Prefetch diz se o menu já consulta o Status em segundo plano ao abrir.
+func Prefetch(home string) bool { return flag(home, "prefetch") }
+
+// SetPrefetch liga ou desliga a consulta adiantada.
+func SetPrefetch(home string, on bool) error { return setFlag(home, "prefetch", on) }
+
 func storeViewFile(home string) string { return flagFile(home, "store-view") }
 
 // StoreView é o jeito de mostrar a Loja ("" = lista).

@@ -19,6 +19,9 @@ func (a *App) activate(id string) Action {
 		return ActNone
 	case "profiles", "scripts", "addons":
 		if a.Catalog != nil {
+			if id == "profiles" && a.hasScreen("store") { // os Perfis moram na Loja
+				a.show(tabIndex("store"))
+			}
 			a.open(id)
 			return ActNone
 		}
@@ -98,6 +101,19 @@ func (a *App) tap(id string) Action {
 		a.chooseBackup(i)
 		return ActNone
 	}
+	if n, ok := strings.CutPrefix(id, "bkpfile:"); ok {
+		i, _ := strconv.Atoi(n)
+		a.free, a.bkp.confirm = true, 0 // o toque não move a tela
+		if i < len(a.bkp.files) {
+			a.openFile(a.bkp.files[i])
+		}
+		return ActNone
+	}
+	if tab, ok := strings.CutPrefix(id, "bkptab:"); ok {
+		a.free = true
+		a.showWhole(tab == "content")
+		return ActNone
+	}
 	if n, ok := strings.CutPrefix(id, "cfg:bkp:"); ok {
 		i, _ := strconv.Atoi(n)
 		a.free = true
@@ -115,12 +131,18 @@ func (a *App) tap(id string) Action {
 	switch {
 	case isTab(id):
 		return a.activate(id)
+	case strings.HasPrefix(id, "seg:"): // os segmentos valem também na tela de Perfis
+		return a.storeTap(id)
 	case a.inTools():
 		return a.storeTap(id)
 	case isFiles(a.ID()):
 		return a.filesTap(id)
 	}
 	return a.activate(id)
+}
+
+func tabIndex(id string) int {
+	return slices.IndexFunc(appTabs, func(t appTab) bool { return t.ID == id })
 }
 
 func isTab(id string) bool {
@@ -152,13 +174,14 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		// na Config, no Backup, nos Pacotes, nos arquivos e na Ferr. o dedo leva o destaque junto, como no Início; o resto só rola
-		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && !(a.packages() && a.sub == "" && a.StoreView != viewBoxes) && !a.fileList() && !(a.ID() == "tools" && a.sub == "") {
+		// onde há opções para escolher, o dedo leva o destaque junto, como no Início; o resto só rola
+		selects := a.ID() == "config" || a.ID() == "backup" || a.ID() == "more" || a.inTools() || a.fileList() || a.ID() == "tools" && a.sub == "" || a.sub == "profiles"
+		if !a.compactStore() && a.Tab != 0 && (a.SwipeScroll[a.swipeArea()] || !selects) { // o Início não rola
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step
 			}
-			a.scroll, a.free = a.scroll+step, true
+			a.scroll, a.free, a.confirm = a.scroll+step, true, ""
 			return ActNone
 		}
 	}
@@ -187,6 +210,11 @@ func (a *App) Update(k Key) Action {
 		}
 		return a.listKey(k, len(commands), a.chooseCommand)
 	case a.ID() == "more":
+		if k.Kind == KWheelUp || k.Kind == KWheelDown {
+			a.confirm = ""
+			a.swipe(&a.cursorAt, len(moreItems), k)
+			return ActNone
+		}
 		return a.listKey(k, len(moreItems), a.chooseMore)
 	case a.ID() == "backup" && a.Backups != nil:
 		a.updateBackup(k)

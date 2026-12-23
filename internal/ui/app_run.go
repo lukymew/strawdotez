@@ -22,26 +22,37 @@ type AppHooks struct {
 	SetEmoji func(on bool) error
 	SetTheme func(id string) error
 	// Apply aplica as opções escolhidas (mostra a saída); Reload relê os textos depois.
-	Apply   func(changes map[string]string) error
-	Reload  func() (*data.Data, error)
-	Catalog Catalog
-	Colors  func() map[string]string
-	Repo    Repo
+	Apply       func(changes map[string]string) error
+	Reload      func() (*data.Data, error)
+	Catalog     Catalog
+	Colors      func() map[string]string
+	ThemeColors func(id string) map[string]string
+	Repo        Repo
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
 	Exec      func(app.Choice) error
 	Uninstall Uninstaller
 	// StoreView é a escolha gravada para a Loja; SetView grava a nova.
-	StoreView string
-	SetView   func(view string) error
+	Stats          bool
+	SetStats       func(on bool) error
+	Prefetch       bool
+	SetPrefetch    func(on bool) error
+	SwipeScroll    map[string]bool
+	SetSwipeScroll func(areas map[string]bool) error
+	StoreView      string
+	SetView        func(view string) error
 }
 
 // RunApp mostra o menu até o usuário sair. Devolve o código de saída.
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, Stats: h.Stats, SetStats: h.SetStats, Prefetch: h.Prefetch, SetPrefetch: h.SetPrefetch, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
 	a.Resize(w, rows)
+	if a.Prefetch {
+		a.prefetchStatus()
+	}
 	if h.Hooks != nil {
+		a.InstalledAll = h.Hooks.InstalledAll
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }
 	}
 	var pause func() bool
@@ -71,6 +82,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
 		}
+		a.dropPrefetch()
 		switch act {
 		case ActInstall:
 			pk := a.Tools.MarkedList()
@@ -129,7 +141,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 		default:
 			return 0
 		}
-		a.seen = nil // a ação pode ter mudado as escolhas
+		a.read = readCache{} // a ação pode ter mudado os arquivos
 		a.Resize(Size(fd))
 	}
 }

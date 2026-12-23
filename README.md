@@ -116,11 +116,11 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `straw doctor` | diagnoses the environment and package lists (Go) |
 | `straw update` | pulls and applies the latest changes |
 
-`straw tools` and `straw doctor` use the small Go binary `straw-ui`, which `install.sh` downloads from the latest release (sha256 checked). If the download fails, everything else keeps working in bash. To build it yourself:
+`straw tools` and `straw doctor` run in the Go `straw` binary, which `install.sh` downloads from the latest release (sha256 checked). If the download fails, the rest keeps working in bash. To build it yourself:
 
 ```sh
 pkg install golang
-go build -o ~/.local/bin/straw-ui ./cmd/straw-ui
+go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw
 ```
 
 `STRAW_PLAIN=1` turns the menu emojis off.

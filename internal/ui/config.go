@@ -52,7 +52,7 @@ func (a *App) value(key, v string) string {
 	case "false":
 		return a.D.M("cfg_off")
 	}
-	for _, o := range a.Config.Options(key) {
+	for _, o := range a.options(key) {
 		if o.Value == v {
 			return o.Name
 		}
@@ -65,7 +65,7 @@ func (a *App) chosen(key string) (string, bool) {
 	if v, ok := a.cfg.pending[key]; ok {
 		return v, true
 	}
-	return a.Config.Get(key), false
+	return a.setting(key), false
 }
 
 func (a *App) optionCell(key, icon string) cfgCell {
@@ -113,7 +113,19 @@ func (a *App) configGroups() []cfgGroup {
 	if len(behavior.cells) > 0 {
 		out = append(out, behavior)
 	}
-	out = append(out, extras)
+	out = append(out, extras, a.swipeGroup())
+	stats := a.D.M("cfg_off")
+	if a.Stats {
+		stats = a.D.M("cfg_on")
+	}
+	prefetch := a.D.M("cfg_off")
+	if a.Prefetch {
+		prefetch = a.D.M("cfg_on")
+	}
+	out = append(out, cfgGroup{id: "advanced", title: "⚙ " + a.D.M("cfg_group_advanced"), cells: []cfgCell{
+		{"stats", "📊 " + a.D.M("cfg_b_stats") + ": " + stats, "37"},
+		{"prefetch", "⏳ " + a.D.M("cfg_b_prefetch") + ": " + prefetch, "37"},
+	}})
 	if len(a.cfg.addons) > 0 {
 		out = append(out, a.addonGroup())
 	}
@@ -142,9 +154,11 @@ func (a *App) addonGroup() cfgGroup {
 }
 
 // configIDs é a ordem em que o destaque anda.
-func (a *App) configIDs() []string {
+func (a *App) configIDs() []string { return a.idsOf(a.configGroups()) }
+
+func (a *App) idsOf(groups []cfgGroup) []string {
 	var out []string
-	for _, g := range a.configGroups() {
+	for _, g := range groups {
 		out = append(out, "group:"+g.id)
 		if a.cfg.closed[g.id] {
 			continue
@@ -205,23 +219,41 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 		head.zones = append(head.zones, zone{1, 1 + w, y, "cfg:group:" + g.id})
 	}
 	p.add(head)
+	var preview []string
+	if g.id == "look" && !a.cfg.closed[g.id] {
+		preview = a.previewBlock(w)
+	}
+	// a prévia vem logo abaixo do botão do tema (e aparece junto quando ele está destacado)
+	add := func(cells []cfgCell, widths []int) {
+		row := a.configRow(cells, widths, focused, "│")
+		for _, c := range cells {
+			if c.id == "key:theme" {
+				row.lines = append(row.lines, preview...)
+				preview = nil
+			}
+		}
+		p.add(row)
+	}
 	if !a.cfg.closed[g.id] {
 		inner := w - 4
 		half := inner / 2
-		fits := func(c cfgCell) bool { return !g.wide && cells(a.Th.label(c.text)) <= half-4 }
+		fits := func(c cfgCell) bool { return !g.wide && !hasArrows(c.id) && cells(a.Th.label(c.text)) <= half-4 }
 		for i := 0; i < len(g.cells); i++ {
 			c := g.cells[i]
 			if i+1 < len(g.cells) && fits(c) && fits(g.cells[i+1]) {
-				p.add(a.configRow(g.cells[i:i+2], []int{half, inner - half}, focused, "│"))
+				add(g.cells[i:i+2], []int{half, inner - half})
 				i++
 				continue
 			}
-			p.add(a.configRow(g.cells[i:i+1], []int{inner}, focused, "│"))
-		}
-		if g.id == "look" {
-			if preview := a.previewBlock(w); preview != nil {
-				p.add(block{lines: preview})
+			if hasArrows(c.id) { // setas para voltar e avançar nos temas
+				const side = 5
+				add([]cfgCell{{"prev:" + c.id, "‹", "37"}, c, {"next:" + c.id, "›", "37"}}, []int{side, inner - 2*side, side})
+				continue
 			}
+			add(g.cells[i:i+1], []int{inner})
+		}
+		if preview != nil { // sem botão de tema, fica no fim do grupo
+			p.add(block{lines: preview})
 		}
 	}
 	p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
@@ -229,10 +261,11 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 
 func (a *App) viewConfig(top int) []string {
 	p := &page{}
-	ids := a.configIDs()
+	groups := a.configGroups()
+	ids := a.idsOf(groups)
 	a.cfg.cursor = min(a.cfg.cursor, len(ids)-1)
 	focused := ids[a.cfg.cursor]
-	for _, g := range a.configGroups() {
+	for _, g := range groups {
 		a.addGroup(p, g, focused)
 	}
 	apply := cfgCell{"apply", "✔ " + a.D.M("cfg_apply_all"), "32"}
@@ -248,7 +281,7 @@ func (a *App) viewConfig(top int) []string {
 // enterButton mostra a página com um botão Enter fixo embaixo, para escolher a opção
 // destacada sem subir o dedo. Em tela baixa o botão não entra.
 func (a *App) enterButton(p *page, top int) []string {
-	if a.H < 16 {
+	if a.H < 16 || a.SwipeScroll["config"] { // rolando livre, o destaque pode estar fora da tela
 		return a.window(p, top)
 	}
 	const height = 3
@@ -265,9 +298,18 @@ func (a *App) enterButton(p *page, top int) []string {
 	return append(lines, prefix(a.Th.box(w, "", "36", "1;36", center("⏎ Enter", w-4)))...)
 }
 
+// hasArrows diz se a opção tem setas de voltar e avançar.
+func hasArrows(id string) bool { return id == "key:theme" || id == "key:font" || id == "menutheme" }
+
 // configTap trata o toque (ou Enter) num item da tela.
 func (a *App) configTap(id string) Action {
 	p := &a.cfg
+	step := 1
+	if target, ok := strings.CutPrefix(id, "prev:"); ok {
+		id, step = target, -1
+	} else if target, ok := strings.CutPrefix(id, "next:"); ok {
+		id = target // o destaque fica na opção, não na seta
+	}
 	for i, other := range a.configIDs() {
 		if other == id {
 			p.cursor = i
@@ -281,9 +323,12 @@ func (a *App) configTap(id string) Action {
 		}
 		p.closed[arg] = !p.closed[arg]
 	case "key":
-		a.cycle(arg)
+		a.cycle(arg, step)
 	case "menutheme": // vale na hora
 		next := PaletteByID(a.Th.Palette.ID).next()
+		if step < 0 {
+			next = PaletteByID(a.Th.Palette.ID).prev()
+		}
 		if a.SetTheme != nil && a.SetTheme(next.ID) == nil {
 			a.Th.Palette = next
 		}
@@ -295,6 +340,16 @@ func (a *App) configTap(id string) Action {
 		next := storeViews[(a.storeView()+1)%len(storeViews)].id
 		if a.SetView != nil && a.SetView(next) == nil {
 			a.StoreView = next
+		}
+	case "swipe":
+		a.toggleSwipe(arg)
+	case "stats": // vale na hora
+		if a.SetStats != nil && a.SetStats(!a.Stats) == nil {
+			a.Stats = !a.Stats
+		}
+	case "prefetch": // vale na próxima abertura
+		if a.SetPrefetch != nil && a.SetPrefetch(!a.Prefetch) == nil {
+			a.Prefetch = !a.Prefetch
 		}
 	case "logoedit":
 		a.Open = "logo-edit"
@@ -318,9 +373,9 @@ func (a *App) configTap(id string) Action {
 	return ActNone
 }
 
-// cycle escolhe o próximo valor da opção; voltar ao gravado desfaz a escolha.
-func (a *App) cycle(key string) {
-	opts := a.Config.Options(key)
+// cycle anda step valores na opção (1 avança, -1 volta); voltar ao gravado desfaz a escolha.
+func (a *App) cycle(key string, step int) {
+	opts := a.options(key)
 	if len(opts) == 0 {
 		return
 	}
@@ -328,10 +383,10 @@ func (a *App) cycle(key string) {
 	next := 0
 	for i, o := range opts {
 		if o.Value == current {
-			next = (i + 1) % len(opts)
+			next = (i + step + len(opts)) % len(opts)
 		}
 	}
-	if opts[next].Value == a.Config.Get(key) {
+	if opts[next].Value == a.setting(key) {
 		delete(a.cfg.pending, key)
 		return
 	}

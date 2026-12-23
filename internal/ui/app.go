@@ -3,6 +3,7 @@ package ui
 import (
 	"github.com/lukymew/strawdotez/internal/app"
 	"github.com/lukymew/strawdotez/internal/data"
+	"time"
 )
 
 // Tela larga: dois painéis. Abaixo disso, um só.
@@ -35,34 +36,45 @@ type App struct {
 	Open   string // o que abrir fora do menu (quando Update devolve ActOpen)
 
 	// NewTools cria a lista de ferramentas; nil faz a aba abrir fora do menu.
-	NewTools   func() *Model
-	Backups    Backups // nil esconde o conteúdo da aba Backup
-	bkp        backupPane
-	Config     Settings // nil: a aba Config abre o menu antigo
-	cfg        configPane
-	SetEmoji   func(on bool) error
-	SetTheme   func(id string) error
-	Changes    map[string]string        // o que aplicar (quando Update devolve ActApply)
-	TermColors func() map[string]string // cores do Termux para a prévia (nil: sem prévia)
-	zones      []zone
-	confirm    string            // botão do Início esperando o 2º toque
-	seen       map[string]string // escolhas já lidas do arquivo (ver setting)
-	Catalog    Catalog           // nil: Loja, Perfis e Scripts abrem o menu antigo
-	cat        catalogPane
-	cursorAt   int    // item escolhido nas abas Ferr. e Mais
-	sub        string // tela aberta por cima da aba: profiles, scripts ou addons
-	shop       storePane
-	Repo       Repo // nil: Status, Ger., Fonte e Sync ficam vazias
-	files      filesPane
-	lists      map[string][]app.File // listas do chezmoi já lidas
-	scroll     int                   // primeira linha da página mostrada
-	free       bool                  // o dedo rolou: a página não segue o cursor
-	reserve    int                   // linhas guardadas embaixo da página (botão fixo)
-	Run        app.Choice            // o que executar (quando Update devolve ActRun)
-	StoreView  string                // viewList, viewShort ou viewBoxes
-	SetView    func(view string) error
-	Uninstall  Uninstaller // nil: a aba Mais não oferece desinstalar
-	rm         uninstallPane
+	NewTools       func() *Model
+	Backups        Backups // nil esconde o conteúdo da aba Backup
+	bkp            backupPane
+	Config         Settings // nil: a aba Config abre o menu antigo
+	cfg            configPane
+	SetEmoji       func(on bool) error
+	SetTheme       func(id string) error
+	Changes        map[string]string                 // o que aplicar (quando Update devolve ActApply)
+	ThemeColors    func(id string) map[string]string // cores de um tema escolhido e não aplicado
+	TermColors     func() map[string]string          // cores do Termux para a prévia (nil: sem prévia)
+	zones          []zone
+	confirm        string    // botão do Início esperando o 2º toque
+	read           readCache // o que já foi lido dos arquivos
+	Catalog        Catalog   // nil: Loja, Perfis e Scripts abrem o menu antigo
+	cat            catalogPane
+	cursorAt       int    // item escolhido nas abas Ferr. e Mais
+	sub            string // tela aberta por cima da aba: profiles, scripts ou addons
+	shop           storePane
+	Repo           Repo // nil: Status, Ger., Fonte e Sync ficam vazias
+	files          filesPane
+	lists          map[string][]app.File               // listas do chezmoi já lidas
+	scroll         int                                 // primeira linha da página mostrada
+	free           bool                                // o dedo rolou: a página não segue o cursor
+	reserve        int                                 // linhas guardadas embaixo da página (botão fixo)
+	Run            app.Choice                          // o que executar (quando Update devolve ActRun)
+	Prefetch       bool                                // consultar o Status em segundo plano ao abrir
+	SetPrefetch    func(on bool) error                 // grava a escolha
+	prefetched     chan statusResult                   // consulta em andamento ou pronta
+	InstalledAll   func(pkgs []string) map[string]bool // quais pacotes já estão instalados
+	Stats          bool                                // indicadores no rodapé
+	SetStats       func(on bool) error                 // grava a escolha
+	opened         time.Time                           // quando a aba foi aberta (zero: já medido)
+	openTime       time.Duration                       // quanto ela levou para aparecer
+	SwipeScroll    map[string]bool                     // abas em que arrastar só rola
+	SetSwipeScroll func(areas map[string]bool) error
+	StoreView      string // viewList, viewShort ou viewBoxes
+	SetView        func(view string) error
+	Uninstall      Uninstaller // nil: a aba Mais não oferece desinstalar
+	rm             uninstallPane
 }
 
 // ID devolve a aba atual.
@@ -106,11 +118,16 @@ func (a *App) Resize(w, h int) {
 // show troca de aba.
 func (a *App) show(i int) {
 	if i != a.Tab {
-		a.cursorAt, a.scroll, a.shop, a.cfg = 0, 0, storePane{}, configPane{}
+		a.cursorAt, a.scroll, a.shop = 0, 0, storePane{}
+		a.cfg = configPane{closed: map[string]bool{"swipe": true}} // longo: abre só quando pedem
 	} else {
 		delete(a.lists, a.ID()) // tocar de novo na aba relê
+		if a.ID() == "status" {
+			a.dropPrefetch()
+		}
 	}
-	a.Tab, a.sub, a.confirm, a.seen, a.free = i, "", "", nil, false
+	a.opened = time.Now()
+	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
 	switch id := a.ID(); {
 	case id == "store" && a.Tools == nil && a.NewTools != nil:
 		a.Tools = a.NewTools()
@@ -140,4 +157,11 @@ func (a *App) reload() {
 func (a *App) open(sub string) {
 	a.sub, a.scroll, a.free, a.confirm = sub, 0, false, ""
 	a.cat = catalogPane{items: a.Catalog.Items(a.catID())}
+	if sub == "profiles" && a.InstalledAll != nil { // um perfil seu pode ter pacotes de fora do catálogo
+		var all []string
+		for _, it := range a.cat.items {
+			all = append(all, it.Pkgs...)
+		}
+		a.cat.installed = a.InstalledAll(all)
+	}
 }

@@ -1,7 +1,6 @@
 package pm
 
 import (
-	"regexp"
 	"strings"
 
 	"github.com/lukymew/strawdotez/internal/proc"
@@ -15,11 +14,23 @@ type Found struct {
 // maxFound limita a lista (a busca de uma letra devolve milhares).
 const maxFound = 40
 
-var pkgName = regexp.MustCompile(`^[a-z0-9][a-z0-9+._-]*$`)
-
 // ValidName diz se s pode ser nome de pacote (minúsculas, números e + . _ -).
 // Serve para não passar texto estranho ao gerenciador.
-func ValidName(s string) bool { return len(s) <= 100 && pkgName.MatchString(s) }
+// Começa com letra ou número, para nunca virar uma opção do gerenciador.
+func ValidName(s string) bool {
+	if s == "" || len(s) > 100 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case c >= 'a' && c <= 'z', c >= '0' && c <= '9':
+		case i > 0 && strings.IndexByte("+._-", c) >= 0:
+		default:
+			return false
+		}
+	}
+	return true
+}
 
 // ParseApt lê a saída de `apt-cache search` ("nome - descrição"), um por linha.
 // Os nomes que começam com a busca vêm primeiro.

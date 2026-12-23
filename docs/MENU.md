@@ -10,16 +10,24 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Status | Arquivos diferentes do que o chezmoi guarda |
 | Ger. | Arquivos gerenciados, por pasta |
 | Fonte | Arquivos do repositório |
-| Loja | Pacotes (busca, áreas, prévia antes de instalar) e projetos do GitHub |
+| Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
 | Sync | Marca arquivos e aplica só eles, com backup antes |
 | Ferr. | Comandos do straw e do chezmoi |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |
-| Mais | Doctor, perfis, atualizar, scripts, chave SSH, extras, versão e desinstalar |
+| Mais | Doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
 
 ## Config
 
 Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes.
+
+Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e avançam.
+
+Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
+
+Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. No **Backup**, **Ver arquivos** lista o que cada cópia guarda, com o tamanho e as linhas de cada arquivo, e marca o que mudou ou sumiu desde então. Tocar na linha do arquivo (▸) abre: no que mudou há as abas Mudanças (só as linhas diferentes, lado a lado em tela larga) e Conteúdo; nos outros, o que está guardado.
+
+Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir. **Carregar antes** (também desligado) consulta o Status em segundo plano assim que o menu abre; vale na próxima abertura.
 
 - **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
 - **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).

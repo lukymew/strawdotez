@@ -14,7 +14,7 @@ English first, português abaixo.
 - `allow-external-apps` in `termux.properties` is **off** (`false`). Turning it on lets other apps run commands in Termux, but only apps you granted the `RUN_COMMAND` permission. You only need it for automation (Tasker and similar): set it to `true` in `~/.termux/termux.properties` and run `termux-reload-settings`.
 - Dangerous aliases were removed (`rmrf`, `iptablesflush`). `rm`, `cp` and `mv` ask for confirmation (`-i`).
 - Aliases worth knowing: `gita` runs `git add .` (stages everything; the pre-commit hook is your safety net), `shareterm` starts an SSH server, `listen` opens a port and `tb` sends text to a public paste service (termbin). Use them knowingly.
-- `straw` and the installer only install packages from your configured package manager and download `straw-ui` from this repository's releases, checking its sha256. Fonts you choose with `straw config` are downloaded from a fixed nerd-fonts tag and also checked by sha256.
+- `straw` and the installer only install packages from your configured package manager and download the `straw` binary from this repository's releases, checking its sha256. Fonts you choose with `straw config` are downloaded from a fixed nerd-fonts tag and also checked by sha256.
 
 ### Checking the installer before running it (optional)
 The one-line installer runs a script from the internet. To read and verify it first:
@@ -44,7 +44,7 @@ Open a private report in the repository's **Security** tab ("Report a vulnerabil
 - `allow-external-apps` no `termux.properties` fica **desligado** (`false`). Ligar deixa outros apps rodarem comandos no Termux, mas só os que você deu a permissão `RUN_COMMAND`. Só precisa disso para automação (Tasker e parecidos): ponha `true` em `~/.termux/termux.properties` e rode `termux-reload-settings`.
 - Aliases perigosos foram removidos (`rmrf`, `iptablesflush`). `rm`, `cp` e `mv` pedem confirmação (`-i`).
 - Aliases que merecem atenção: `gita` faz `git add .` (põe tudo na área de preparo; o hook de pre-commit é a rede de proteção), `shareterm` inicia um servidor SSH, `listen` abre uma porta e `tb` envia texto a um serviço público (termbin). Use sabendo disso.
-- O `straw` e o instalador só instalam pacotes pelo gerenciador configurado e baixam o `straw-ui` das releases deste repositório, conferindo o sha256.
+- O `straw` e o instalador só instalam pacotes pelo gerenciador configurado e baixam o binário `straw` das releases deste repositório, conferindo o sha256.
 
 ### Conferir o instalador antes de rodar (opcional)
 O instalador de uma linha roda um script da internet. Para ler e verificar antes:

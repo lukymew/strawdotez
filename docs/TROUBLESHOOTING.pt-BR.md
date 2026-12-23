@@ -14,7 +14,7 @@ chezmoi init -S ~/strawdotez && chezmoi apply -S ~/strawdotez
 Depois abra uma nova sessão (ou rode `reload`).
 
 ## `straw doctor` ou `straw tools` diz que falta o binário
-Não foi possível baixar o `straw-ui` (sem internet, ou a release não tem binário para a sua arquitetura). O resto continua funcionando em bash. Para tentar de novo, rode o instalador outra vez, ou fixe uma versão:
+Não foi possível baixar o binário `straw` (sem internet, ou a release não tem binário para a sua arquitetura). O resto continua funcionando em bash. Para tentar de novo, rode `straw update` ou o instalador, ou fixe uma versão:
 
 ```
 bash install.sh --version vX.Y.Z
@@ -49,7 +49,7 @@ O menu do `fzf` usa metade da tela, embaixo. Mude em `FZF_DEFAULT_OPTS` (arquivo
 ## `pkg` falha com 429 ou `CANNOT LINK EXECUTABLE`
 O espelho do Termux está desatualizado ou limitou os pedidos. Rode `termux-change-repo`, escolha o repositório principal e um espelho só (por exemplo `packages.termux.dev`), depois `pkg update && pkg upgrade`.
 
-## `straw-ui` morre com `bad system call`
+## `straw doctor` ou `straw tools` morre com `bad system call`
 Versões anteriores à v1.4.1 travam em aparelhos Android que bloqueiam a chamada `faccessat2`. Instale de novo para receber o binário corrigido: `curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh | bash`.
 
 ## Debian/Ubuntu: `open /data/local/tmp/...: no such file or directory`

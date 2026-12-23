@@ -3,7 +3,6 @@ package app
 import (
 	"path"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -20,12 +19,28 @@ var Projects = []Project{
 	{"reekta92/clin-rs", false},
 }
 
-var repoURL = regexp.MustCompile(`^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$`)
+// validRepo aceita só "dono/nome" do GitHub, com os caracteres que o GitHub permite.
+func validRepo(url string) bool {
+	rest, ok := strings.CutPrefix(url, "https://github.com/")
+	owner, name, slash := strings.Cut(rest, "/")
+	return ok && slash && name != "" && owner != "" && owner[0] != '-' &&
+		only(owner, "-") && only(name, "._-")
+}
+
+// only diz se s tem apenas letras, números e os caracteres de extra.
+func only(s, extra string) bool {
+	for _, r := range s {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune(extra, r)) {
+			return false
+		}
+	}
+	return true
+}
 
 // CloneTarget confere o endereço e diz onde o projeto ficaria ("" se não valer).
 func CloneTarget(home, url string) string {
 	url = strings.TrimSuffix(strings.TrimSuffix(url, "/"), ".git")
-	if !repoURL.MatchString(url) {
+	if !validRepo(url) {
 		return ""
 	}
 	name := path.Base(url)

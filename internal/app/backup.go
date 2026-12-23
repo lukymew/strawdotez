@@ -3,6 +3,7 @@ package app
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"errors"
@@ -268,6 +269,71 @@ func (b *Backups) load(id string) ([]entry, error) {
 		}
 		out = append(out, e)
 	}
+}
+
+// BackupFile é um arquivo dentro de uma cópia.
+type BackupFile struct {
+	Name  string
+	Size  int
+	Lines int // -1: não é texto (ou é um atalho)
+	State FileState
+}
+
+// FileState compara o arquivo guardado com o que está no aparelho agora.
+type FileState int
+
+const (
+	Same FileState = iota
+	Changed
+	Missing
+)
+
+func (b *Backups) state(e entry) FileState {
+	p := filepath.Join(b.Home, e.name)
+	fi, err := os.Lstat(p)
+	if errors.Is(err, fs.ErrNotExist) {
+		return Missing
+	}
+	if err != nil {
+		return Changed
+	}
+	if e.link != "" {
+		if link, err := os.Readlink(p); err != nil || link != e.link {
+			return Changed
+		}
+		return Same
+	}
+	if !fi.Mode().IsRegular() || fi.Mode().Perm() != e.mode {
+		return Changed
+	}
+	if data, err := os.ReadFile(p); err != nil || !bytes.Equal(data, e.data) {
+		return Changed
+	}
+	return Same
+}
+
+// Contents diz o que há numa cópia (só lê).
+func (b *Backups) Contents(id string) ([]BackupFile, error) {
+	entries, err := b.load(id)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]BackupFile, len(entries))
+	for i, e := range entries {
+		out[i] = BackupFile{Name: e.name, Size: len(e.data), Lines: countLines(e), State: b.state(e)}
+	}
+	return out, nil
+}
+
+func countLines(e entry) int {
+	if e.link != "" || bytes.IndexByte(e.data, 0) >= 0 {
+		return -1
+	}
+	n := bytes.Count(e.data, []byte("\n"))
+	if len(e.data) > 0 && e.data[len(e.data)-1] != '\n' {
+		n++ // última linha sem quebra
+	}
+	return n
 }
 
 // Restore volta os arquivos do backup. Antes guarda o estado atual, para dar para desfazer.

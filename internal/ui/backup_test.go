@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -69,3 +70,30 @@ func TestBackupDedo(t *testing.T) {
 		t.Fatal("deveria pedir confirmação:", a.bkp.confirm)
 	}
 }
+
+func (f *fakeBkp) Contents(string) ([]app.BackupFile, error) {
+	return []app.BackupFile{{Name: ".bashrc", Size: 2100, Lines: 58}, {Name: ".zshrc", Size: 90, Lines: 3}}, nil
+}
+
+func TestVerArquivosDoBackup(t *testing.T) {
+	a := newApp(48, 40)
+	a.Backups = &fakeBkp{}
+	a.show(tabIndex("backup"))
+	a.View()
+	a.chooseBackup(0)
+	if strings.Contains(a.View(), ".zshrc") {
+		t.Fatal("a lista começa fechada")
+	}
+	a.chooseBackup(3)
+	if v := a.View(); !strings.Contains(v, ".zshrc") || !strings.Contains(v, "2.1 KB") || !strings.Contains(v, "90 B") {
+		t.Fatal("devia listar os arquivos com o tamanho")
+	}
+	a.chooseBackup(3)
+	if strings.Contains(a.View(), ".zshrc") {
+		t.Fatal("o segundo toque fecha")
+	}
+}
+
+func (*fakeBkp) Diff(string, string) ([]app.DiffRow, error) { return nil, nil }
+
+func (*fakeBkp) Lines(string, string) ([]string, error) { return nil, nil }

@@ -47,7 +47,7 @@ func (a *App) loadFiles() {
 	var err error
 	switch a.ID() {
 	case "status":
-		a.files.list, err = a.Repo.Status()
+		a.files.list, err = a.status()
 	case "source":
 		a.files.list, err = a.Repo.Source()
 	default:

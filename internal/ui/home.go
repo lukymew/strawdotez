@@ -1,6 +1,10 @@
 package ui
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
 
 // ActOpen: o usuário escolheu um item da tela inicial (veja HomeModel.Chosen).
 const ActOpen Action = 100
@@ -143,19 +147,6 @@ func borderOf(color string) string {
 	return color
 }
 
-// setting é a escolha atual, lida do arquivo só uma vez até algo poder mudá-la.
-func (a *App) setting(key string) string {
-	v, ok := a.seen[key]
-	if !ok {
-		v = a.Config.Get(key)
-		if a.seen == nil {
-			a.seen = map[string]string{}
-		}
-		a.seen[key] = v
-	}
-	return v
-}
-
 // deviceRows é a linha do painel do aparelho.
 func (a *App) deviceRows(w int) []string {
 	parts := []string{a.Info.Env}
@@ -197,11 +188,11 @@ func (a *App) homeNote() string {
 		if a.Backups == nil {
 			return a.D.M("undo_none")
 		}
-		list, err := a.Backups.List()
-		if err != nil || len(list) == 0 {
+		when, ok := a.lastBackup()
+		if !ok {
 			return a.D.M("undo_none")
 		}
-		return a.D.M("ask_undo", list[0].When.Format("02/01 15:04"))
+		return a.D.M("ask_undo", app.LocalTime(when).Format("02/01 15:04"))
 	}
 	return ""
 }
@@ -281,7 +272,7 @@ func (a *App) viewStatus() string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		line += " · shell: " + a.setting("shell")
 	}
-	return a.Th.bar(a.Th.c("2", " "+clip(line, a.W-2)), a.W)
+	return a.Th.bar(a.Th.c("2", " "+clip(line+a.indicators(), a.W-2)), a.W)
 }
 
 // homeID lê o botão tocado numa zona do Início.

@@ -9,7 +9,7 @@ setup() {
     mkdir -p "$T/bin" "$T/data" "$T/home"
     export HOME="$T/home" STRAW_DIR="$T/data" CALLS="$T/calls" INSTALLED="$T/installed"
     : > "$CALLS"; : > "$INSTALLED"
-    unset PREFIX STRAW_PLAIN STRAW_UI
+    unset PREFIX STRAW_PLAIN STRAW_BIN
     export STRAW_ENV=termux   # no celular não há /etc/os-release, então fixamos o ambiente
 
     # dados mínimos (o que o chezmoi gera)
@@ -32,7 +32,7 @@ M_nothing_to_install="all installed"
 M_installing="installing: %s"
 M_done="done"
 M_failed="failed:"
-M_doctor_no_bin="no straw-ui"
+M_doctor_no_bin="no binary"
 M_back="Back"
 M_tools_header="tools"
 M_profiles_header="profiles"
@@ -59,7 +59,7 @@ S
     printf '#!/bin/bash\nif grep -qx "${@: -1}" "$INSTALLED"; then printf "install ok installed"; else exit 1; fi\n' > "$T/bin/dpkg-query"
     printf '#!/bin/bash\nexit 1\n' > "$T/bin/dpkg"
     chmod +x "$T"/bin/*
-    # tira ~/.local/bin do PATH para não achar um straw-ui real
+    # tira ~/.local/bin do PATH para não achar um straw real
     PATH="$T/bin:$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '/\.local/bin$' | paste -sd:)"
     export PATH
 }
@@ -118,12 +118,12 @@ S
 @test "doctor sem o binário avisa e sai com 1" {
     run bash "$STRAW" doctor
     [ "$status" -eq 1 ]
-    [[ "$output" == *"no straw-ui"* ]]
+    [[ "$output" == *"no binary"* ]]
 }
 
 @test "doctor chama o binário com os argumentos" {
     printf '#!/bin/bash\necho "ui $*"\n' > "$T/ui"; chmod +x "$T/ui"
-    STRAW_UI="$T/ui" run bash "$STRAW" doctor --quick
+    STRAW_BIN="$T/ui" run bash "$STRAW" doctor --quick
     [ "$status" -eq 0 ]
     [ "$output" = "ui doctor --quick" ]
 }
@@ -134,6 +134,7 @@ S
 }
 
 @test "menu de ferramentas mostra emojis e o plain os remove" {
+    mkdir -p "$HOME/.config/strawdotez"; touch "$HOME/.config/strawdotez/emoji"
     printf '#!/bin/bash\ncat >&2\n' > "$T/bin/fzf"; chmod +x "$T/bin/fzf"
     run bash -c "source <(sed '/^case \"\${1:-}\"/,\$d' '$STRAW'); STRAW_ENV=termux; menu_tools" </dev/null
     [[ "$output" == *"🧰 Utilities"* ]]
@@ -176,4 +177,11 @@ fake_go() {
     STRAW_BIN="$T/gostraw" run bash "$STRAW"
     [[ "$output" == *"help-title"* ]]
     [[ "$output" != *"binario-go"* ]]
+}
+
+@test "sem a opção de emojis ligada, o menu em bash não mostra ícones" {
+    rm -f "$HOME/.config/strawdotez/emoji"
+    run bash -c "source <(sed '/^case \"\${1:-}\"/,\$d' '$STRAW'); ic X"
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
 }

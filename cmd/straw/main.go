@@ -23,7 +23,7 @@ import (
 var version = "dev"
 
 func main() {
-	os.Exit(cli.Run("straw", version, os.Args[1:], home))
+	os.Exit(cli.Run(version, os.Args[1:], home))
 }
 
 // bashScript é o caminho do straw em bash.
@@ -56,7 +56,7 @@ func open(d *data.Data, item string) error {
 	}
 	switch item {
 	case "tools":
-		cli.RunTools("straw", nil)
+		cli.RunTools(nil)
 		return nil
 	case "about":
 		return about(d)
@@ -211,8 +211,15 @@ func home() int {
 		Install: func(p string) error { return pm.Install(env.Key, []string{p}) },
 	}
 	hooks.Config, hooks.Apply, hooks.Colors = cfg, cfg.Apply, cfg.Colors
+	hooks.ThemeColors = cfg.ThemeColors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.StoreView = app.StoreView(homeDir())
+	hooks.Stats = app.Stats(homeDir())
+	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
+	hooks.Prefetch = app.Prefetch(homeDir())
+	hooks.SetPrefetch = func(on bool) error { return app.SetPrefetch(homeDir(), on) }
+	hooks.SwipeScroll = app.SwipeScroll(homeDir())
+	hooks.SetSwipeScroll = func(areas map[string]bool) error { return app.SetSwipeScroll(homeDir(), areas) }
 	hooks.SetView = func(v string) error { return app.SetStoreView(homeDir(), v) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d

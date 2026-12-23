@@ -1,5 +1,12 @@
 package ui
 
+import (
+	"strconv"
+	"time"
+
+	"github.com/lukymew/strawdotez/internal/proc"
+)
+
 import "strings"
 
 // Em cima de cada aba, "← Voltar" e o título; embaixo, a barra de estado com Sair.
@@ -48,7 +55,7 @@ func (t Theme) bar(line string, w int) string {
 		code = "48;5;234"
 	}
 	bg := "\x1b[" + code + "m"
-	pad := strings.Repeat(" ", max(w-cells(plain(line)), 0))
+	pad := strings.Repeat(" ", max(w-shown(line), 0))
 	return bg + strings.ReplaceAll(line, "\x1b[0m", "\x1b[0m"+bg) + pad + "\x1b[0m"
 }
 
@@ -78,5 +85,26 @@ func (a *App) statusText() string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		s += " · " + a.setting("shell")
 	}
-	return "📱 " + s
+	return "📱 " + s + a.indicators()
+}
+
+// indicators são a RAM do menu e o tempo que a aba levou para abrir. Só com a
+// opção ligada, e só são lidos quando a tela é redesenhada.
+func (a *App) indicators() string {
+	if !a.Stats {
+		return ""
+	}
+	out := ""
+	if mb := proc.MemoryMB(); mb > 0 {
+		out = " · " + strconv.Itoa(mb) + " MB"
+	}
+	if !a.opened.IsZero() {
+		a.openTime, a.opened = time.Since(a.opened), time.Time{}
+	}
+	if ms := a.openTime.Milliseconds(); ms > 0 {
+		out += " · " + strconv.FormatInt(ms, 10) + " ms"
+	} else if a.openTime > 0 {
+		out += " · <1 ms"
+	}
+	return out
 }

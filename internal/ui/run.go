@@ -29,7 +29,7 @@ func Run(d *data.Data, all []tools.Entry, th Theme, h Hooks) int {
 	for {
 		act, err := screen(fd, m, d, th)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "straw-ui:", err)
+			fmt.Fprintln(os.Stderr, "straw:", err)
 			return 1
 		}
 		if act == ActQuit {
@@ -124,7 +124,7 @@ func frame(view, prev string, wipe bool, w, height int) string {
 		}
 		fmt.Fprintf(&b, "\x1b[%d;1H%s", i+1, l)
 		// com a linha cheia o cursor fica na última coluna, e limpar apagaria a letra dela
-		if cells(ansi.ReplaceAllString(l, "")) < w {
+		if shown(l) < w {
 			b.WriteString("\x1b[K")
 		}
 	}

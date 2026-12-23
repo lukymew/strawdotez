@@ -91,6 +91,15 @@ func PaletteByID(id string) Palette {
 }
 
 // next devolve o tema seguinte na lista.
+func (p Palette) prev() Palette {
+	for i, q := range Palettes {
+		if q.ID == p.ID {
+			return Palettes[(i+len(Palettes)-1)%len(Palettes)]
+		}
+	}
+	return Palettes[len(Palettes)-1]
+}
+
 func (p Palette) next() Palette {
 	for i, q := range Palettes {
 		if q.ID == p.ID {

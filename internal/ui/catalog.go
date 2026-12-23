@@ -11,10 +11,11 @@ type Catalog interface {
 const ActRun Action = 102
 
 type catalogPane struct {
-	items   []app.Item
-	cursor  int
-	open    int // item com o detalhe aberto (índice+1; 0 = a lista)
-	confirm int // ação esperando o 2º toque (índice+1)
+	items     []app.Item
+	installed map[string]bool // pacotes dos perfis que já estão no aparelho
+	cursor    int
+	open      int // item com o detalhe aberto (índice+1; 0 = a lista)
+	confirm   int // ação esperando o 2º toque (índice+1)
 }
 
 // catID é o catálogo que a tela atual mostra ("" = nenhum).
@@ -47,6 +48,9 @@ func (a *App) itemLabel(it app.Item) string {
 }
 
 func (a *App) viewCatalog(top int) []string {
+	if a.sub == "profiles" {
+		return a.viewProfiles(top)
+	}
 	p := &a.cat
 	if p.open == 0 {
 		labels := make([]string, len(p.items))
@@ -83,6 +87,9 @@ func (a *App) viewCatalog(top int) []string {
 func (a *App) closeItem() { a.cat.cursor, a.cat.open, a.cat.confirm = a.cat.open-1, 0, 0 }
 
 func (a *App) chooseCatalog(i int) Action {
+	if a.sub == "profiles" {
+		return a.chooseProfile(i)
+	}
 	p := &a.cat
 	p.cursor = i
 	if p.open == 0 {
@@ -115,6 +122,14 @@ func (a *App) updateCatalog(k Key) Action {
 	last := len(p.items) - 1
 	if p.open > 0 {
 		last = len(p.items[p.open-1].Choices)
+	}
+	if a.sub == "profiles" {
+		last = len(a.profileRows()) - 1
+		if k.Kind == KWheelUp || k.Kind == KWheelDown {
+			p.confirm = 0
+			a.swipe(&p.cursor, last+1, k)
+			return ActNone
+		}
 	}
 	switch k.Kind {
 	case KUp, KWheelUp:
