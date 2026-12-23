@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Store, Packages: the Clear button is now Unmark all.
+
 ## [1.11.0] - 2026-12-23
 
 ### Added
