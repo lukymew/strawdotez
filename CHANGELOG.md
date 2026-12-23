@@ -20,6 +20,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Package profiles live in Store, next to Packages and Projects (no longer in More).
 
 ### Fixed
+- On Android, backup times are shown in the phone's time zone instead of UTC.
 - The theme preview now appears for themes that write colors as `key: value` (Gruvbox, Material).
 - No emoji is shown with the emoji option off: the bash menu now reads the same setting, and ⚙ ⚠ ✅ ⚪ ➕ are filtered too.
 

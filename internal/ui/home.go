@@ -1,6 +1,10 @@
 package ui
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/lukymew/strawdotez/internal/app"
+)
 
 // ActOpen: o usuário escolheu um item da tela inicial (veja HomeModel.Chosen).
 const ActOpen Action = 100
@@ -188,7 +192,7 @@ func (a *App) homeNote() string {
 		if !ok {
 			return a.D.M("undo_none")
 		}
-		return a.D.M("ask_undo", when.Format("02/01 15:04"))
+		return a.D.M("ask_undo", app.LocalTime(when).Format("02/01 15:04"))
 	}
 	return ""
 }

@@ -126,7 +126,7 @@ func (a *App) viewBackup(top int) []string {
 	}
 	for n, bk := range b.list {
 		restore, remove := 2*n+1, 2*n+2
-		name := a.Th.label("💾 ") + bk.When.Format("02/01/2006  15:04")
+		name := a.Th.label("💾 ") + app.LocalTime(bk.When).Format("02/01/2006  15:04")
 		tag := ""
 		if n == 0 {
 			tag = a.D.M("bkp_latest")
