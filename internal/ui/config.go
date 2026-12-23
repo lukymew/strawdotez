@@ -266,6 +266,9 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 	p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
 }
 
+// configWidth é a largura máxima das caixas da Config.
+const configWidth = 60
+
 func (a *App) viewConfig(top int) []string {
 	p := &page{}
 	groups := a.configGroups()
@@ -374,8 +377,7 @@ func (a *App) configTap(id string) Action {
 		return ActOpen
 	case "addon":
 		if i, err := strconv.Atoi(arg); err == nil && i < len(p.addons) {
-			a.Run = p.addons[i].Choices[0]
-			return ActRun
+			return a.runChoice(p.addons[i].Choices[0])
 		}
 	case "apply":
 		if len(p.pending) > 0 {

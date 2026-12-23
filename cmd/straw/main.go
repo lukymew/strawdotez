@@ -43,6 +43,15 @@ func delegate(sub ...string) error {
 	return c.Run()
 }
 
+// quiet roda o straw em bash sem usar a tela. Sem entrada, uma pergunta do chezmoi
+// vira erro, e quem chamou repete no terminal.
+func quiet(sub ...string) error {
+	c := proc.Command("bash", append([]string{bashScript()}, sub...)...)
+	c.Env = append(os.Environ(), "STRAW_NO_BIN=1", "STRAW_QUIET=1")
+	_, err := c.CombinedOutput()
+	return err
+}
+
 // open abre o item escolhido na tela inicial.
 func open(d *data.Data, item string) error {
 	// Config e Loja mudam arquivos: sem backup, não abre.
@@ -282,6 +291,12 @@ func home() int {
 			}
 		}
 		return delegate(c.Args...)
+	}
+	hooks.Quiet = func(c app.Choice) error {
+		if _, err := backups().Create(); err != nil {
+			return err
+		}
+		return quiet(c.Args...)
 	}
 	return ui.RunApp(d, info, th, hooks)
 }

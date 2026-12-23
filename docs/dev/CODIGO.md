@@ -1,5 +1,7 @@
 # Mapa do código
 
+Como cada parte funciona, por assunto: [especificações](spec/README.md).
+
 ## Fluxo
 
 1. `cmd/straw/main.go` monta as dependências (`AppHooks`) e chama `ui.RunApp`.
@@ -30,6 +32,9 @@
 - `backup.go`: `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última; guarda `Keep` (10). `Restore` salva o estado atual antes e não apaga arquivos criados depois.
 - `chezmoi.go`: leitura para Status, Ger., Fonte e Sync. Não grava nada.
 - `catalog.go`: addons, perfis e scripts; quem executa é o bash.
+- `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
+- `diff.go`: lê um arquivo de um backup, compara e põe as linhas em volta.
+- `logos.go`: os logos próprios e o editor.
 - `projects.go`: lista de projetos e validação do endereço (só GitHub por HTTPS).
 - `uninstall.go`: backup em `~/straw-backup` e remoção de `programFiles`.
 
@@ -57,7 +62,9 @@ Telas:
 - `store.go`: Loja. `model.go`: lista de pacotes (busca, marcas, instalação).
 - `commands.go`: Ferr. `more.go`: Mais.
 - `config.go`, `preview.go`: Config e prévia de cores.
-- `backup.go`: Backup. `uninstall.go`: desinstalar (os botões trocam de lugar na segunda confirmação).
+- `backup.go`: Backup. `bkpfiles.go`: a lista de arquivos de uma cópia (pastas, destaque, prévia em tela larga). `diff.go`: o arquivo aberto.
+- `hint.go`: linha de dica e Cancelar. `keep.go`: adicionar e guardar. `tour.go`: apresentação. `logos.go`: lista de logos. `prefetch.go`: Status em segundo plano.
+- `uninstall.go`: desinstalar (os botões trocam de lugar na segunda confirmação).
 - `catalog.go`, `list.go`: perfis, scripts e addons.
 
 ## Outros pacotes

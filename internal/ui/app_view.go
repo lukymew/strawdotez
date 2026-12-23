@@ -47,7 +47,7 @@ func (a *App) View() string {
 	case a.ID() == "backup" && a.Backups != nil:
 		lines = append(lines, a.viewBackup(len(lines))...)
 	case a.ID() == "config" && a.Config != nil:
-		lines = append(lines, a.viewConfig(len(lines))...)
+		lines = append(lines, a.narrow(configWidth, a.viewConfig, len(lines))...)
 	case isFiles(a.ID()):
 		lines = append(lines, a.viewFiles(len(lines))...)
 	default:
@@ -97,6 +97,27 @@ func (a *App) View() string {
 		lines[i] = a.Th.paint(l, a.W)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// narrow desenha a tela numa coluna de até width colunas, no meio: numa tela larga
+// (tablet) as caixas não se esticam de ponta a ponta.
+func (a *App) narrow(width int, view func(int) []string, top int) []string {
+	full := a.W
+	if full <= width {
+		return view(top)
+	}
+	first, margin := len(a.zones), (full-width)/2
+	a.W = width
+	lines := view(top)
+	a.W = full
+	for i := first; i < len(a.zones); i++ {
+		a.zones[i].x0 += margin
+		a.zones[i].x1 += margin
+	}
+	for i, l := range lines {
+		lines[i] = strings.Repeat(" ", margin) + l
+	}
+	return lines
 }
 
 // columns junta duas colunas; a da esquerda é completada até a largura w.

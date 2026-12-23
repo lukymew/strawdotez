@@ -84,6 +84,26 @@ func (a *App) viewCatalog(top int) []string {
 	return a.listView(top, msg, labels, p.cursor)
 }
 
+// runChoice executa a ação. Ligar e desligar um extra roda aqui mesmo, com um aviso
+// curto; o terminal só aparece se falhar ou se houver uma pergunta.
+func (a *App) runChoice(c app.Choice) Action {
+	a.Run = c
+	if !c.Quiet || a.Quiet == nil || a.Quiet(c) != nil {
+		return ActRun
+	}
+	key := "addon_on"
+	if c.Key == "do_off" {
+		key = "addon_off"
+	}
+	a.flash, a.confirm, a.cat.confirm = a.D.M(key), "", 0
+	items := a.Catalog.Items("store")
+	a.cfg.addons = items
+	if a.catID() == "store" {
+		a.cat.items = items
+	}
+	return ActNone
+}
+
 func (a *App) closeItem() { a.cat.cursor, a.cat.open, a.cat.confirm = a.cat.open-1, 0, 0 }
 
 func (a *App) chooseCatalog(i int) Action {
@@ -111,8 +131,7 @@ func (a *App) chooseCatalog(i int) Action {
 	case !choices[i-1].Safe && p.confirm != i:
 		p.confirm = i
 	default:
-		a.Run = choices[i-1]
-		return ActRun
+		return a.runChoice(choices[i-1])
 	}
 	return ActNone
 }

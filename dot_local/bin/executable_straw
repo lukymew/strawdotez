@@ -399,7 +399,8 @@ cfg_change() { # chave valor: grava e aplica
         theme) rm -f "$HOME/.termux/colors.properties" ;;
         font)  rm -f "$HOME/.termux/font.ttf" ;;
     esac
-    if chezmoi apply; then say "$M_cfg_restart"; else say "$M_cfg_noapply" >&2; return 1; fi
+    # sem tela (menu): uma pergunta do chezmoi vira erro, e o menu repete no terminal
+    if chezmoi apply ${STRAW_QUIET:+--no-tty}; then say "$M_cfg_restart"; else say "$M_cfg_noapply" >&2; return 1; fi
 }
 
 cfg_menu() {

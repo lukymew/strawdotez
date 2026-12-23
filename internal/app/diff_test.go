@@ -15,3 +15,23 @@ func TestDiffSoAsDiferencas(t *testing.T) {
 		t.Fatalf("linha apagada: %+v", got)
 	}
 }
+
+func TestContexto(t *testing.T) {
+	old := []string{"1", "2", "3", "4", "5", "6", "7", "8", "9"}
+	cur := []string{"1", "2", "3", "4", "X", "6", "7", "8", "9"}
+	got := Context(old, diffLines(old, cur), 2)
+	var s string
+	for _, r := range got {
+		switch {
+		case r.Gap:
+			s += "|"
+		case r.Same:
+			s += r.Old
+		default:
+			s += "[" + r.Old + r.New + "]"
+		}
+	}
+	if s != "|34[5X]67|" {
+		t.Fatal(s)
+	}
+}

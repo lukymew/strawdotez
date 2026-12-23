@@ -1,6 +1,8 @@
 package ui
 
 import (
+	"errors"
+	"strings"
 	"testing"
 
 	"github.com/lukymew/strawdotez/internal/app"
@@ -64,5 +66,25 @@ func TestMarcasDosPacotes(t *testing.T) {
 		if got != want {
 			t.Fatalf("plain=%v: %v", plain, got)
 		}
+	}
+}
+
+func TestExtraSemSairDoMenu(t *testing.T) {
+	a := newApp(46, 40)
+	a.Catalog = &app.Catalog{Home: t.TempDir(), Off: func() []string { return nil }}
+	c := app.Choice{Key: "do_off", Args: []string{"store", "off", "git"}, Quiet: true}
+	a.Quiet = func(app.Choice) error { return nil }
+	a.D.Msg["addon_off"] = "Desligado"
+	a.activate("more")
+	if a.runChoice(c) != ActNone || !strings.Contains(a.View(), "Desligado") {
+		t.Fatal("desliga sem sair e avisa")
+	}
+	a.Update(Key{Kind: KDown})
+	if strings.Contains(a.View(), "Desligado") {
+		t.Fatal("o aviso some no próximo toque")
+	}
+	a.Quiet = func(app.Choice) error { return errors.New("pergunta") }
+	if a.runChoice(c) != ActRun {
+		t.Fatal("com erro vai para o terminal")
 	}
 }

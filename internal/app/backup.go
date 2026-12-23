@@ -37,6 +37,9 @@ type Backups struct {
 	Dir   string
 	Files func() ([]string, error) // caminhos relativos ao Home
 	Now   func() time.Time
+
+	stamp string // última cópia lida para mostrar (ver opened)
+	last  []entry
 }
 
 // Backup é uma cópia guardada.

@@ -36,7 +36,7 @@ const (
 type Key struct {
 	Kind KeyKind
 	R    rune
-	X, Y int // só em KClick
+	X, Y int // no toque; X também ao deslizar
 }
 
 // ParseKeys converte o que o terminal mandou em teclas. Um ESC sozinho é Esc.
@@ -117,9 +117,9 @@ func mouse(b []byte) (Key, int) {
 		case c == 'M' || c == 'm':
 			switch {
 			case v[0] == 64 && c == 'M':
-				return Key{Kind: KWheelUp}, n + 1
+				return Key{Kind: KWheelUp, X: v[1] - 1}, n + 1
 			case v[0] == 65 && c == 'M':
-				return Key{Kind: KWheelDown}, n + 1
+				return Key{Kind: KWheelDown, X: v[1] - 1}, n + 1
 			case v[0] == 0 && c == 'm':
 				return Key{Kind: KClick, X: v[1] - 1, Y: v[2] - 1}, n + 1
 			}
