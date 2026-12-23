@@ -30,7 +30,7 @@ Usar tudo pelo toque, num celular em pé, sem tela cheia e sem som.
 | qualquer | celular: uma coluna |
 | 60 ou mais | Config fica numa coluna de 60, no meio |
 | 70 ou mais de espaço para as diferenças | cópia e atual lado a lado |
-| 80 ou mais | Backup: lista à esquerda, arquivo à direita |
+| 80 ou mais | Backup, Status, Ger., Fonte e Sync: lista à esquerda, arquivo à direita |
 
 ## Regras
 

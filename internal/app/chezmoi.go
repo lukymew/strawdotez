@@ -16,10 +16,11 @@ type File struct {
 	Note string // código do chezmoi status
 }
 
-// Repo lê o chezmoi. Só leitura: quem aplica é o laço principal, com cópia antes.
+// Repo lê o chezmoi (quem aplica é o laço principal, com cópia antes) e roda o git da fonte.
 type Repo struct {
 	Home   string
 	Output func(args ...string) (string, error)
+	GitRun func(args ...string) (string, error) // nil = o git de verdade
 }
 
 // NewRepo liga o Repo ao chezmoi instalado.

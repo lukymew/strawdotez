@@ -24,6 +24,7 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
 - **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from the `straw` touch menu.
 - **Backup and restore** of your dotfiles from the menu.
+- **GitHub from the menu:** pull, commit, push and see the history of your dotfiles.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 

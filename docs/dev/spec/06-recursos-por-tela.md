@@ -1,0 +1,65 @@
+# Recursos por tela, com o código
+
+| | |
+|---|---|
+| **Situação** | Implementado |
+| **Módulos** | `internal/ui`, `internal/app` |
+| **Conferido com** | versão 1.11.1, 2026-12-23 |
+
+Para cada recurso: o que se vê, onde está o código, como funciona e o que conferir ao mexer.
+
+## GitHub na aba Fonte
+
+Baixar, Salvar, Enviar e Histórico, em cima da lista.
+
+**Código:** `internal/app/git.go`, `internal/ui/github.go`, botão de confirmação em `keep.go`.
+
+1. O botão chega como `git:<ação>` em `filesTap`, que chama `gitOpen`.
+2. `gitOpen` pede ao `Repo.Git`. Baixar (`pull --ff-only`) e Histórico (`log`) mostram o resultado. Salvar mostra antes `status --porcelain`; Enviar mostra os commits que faltam (`log @{u}..`).
+3. Salvar e Enviar ganham um botão que pede o segundo toque; aí `gitDo` roda `commit` (depois de `add -A`) ou `push`.
+4. `gitRun` chama `chezmoi git --` sem deixar o git pedir senha (`GIT_TERMINAL_PROMPT=0`, ssh em `BatchMode`) e mata o processo depois de 90 s.
+
+**Regras:** nada é enviado sem o segundo toque. `commit` recusa arquivo **novo** com nome de senha ou chave (`looksSecret`, a mesma lista de Adicionar arquivo).
+
+**Pode falhar:** sem login no GitHub, Enviar mostra o erro do git. Sem nome e e-mail no git, Salvar mostra o erro. Baixar não junta históricos diferentes (`--ff-only`); nesse caso use `straw update`.
+
+**Limite:** a conferência de segredo olha o nome, não o conteúdo.
+
+## Lista e arquivo lado a lado (tablet)
+
+Status, Ger., Fonte e Sync, com 80 colunas ou mais.
+
+**Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `viewDetail` (`detail.go`).
+
+- `viewFilesSplit` desenha a lista com a largura da esquerda (`listWidth`), depois o arquivo no resto, e junta com `columns`.
+- `pane` tem a própria rolagem (`files.peek`) e desloca as áreas de toque para a direita.
+- O destaque fica sempre na lista. Deslizar sobre o arquivo rola o texto (`splitKey`).
+
+**Ao mexer:** toda tela nova em duas colunas precisa deslocar o `x` das áreas de toque.
+
+## Arquivos de um backup
+
+**Código:** `bkpfiles.go`, `backup.go`, `diff.go` (ui) e `app/diff.go`.
+
+- `tree` monta as pastas; só as que têm mudança começam abertas.
+- `app.Backups.Read` devolve diferenças e texto numa leitura só, e guarda a última cópia aberta.
+- `Context` põe 2 linhas iguais em volta de cada mudança; `⋯` marca o que foi pulado.
+
+## Pacotes dentro de um perfil
+
+**Código:** `profiles.go`.
+
+- `profileRows` é a lista de paradas do destaque: perfil, botões, pacotes e o botão do pacote aberto.
+- `packageRow` mostra o pacote; `pkgInfo` tira a descrição do catálogo da Loja.
+- Instalar um pacote é o mesmo `Choice{Pkgs}` do perfil, com um pacote só.
+
+## Ligar e desligar um extra
+
+**Código:** `catalog.go` (`runChoice`) e `cmd/straw/main.go` (`hooks.Quiet`).
+
+- `Choice.Quiet` roda o bash escondido, com `STRAW_QUIET=1` (o chezmoi não pergunta nada).
+- Se falhar, o menu repete a ação no terminal, para a pergunta aparecer. Acontece quando há arquivo mudado à mão.
+
+## Largura dos símbolos
+
+`runeCells` (`view.go`) diz quantas colunas cada caractere ocupa. Um valor errado entorta a borda da caixa; `view_width_test.go` cobre os símbolos usados.

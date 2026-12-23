@@ -21,11 +21,13 @@
 
 **Arquivos.** `Add` usa `chezmoi add --secrets=error`; `ReAdd` não vale para templates (`.tmpl`). Nomes que parecem segredo não são oferecidos.
 
+**Git.** `Repo.Git` baixa, salva, envia e mostra o histórico da fonte ([detalhes](06-recursos-por-tela.md)).
+
 ## Regras
 
 - Backup antes de qualquer mudança.
 - Caminho de dentro de um backup tem que ser local (`filepath.IsLocal`).
-- Nada é enviado ao GitHub.
+- Só o botão Enviar manda algo ao GitHub, e pede o segundo toque.
 
 ## O que pode falhar
 
@@ -33,4 +35,4 @@ Sem chezmoi no `PATH`, Status, Ger. e Fonte mostram o erro. `Restore` não apaga
 
 ## O que falta
 
-Esquecer e editar um arquivo gerenciado; git do repositório (pull, commit, push).
+Esquecer e editar um arquivo gerenciado; conferir o conteúdo (não só o nome) antes de salvar.
