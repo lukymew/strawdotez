@@ -9,6 +9,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - Backup: while Restore or Delete waits for the second tap, the other button becomes Cancel.
+- `bash scripts/simular.sh [termux|linux]`: installs into a temporary folder as on Termux and on plain Linux, and drives the menu.
+
+### Fixed
+- With fzf older than 0.48 (Debian, Ubuntu), bash and zsh no longer print `unknown option` on start; the distro key bindings are used.
 
 ## [1.10.0] - 2026-12-23
 

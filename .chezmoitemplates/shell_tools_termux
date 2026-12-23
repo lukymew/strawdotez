@@ -9,16 +9,25 @@ fi
 
 if [ -n "$_fx" ]; then
     # Ctrl+R busca no histórico, Ctrl+T busca arquivos, Alt+C entra em pastas
+    # --zsh e --bash só existem no fzf 0.48+: no mais antigo (Debian e Ubuntu),
+    # usa os atalhos que o pacote da distro traz.
+    _fd=/usr/share/doc/fzf/examples
     if [ -n "$ZSH_VERSION" ]; then
         _fc="${XDG_CACHE_HOME:-$HOME/.cache}/fzf-init.zsh"
         if [ ! -s "$_fc" ] || [ "$_fx" -nt "$_fc" ]; then
-            mkdir -p "${_fc%/*}" && "$_fx" --zsh > "$_fc"
+            mkdir -p "${_fc%/*}" && "$_fx" --zsh > "$_fc" 2>/dev/null
         fi
-        source "$_fc"
+        if [ -s "$_fc" ]; then
+            source "$_fc"
+        elif [ -f "$_fd/key-bindings.zsh" ]; then
+            source "$_fd/key-bindings.zsh"
+        fi
     elif [ -f "$PREFIX/share/fzf/key-bindings.bash" ]; then
         source "$PREFIX/share/fzf/key-bindings.bash"   # só atalhos: abre bem mais rápido
-    else
-        eval "$("$_fx" --bash)"
+    elif _fc="$("$_fx" --bash 2>/dev/null)" && [ -n "$_fc" ]; then
+        eval "$_fc"
+    elif [ -f "$_fd/key-bindings.bash" ]; then
+        source "$_fd/key-bindings.bash"
     fi
 fi
 
@@ -32,4 +41,4 @@ if [ -n "$_zx" ]; then
     fi
     source "$_zc"
 fi
-unset _fx _zx _fc _zc _zs
+unset _fx _zx _fc _fd _zc _zs

@@ -8,6 +8,8 @@ Antes de dar `git push`, confira o que a mudança toca.
 - [ ] ROADMAP: marcar o item feito
 - [ ] CHANGELOG: uma linha em "Unreleased" (ou na versão nova)
 
+- [ ] Mudou instalação, shell ou menu: `bash scripts/simular.sh` (imita Termux e Linux numa pasta temporária)
+
 ## Mudou uma mensagem ou texto de pergunta
 - [ ] Nos dois idiomas em `.chezmoidata/i18n.yaml` (ou no dict de `.chezmoi.toml.tmpl`)
 - [ ] `python scripts/check-i18n.py` mostra OK
