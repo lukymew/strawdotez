@@ -72,10 +72,9 @@ E siga o [CHECKLIST.md](CHECKLIST.md). Teste o patch num clone limpo.
 - **Termux:** nunca tela cheia e sem beep. Mudar `termux.properties`, mesmo um comentário, faz o script do chezmoi copiá-lo de novo por cima do do usuário (guardando um `.bak`).
 - **Releases:** o `straw update` baixa o binário da última release. Um binário compilado à mão é substituído se a release tiver outro.
 
-## Estado em 2026-12-22
+## Estado em 2026-12-23
 
-- Última release: **v1.9.0**, com o menu antigo. Tudo do menu novo está no `main`, sem release.
-- **Publicar a próxima release é o passo mais importante**, depois de testar no aparelho.
+- Última release: **v1.10.0**, com o menu novo.
 - O menu não foi conferido por completo no aparelho: Status, Ger., Fonte, Sync, SSH, temas, Backup e "Teclado ao abrir".
 - O "Teclado ao abrir" e os templates alterados não foram testados com um chezmoi real no ambiente de desenvolvimento.
 

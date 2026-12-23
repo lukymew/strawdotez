@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-23
+
 ### Removed
 - The `straw-ui` binary. `straw doctor` and `straw tools` run in `straw`; `straw update` and the installer delete the old `~/.local/bin/straw-ui` once the new binary is in place.
 
@@ -12,7 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Optional indicators (Config, Advanced options, off by default): the footer shows the menu's RAM use and how long the tab took to open.
 - Config has ‹ and › arrows to go back and forward through the Termux and menu themes and the fonts.
 - Advanced option (off by default): load the Status list in the background when the menu opens.
-- Backup has a View files button on each copy, with the size and line count of each file, and marks what changed or is missing now; tap a file (▸) to see inside; changed ones have Changes and Contents tabs: changed ones show the differing lines (side by side on wide screens), the others show what was saved.
+- Backup has a View files button on each copy, with the size and line count of each file, and marks what changed or is missing now; tap a file (▸) to see inside. Changed files have Changes (differing lines, side by side on wide screens) and Contents tabs.
 - Profiles show a colored mark: all installed (✔) or partly installed (◐); installed packages are green inside.
 - Tapping a profile expands it in place and lists what it installs.
 
