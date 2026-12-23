@@ -15,6 +15,7 @@ type Backups interface {
 	Remove(id string) error
 	Contents(id string) ([]app.BackupFile, error)
 	Diff(id, name string) ([]app.DiffRow, error)
+	Lines(id, name string) ([]string, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
@@ -26,9 +27,10 @@ type backupPane struct {
 	msg     string
 	shown   string           // cópia com a lista de arquivos aberta
 	files   []app.BackupFile // os arquivos dela
-	file    int              // destaque num arquivo mudado: 1 é o primeiro; 0, nenhum
-	open    string           // arquivo com as diferenças abertas
-	rows    []app.DiffRow    // as diferenças dele
+	file    int              // destaque num arquivo da lista: 1 é o primeiro; 0, nenhum
+	open    string           // arquivo aberto
+	rows    []app.DiffRow    // as diferenças dele (se mudou)
+	text    []string         // o texto guardado (se não mudou ou sumiu)
 }
 
 func (a *App) reloadBackups() {
@@ -41,7 +43,8 @@ func (a *App) reloadBackups() {
 
 // closeFiles fecha a lista de arquivos (e as diferenças).
 func (p *backupPane) closeFiles() {
-	p.shown, p.files, p.file, p.open, p.rows = "", nil, 0, "", nil
+	p.shown, p.files, p.file = "", nil, 0
+	p.open, p.rows, p.text = "", nil, nil
 }
 
 // done mostra o resultado de uma ação e relê a lista.
@@ -95,11 +98,10 @@ func (a *App) chooseBackup(i int) {
 	a.done(a.Backups.Remove(p.list[n].ID), "bkp_deleted")
 }
 
-// updateBackup: com a lista aberta, o destaque passa também pelos arquivos mudados,
+// updateBackup: com a lista aberta, o destaque passa também pelos arquivos,
 // entre "Ver arquivos" e a cópia seguinte.
 func (a *App) updateBackup(k Key) {
 	p := &a.bkp
-	changed := a.changedFiles()
 	view := 0 // o botão da lista aberta
 	for n, bk := range p.list {
 		if bk.ID == p.shown {
@@ -111,23 +113,23 @@ func (a *App) updateBackup(k Key) {
 		switch {
 		case p.file > 0:
 			p.file--
-		case view > 0 && p.cursor == view+1 && len(changed) > 0:
-			p.cursor, p.file = view, len(changed)
+		case view > 0 && p.cursor == view+1 && len(p.files) > 0:
+			p.cursor, p.file = view, len(p.files)
 		default:
 			p.cursor = max(p.cursor-1, 0)
 		}
 		p.confirm = 0
 	case KDown, KTab, KWheelDown:
 		switch {
-		case view > 0 && p.cursor == view && p.file < len(changed):
+		case view > 0 && p.cursor == view && p.file < len(p.files):
 			p.file++
 		case p.cursor < 3*len(p.list):
 			p.cursor, p.file = p.cursor+1, 0
 		}
 		p.confirm = 0
 	case KEnter, KSpace:
-		if p.file > 0 && p.file <= len(changed) {
-			a.toggleDiff(changed[p.file-1])
+		if p.file > 0 && p.file <= len(p.files) {
+			a.openFile(p.files[p.file-1])
 			return
 		}
 		a.chooseBackup(p.cursor)
@@ -151,7 +153,7 @@ func (a *App) toggleFiles(id string) {
 }
 
 // fileBlocks lista os arquivos da cópia, dizendo antes quantos estão diferentes agora.
-// Os mudados são tocáveis e abrem as diferenças.
+// Cada um tem o seu botão: o mudado abre as diferenças; os outros, o conteúdo.
 func (a *App) fileBlocks(p *page, w int, line func(code, s string) string, side func(string) string) {
 	n := 0
 	for _, f := range a.bkp.files {
@@ -166,31 +168,39 @@ func (a *App) fileBlocks(p *page, w int, line func(code, s string) string, side 
 	for _, l := range wrap(summary, w) {
 		p.text(line(code, l))
 	}
-	changed := 0
-	for _, f := range a.bkp.files {
+	for i, f := range a.bkp.files {
+		open := a.bkp.open == f.Name
+		color, note, action := "2", "", "bkp_see_inside"
 		switch f.State {
 		case app.Changed:
-			changed++
-			color, note := "33", "bkp_see"
-			if a.bkp.open == f.Name {
-				note = "bkp_close"
-			}
-			b := block{focus: a.bkp.file == changed}
-			if b.focus {
-				color = "1;36"
-			}
-			b.lines = []string{line(color, a.fileLine(f, w)), line(color, "  ● "+a.D.M(note))}
-			for y := range b.lines {
-				b.zones = append(b.zones, zone{1, a.W - 1, y, "diff:" + f.Name})
-			}
-			p.add(b)
-			if a.bkp.open == f.Name {
-				p.text(a.diffView(w, side)...)
-			}
+			color, note, action = "33", "● "+a.D.M("bkp_changed")+"  ", "bkp_see_diff"
 		case app.Missing:
-			p.text(line("31", a.fileLine(f, w)), line("31", "  ✖ "+a.D.M("bkp_missing")))
+			color, note = "31", "✖ "+a.D.M("bkp_missing")+"  "
+		}
+		if open {
+			action = "bkp_close"
+		}
+		b := block{focus: a.bkp.file == i+1}
+		button := "36"
+		if b.focus {
+			color, button = "1;36", "7;36" // o botão do destaque fica invertido
+		}
+		label := "[ " + a.D.M(action) + " ]"
+		gap := max(w-2-cells(note), 0)
+		b.lines = []string{
+			line(color, a.fileLine(f, w)),
+			side("  " + a.Th.c(color, note) + a.Th.c(button, clip(label, gap)) + strings.Repeat(" ", max(gap-cells(label), 0))),
+		}
+		for y := range b.lines {
+			b.zones = append(b.zones, zone{1, a.W - 1, y, "bkpfile:" + strconv.Itoa(i)})
+		}
+		p.add(b)
+		switch {
+		case !open:
+		case f.State == app.Changed:
+			p.text(a.diffView(w, side)...)
 		default:
-			p.text(line("2", a.fileLine(f, w)))
+			p.text(a.textView(w, side)...)
 		}
 	}
 }

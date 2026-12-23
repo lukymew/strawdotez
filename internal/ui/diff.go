@@ -14,30 +14,52 @@ const (
 	maxWraps   = 4   // linhas de tela para uma linha comprida
 )
 
-// changedFiles são os arquivos da lista aberta que dá para comparar.
-func (a *App) changedFiles() []string {
-	var out []string
-	for _, f := range a.bkp.files {
-		if f.State == app.Changed {
-			out = append(out, f.Name)
-		}
-	}
-	return out
-}
-
-// toggleDiff abre ou fecha as diferenças de um arquivo.
-func (a *App) toggleDiff(name string) {
+// openFile abre ou fecha um arquivo da lista: o mudado mostra as diferenças; os
+// outros, o que está guardado na cópia.
+func (a *App) openFile(f app.BackupFile) {
 	p := &a.bkp
-	if p.open == name {
-		p.open, p.rows = "", nil
+	if p.open == f.Name {
+		p.open, p.rows, p.text = "", nil, nil
 		return
 	}
-	rows, err := a.Backups.Diff(p.shown, name)
+	var rows []app.DiffRow
+	var text []string
+	var err error
+	if f.State == app.Changed {
+		rows, err = a.Backups.Diff(p.shown, f.Name)
+	} else {
+		text, err = a.Backups.Lines(p.shown, f.Name)
+	}
 	if err != nil {
 		p.msg = a.D.M("bkp_fail", err.Error())
 		return
 	}
-	p.open, p.rows = name, rows
+	p.open, p.rows, p.text = f.Name, rows, text
+}
+
+// textView mostra o que está guardado, com o número de cada linha.
+func (a *App) textView(w int, side func(string) string) []string {
+	var out []string
+	add := func(code, s string) { out = append(out, side(a.Th.c(code, fill(s, w)))) }
+	if len(a.bkp.text) == 0 {
+		for _, l := range wrap(a.D.M("bkp_no_text"), w) {
+			add("2", l)
+		}
+		return out
+	}
+	for i, s := range a.bkp.text {
+		if i == maxRows {
+			add("33", a.D.M("bkp_more_lines", len(a.bkp.text)-maxRows))
+			break
+		}
+		if s == "" {
+			s = " " // linha em branco também conta
+		}
+		for _, l := range numbered("", i+1, s, w) {
+			add("37", l)
+		}
+	}
+	return out
 }
 
 // printable troca o que mexeria no terminal: o conteúdo do arquivo é só texto na tela.

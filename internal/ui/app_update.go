@@ -101,9 +101,12 @@ func (a *App) tap(id string) Action {
 		a.chooseBackup(i)
 		return ActNone
 	}
-	if name, ok := strings.CutPrefix(id, "diff:"); ok {
+	if n, ok := strings.CutPrefix(id, "bkpfile:"); ok {
+		i, _ := strconv.Atoi(n)
 		a.free, a.bkp.confirm = true, 0 // o toque não move a tela
-		a.toggleDiff(name)
+		if i < len(a.bkp.files) {
+			a.openFile(a.bkp.files[i])
+		}
 		return ActNone
 	}
 	if n, ok := strings.CutPrefix(id, "cfg:bkp:"); ok {

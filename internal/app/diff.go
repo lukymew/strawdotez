@@ -49,6 +49,24 @@ func (b *Backups) Diff(id, name string) ([]DiffRow, error) {
 	return nil, errors.Join(fs.ErrNotExist, errors.New(name))
 }
 
+// Lines devolve o texto guardado de um arquivo da cópia, só lendo. Atalho e binário
+// vêm sem linhas.
+func (b *Backups) Lines(id, name string) ([]string, error) {
+	entries, err := b.load(id)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		if e.name == name {
+			if countLines(e) < 0 {
+				return nil, nil
+			}
+			return splitLines(e.data), nil
+		}
+	}
+	return nil, errors.Join(fs.ErrNotExist, errors.New(name))
+}
+
 func splitLines(data []byte) []string {
 	if len(data) == 0 {
 		return nil

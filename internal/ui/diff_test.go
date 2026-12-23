@@ -10,14 +10,9 @@ func TestConteudoNaoMexeNoTerminal(t *testing.T) {
 	if got := printable("a\x1b[2J\tb\r"); got != "a·[2J  b" {
 		t.Fatalf("sobrou controle: %q", got)
 	}
-	a := &App{W: 40}
-	a.bkp.files = []app.BackupFile{{Name: "x", State: app.Changed}, {Name: "y"}}
-	if got := a.changedFiles(); len(got) != 1 || got[0] != "x" {
-		t.Fatalf("só os mudados abrem: %v", got)
-	}
 }
 
-func TestTecladoPassaPelosArquivosMudados(t *testing.T) {
+func TestTecladoPassaPelosArquivos(t *testing.T) {
 	a := &App{W: 40, Backups: &fakeBkp{}}
 	a.bkp.list = []app.Backup{{ID: "1"}, {ID: "2"}}
 	a.bkp.shown, a.bkp.cursor = "1", 3

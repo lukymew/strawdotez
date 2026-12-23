@@ -95,3 +95,5 @@ func TestVerArquivosDoBackup(t *testing.T) {
 }
 
 func (*fakeBkp) Diff(string, string) ([]app.DiffRow, error) { return nil, nil }
+
+func (*fakeBkp) Lines(string, string) ([]string, error) { return nil, nil }
