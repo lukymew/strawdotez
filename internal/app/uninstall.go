@@ -23,6 +23,7 @@ var programFiles = []string{
 	".local/share/strawdotez/modules.tsv",
 	".local/share/strawdotez/profiles.tsv",
 	".local/share/strawdotez/themes.tsv",
+	".local/share/strawdotez/theme-colors.tsv",
 	".local/share/strawdotez/scripts/backup-config.sh",
 	".local/share/strawdotez/scripts/cleanup.sh",
 	".local/share/strawdotez/scripts/ports.sh",

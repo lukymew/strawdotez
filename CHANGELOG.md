@@ -14,10 +14,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 - Swiping moves the highlight in Packages (every view), Projects and More.
 - Config has a Swipe option: move the highlight (default) or only scroll the screen.
-- The Termux theme preview is larger: sample commands and all 16 colors, right below the theme button.
+- The Termux theme preview is larger: sample commands and all 16 colors, right below the theme button. It follows the theme you are choosing, before Apply.
 - Package profiles live in Store, next to Packages and Projects (no longer in More).
 
 ### Fixed
+- The theme preview now appears for themes that write colors as `key: value` (Gruvbox, Material).
 - No emoji is shown with the emoji option off: the bash menu now reads the same setting, and ⚙ ⚠ ✅ ⚪ ➕ are filtered too.
 
 ### Performance

@@ -36,7 +36,7 @@ for lang in pt en; do
     bash -n "$H/.bashrc.out" 2>"$H/err" && ok "bash -n .bashrc" || { bad "bash -n .bashrc"; cat "$H/err"; }
     zsh -n "$H/.zshrc.out" 2>"$H/err" && ok "zsh -n .zshrc" || { bad "zsh -n .zshrc"; cat "$H/err"; }
     D=".local/share/strawdotez"
-    for f in messages.sh modules.tsv profiles.tsv straw.json fonts.tsv themes.tsv; do
+    for f in messages.sh modules.tsv profiles.tsv straw.json fonts.tsv themes.tsv theme-colors.tsv; do
         HOME="$H" "$CZ" -S "$REPO" cat "$H/$D/$f" >"$H/$f" 2>"$H/err" && [ -s "$H/$f" ] && ok "straw: $f" || { bad "straw: $f"; cat "$H/err"; }
     done
     python3 -m json.tool "$H/straw.json" >/dev/null 2>"$H/err" && ok "straw.json é JSON válido" || { bad "straw.json inválido"; cat "$H/err"; }

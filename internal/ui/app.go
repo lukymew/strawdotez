@@ -42,8 +42,9 @@ type App struct {
 	cfg            configPane
 	SetEmoji       func(on bool) error
 	SetTheme       func(id string) error
-	Changes        map[string]string        // o que aplicar (quando Update devolve ActApply)
-	TermColors     func() map[string]string // cores do Termux para a prévia (nil: sem prévia)
+	Changes        map[string]string                 // o que aplicar (quando Update devolve ActApply)
+	ThemeColors    func(id string) map[string]string // cores de um tema escolhido e não aplicado
+	TermColors     func() map[string]string          // cores do Termux para a prévia (nil: sem prévia)
 	zones          []zone
 	confirm        string    // botão do Início esperando o 2º toque
 	read           readCache // o que já foi lido dos arquivos

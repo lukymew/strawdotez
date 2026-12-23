@@ -22,11 +22,12 @@ type AppHooks struct {
 	SetEmoji func(on bool) error
 	SetTheme func(id string) error
 	// Apply aplica as opções escolhidas (mostra a saída); Reload relê os textos depois.
-	Apply   func(changes map[string]string) error
-	Reload  func() (*data.Data, error)
-	Catalog Catalog
-	Colors  func() map[string]string
-	Repo    Repo
+	Apply       func(changes map[string]string) error
+	Reload      func() (*data.Data, error)
+	Catalog     Catalog
+	Colors      func() map[string]string
+	ThemeColors func(id string) map[string]string
+	Repo        Repo
 	// Exec executa a ação escolhida no catálogo (mostrando a saída).
 	Exec      func(app.Choice) error
 	Uninstall Uninstaller
@@ -41,7 +42,7 @@ type AppHooks struct {
 func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	fd := int(os.Stdin.Fd())
 	w, rows := Size(fd)
-	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
+	a := &App{D: d, Th: th, Info: info, Repo: h.Repo, Backups: h.Backups, Config: h.Config, SetEmoji: h.SetEmoji, SetTheme: h.SetTheme, TermColors: h.Colors, ThemeColors: h.ThemeColors, Catalog: h.Catalog, Uninstall: h.Uninstall, StoreView: h.StoreView, SetView: h.SetView, SwipeScroll: h.SwipeScroll, SetSwipeScroll: h.SetSwipeScroll}
 	a.Resize(w, rows)
 	if h.Hooks != nil {
 		a.NewTools = func() *Model { return newToolsModel(h.Tools, *h.Hooks, a.W, a.bodyHeight()) }

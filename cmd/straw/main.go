@@ -211,6 +211,7 @@ func home() int {
 		Install: func(p string) error { return pm.Install(env.Key, []string{p}) },
 	}
 	hooks.Config, hooks.Apply, hooks.Colors = cfg, cfg.Apply, cfg.Colors
+	hooks.ThemeColors = cfg.ThemeColors
 	hooks.SetEmoji = func(on bool) error { return app.SetEmoji(homeDir(), on) }
 	hooks.StoreView = app.StoreView(homeDir())
 	hooks.SwipeScroll = app.SwipeScroll(homeDir())

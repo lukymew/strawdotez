@@ -22,7 +22,13 @@ func (a *App) previewBlock(w int) []string {
 	if a.TermColors == nil {
 		return nil
 	}
+	theme, pending := a.chosen("theme")
 	colors := a.termColors()
+	if pending && a.ThemeColors != nil { // mostra o escolhido antes do Aplicar
+		if chosen := a.ThemeColors(theme); chosen != nil {
+			colors = chosen
+		}
+	}
 	bg, fg := rgbCode("48", colors["background"]), rgbCode("38", colors["foreground"])
 	if bg == "" || fg == "" {
 		return nil
@@ -68,8 +74,8 @@ func (a *App) previewBlock(w int) []string {
 		line(blocks...)
 	}
 	title := "👀 " + a.D.M("cfg_preview")
-	if name := a.setting("theme"); name != "" {
-		title += " · " + a.value("theme", name)
+	if theme != "" {
+		title += " · " + a.value("theme", theme)
 	}
 	out := a.Th.frameBox(w-4, a.Th.label(title), "90", body)
 	side := a.Th.c("90", "│")

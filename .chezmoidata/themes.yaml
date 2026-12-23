@@ -1,46 +1,58 @@
 # Temas de cor do Termux. "default" é o Argonaut, que vem no repositório.
 # Os demais vêm do termux-styling (tag fixa) e são conferidos pelo sha256.
+# "colors" é a cópia das cores de cada arquivo, só para a prévia da Config (muda junto com a url).
 # Para atualizar: troque a tag na url, rode  curl -fsSL <url> | sha256sum  e cole o resultado.
 themes:
   - id: default
     name: Argonaut (padrão)
+    colors: "background=#000000 foreground=#fffaf4 color0=#232323 color1=#ff000f color2=#8ce10b color3=#ffb900 color4=#008df8 color5=#6d43a6 color6=#00d8eb color7=#ffffff color8=#444444 color9=#ff2740 color10=#abe15b color11=#ffd242 color12=#0092ff color13=#9a5feb color14=#67fff0 color15=#ffffff"
   - id: dracula
     name: Dracula
+    colors: "background=#282a36 foreground=#f8f8f2 color0=#000000 color1=#ff5555 color2=#50fa7b color3=#f1fa8c color4=#bd93f9 color5=#ff79c6 color6=#8be9fd color7=#bfbfbf color8=#4d4d4d color9=#ff6e67 color10=#5af78e color11=#f4f99d color12=#caa9fa color13=#ff92d0 color14=#9aedfe color15=#e6e6e6"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/dracula.properties
     sha256: 910dbb4a00cdbd2aad5d8d2cec8360d314b91e1daae42e7137a731769c8d3322
   - id: solarized-dark
     name: Solarized Dark
+    colors: "background=#002b36 foreground=#839496 color0=#073642 color1=#dc322f color2=#859900 color3=#b58900 color4=#268bd2 color5=#d33682 color6=#2aa198 color7=#eee8d5 color8=#002b36 color9=#cb4b16 color10=#586e75 color11=#657b83 color12=#839496 color13=#6c71c4 color14=#93a1a1 color15=#fdf6e3"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/solarized-dark.properties
     sha256: 8bc84784f02d1d1cf9ba46f0428b040595688ad8f5040cf56ed02b40eeeb2586
   - id: solarized-light
     name: Solarized Light
+    colors: "background=#fdf6e3 foreground=#657b83 color0=#073642 color1=#dc322f color2=#859900 color3=#b58900 color4=#268bd2 color5=#d33682 color6=#2aa198 color7=#eee8d5 color8=#002b36 color9=#cb4b16 color10=#586e75 color11=#657b83 color12=#839496 color13=#6c71c4 color14=#93a1a1 color15=#fdf6e3"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/solarized-light.properties
     sha256: 1c00d1d9dd0bcd9241cfdc1a9d697d25cc4552e12766e72554842cc6633706dc
   - id: gruvbox-dark
     name: Gruvbox Dark
+    colors: "background=#1d2021 foreground=#ebdbb2 color0=#282828 color1=#cc241d color2=#98971a color3=#d79921 color4=#458588 color5=#b16286 color6=#689d6a color7=#a89984 color8=#928374 color9=#fb4934 color10=#b8bb26 color11=#fabd2f color12=#83a598 color13=#d3869b color14=#8ec07c color15=#ebdbb2"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/gruvbox-dark.properties
     sha256: 187b17d9ca3f724bc59f2bb03b32b586630d84dce684eedf641adefc5ba00aec
   - id: nord
     name: Nord
+    colors: "background=#2e3440 foreground=#d8dee9 color0=#3b4252 color1=#bf616a color2=#a3be8c color3=#ebcb8b color4=#81a1c1 color5=#b48ead color6=#88c0d0 color7=#e5e8f0 color8=#4c566a color9=#bf616a color10=#a3be8c color11=#ebcb8b color12=#81a1c1 color13=#b48ead color14=#8fbcbb color15=#eceff4"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/nord.properties
     sha256: aa405df13322159b9dd70bcaceafddcf0f791769e171cfbf1cd0ad46073da48e
   - id: tomorrow-night
     name: Tomorrow Night
+    colors: "background=#1d1f21 foreground=#c5c8c6 color0=#1d1f21 color1=#cc6666 color2=#b5bd68 color3=#f0c674 color4=#81a2be color5=#b294bb color6=#8abeb7 color7=#c5c8c6 color8=#cc6666 color9=#969896 color10=#b5bd68 color11=#f0c674 color12=#81a2be color13=#b294bb color14=#8abeb7 color15=#ffffff"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/tomorrow-night.properties
     sha256: 82767e9388dfe09980aeb3b435d7e53b66df8e2318979a8ac5f6b7b38fb32716
   - id: gruvbox-light
     name: Gruvbox Light
+    colors: "background=#f9f5d7 foreground=#3c3836 color0=#fdf4c1 color1=#cc241d color2=#98971a color3=#d79921 color4=#458588 color5=#b16286 color6=#689d6a color7=#7c6f64 color8=#928374 color9=#9d0006 color10=#79740e color11=#b57614 color12=#076678 color13=#8f3f71 color14=#427b58 color15=#3c3836"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/gruvbox-light.properties
     sha256: ac37bf43b928c835141d0507c425ab06efab3fe8b7b8ebcb80b905baceb846be
   - id: material
     name: Material
+    colors: "background=#263238 foreground=#eceff1 color0=#263238 color1=#ff9800 color2=#8bc34a color3=#ffc107 color4=#03a9f4 color5=#e91e63 color6=#009688 color7=#cfd8dc color8=#37474f color9=#ffa74d color10=#9ccc65 color11=#ffa000 color12=#81d4fa color13=#ad1457 color14=#26a69a color15=#eceff1"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/material.properties
     sha256: a66113c3e7e649eb603190ac229dcc012abbe9fb1f3f966809f8fb8aad6fc29a
   - id: zenburn
     name: Zenburn
+    colors: "background=#000010 foreground=#ffffff color0=#000000 color1=#9e1828 color2=#aece92 color3=#968a38 color4=#414171 color5=#963c59 color6=#418179 color7=#bebebe color8=#666666 color9=#cf6171 color10=#c5f779 color11=#fff796 color12=#4186be color13=#cf9ebe color14=#71bebe color15=#ffffff"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/zenburn.properties
     sha256: 6517a28ef8967e2820240db0d46569d60ffb77cff776860e122165baec533504
   - id: ubuntu
     name: Ubuntu
+    colors: "background=#300a24 foreground=#ffffff color0=#2e3436 color1=#cc0000 color2=#4e9a06 color3=#c4a000 color4=#3465a4 color5=#75507b color6=#06989a color7=#d3d7cf color8=#555753 color9=#ef2929 color10=#8ae234 color11=#fce94f color12=#729fcf color13=#ad7fa8 color14=#34e2e2 color15=#eeeeec"
     url: https://raw.githubusercontent.com/termux/termux-styling/v0.32.1/app/src/main/assets/colors/ubuntu.properties
     sha256: b1607ab17d87750117f073ecaa1e43c8721bb68f17d73352d6096f90eaec6286
