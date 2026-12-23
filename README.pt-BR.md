@@ -24,6 +24,7 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
 - **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo menu `straw`, com toque.
 - **Backup e restauração** dos seus dotfiles pelo menu.
+- **GitHub pelo menu:** baixar, salvar, enviar e ver o histórico dos dotfiles.
 - **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 

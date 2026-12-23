@@ -11,6 +11,7 @@ Como o sistema **é hoje**, tirado do código. Não é lista de desejos: o que f
 | [03 Sistema](03-sistema.md) | O que mexe nos arquivos: opções, backup, chezmoi |
 | [04 Bash e chezmoi](04-bash-e-chezmoi.md) | Plano B, templates e instalação |
 | [05 Testes e release](05-testes-e-release.md) | Como conferir e publicar |
+| [06 Recursos por tela](06-recursos-por-tela.md) | Cada recurso e o código dele: GitHub, tablet, backup, perfis, extras |
 
 A lista arquivo por arquivo está em [CODIGO.md](../CODIGO.md). O porquê das escolhas, em [DECISOES.md](../DECISOES.md).
 
