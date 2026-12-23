@@ -13,15 +13,18 @@ type Backups interface {
 	Create() (bool, error)
 	Restore(id string) error
 	Remove(id string) error
+	Names(id string) ([]string, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
-// para cada cópia, Restaurar (ímpar) e Limpar (par).
+// para cada cópia, Restaurar, Limpar e Ver arquivos.
 type backupPane struct {
 	list    []app.Backup
 	cursor  int
 	confirm int // item esperando o 2º toque (0 = nenhum)
 	msg     string
+	shown   string   // cópia com a lista de arquivos aberta
+	files   []string // os arquivos dela
 }
 
 func (a *App) reloadBackups() {
@@ -39,7 +42,7 @@ func (a *App) done(err error, ok string) {
 		a.bkp.msg = a.D.M("bkp_fail", err.Error())
 	}
 	a.reloadBackups()
-	a.bkp.cursor = min(a.bkp.cursor, 2*len(a.bkp.list))
+	a.bkp.cursor = min(a.bkp.cursor, 3*len(a.bkp.list))
 }
 
 // chooseBackup age sobre o item. Restaurar e Limpar pedem um segundo toque.
@@ -56,10 +59,16 @@ func (a *App) chooseBackup(i int) {
 		}
 		return
 	}
-	n, restore := (i-1)/2, i%2 == 1
+	n, kind := (i-1)/3, (i-1)%3
 	if n >= len(p.list) {
 		return
 	}
+	if kind == 2 { // só lê: não pede confirmação
+		p.confirm = 0
+		a.toggleFiles(p.list[n].ID)
+		return
+	}
+	restore := kind == 0
 	if p.confirm != i {
 		p.confirm, p.msg = i, a.D.M("bkp_delete_confirm")
 		if restore {
@@ -82,11 +91,26 @@ func (a *App) updateBackup(k Key) {
 		a.bkp.cursor = max(a.bkp.cursor-1, 0)
 		a.bkp.confirm = 0
 	case KDown, KTab, KWheelDown:
-		a.bkp.cursor = min(a.bkp.cursor+1, 2*len(a.bkp.list))
+		a.bkp.cursor = min(a.bkp.cursor+1, 3*len(a.bkp.list))
 		a.bkp.confirm = 0
 	case KEnter, KSpace:
 		a.chooseBackup(a.bkp.cursor)
 	}
+}
+
+// toggleFiles abre ou fecha a lista de arquivos de uma cópia.
+func (a *App) toggleFiles(id string) {
+	p := &a.bkp
+	if p.shown == id {
+		p.shown, p.files = "", nil
+		return
+	}
+	files, err := a.Backups.Names(id)
+	if err != nil {
+		p.msg = a.D.M("bkp_fail", err.Error())
+		return
+	}
+	p.shown, p.files = id, files
 }
 
 // backupButton é a célula do item i; esperando o 2º toque, vira "Confirmar".
@@ -125,7 +149,7 @@ func (a *App) viewBackup(top int) []string {
 		return " " + side + " " + a.Th.c(code, fill(s, w-4)) + " " + side
 	}
 	for n, bk := range b.list {
-		restore, remove := 2*n+1, 2*n+2
+		restore, remove, view := 3*n+1, 3*n+2, 3*n+3
 		name := a.Th.label("💾 ") + app.LocalTime(bk.When).Format("02/01/2006  15:04")
 		tag := ""
 		if n == 0 {
@@ -135,7 +159,7 @@ func (a *App) viewBackup(top int) []string {
 			name += strings.Repeat(" ", gap) + tag
 		}
 		title := "1;37"
-		if b.cursor == restore || b.cursor == remove {
+		if b.cursor == restore || b.cursor == remove || b.cursor == view {
 			title = "1;36"
 		}
 		p.add(block{lines: []string{
@@ -148,6 +172,17 @@ func (a *App) viewBackup(top int) []string {
 			a.backupButton(restore, "↺ "+a.D.M("bkp_do_restore"), "37"),
 			a.backupButton(remove, "✖ "+a.D.M("bkp_delete"), "31"),
 		}, []int{half, w - 4 - half}, focused, "│"))
+		key, open := "bkp_view", b.shown == bk.ID
+		if open {
+			key = "bkp_hide"
+		}
+		row := a.configRow([]cfgCell{{"bkp:" + strconv.Itoa(view), a.D.M(key), "36"}}, []int{w - 4}, focused, "│")
+		if open { // no mesmo bloco do botão, para a lista aparecer junto
+			for _, f := range b.files {
+				row.lines = append(row.lines, line("2", f))
+			}
+		}
+		p.add(row)
 		p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
 	}
 	return a.window(p, top)

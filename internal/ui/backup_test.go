@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -67,5 +68,26 @@ func TestBackupDedo(t *testing.T) {
 	a.Update(Key{Kind: KEnter})
 	if a.bkp.confirm != 1 || f.restored != "" {
 		t.Fatal("deveria pedir confirmação:", a.bkp.confirm)
+	}
+}
+
+func (f *fakeBkp) Names(string) ([]string, error) { return []string{".bashrc", ".zshrc"}, nil }
+
+func TestVerArquivosDoBackup(t *testing.T) {
+	a := newApp(48, 40)
+	a.Backups = &fakeBkp{}
+	a.show(tabIndex("backup"))
+	a.View()
+	a.chooseBackup(0)
+	if strings.Contains(a.View(), ".zshrc") {
+		t.Fatal("a lista começa fechada")
+	}
+	a.chooseBackup(3)
+	if !strings.Contains(a.View(), ".zshrc") {
+		t.Fatal("devia listar os arquivos")
+	}
+	a.chooseBackup(3)
+	if strings.Contains(a.View(), ".zshrc") {
+		t.Fatal("o segundo toque fecha")
 	}
 }

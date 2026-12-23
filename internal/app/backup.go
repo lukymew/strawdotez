@@ -270,6 +270,19 @@ func (b *Backups) load(id string) ([]entry, error) {
 	}
 }
 
+// Names são os arquivos guardados numa cópia (só lê).
+func (b *Backups) Names(id string) ([]string, error) {
+	entries, err := b.load(id)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(entries))
+	for i, e := range entries {
+		out[i] = e.name
+	}
+	return out, nil
+}
+
 // Restore volta os arquivos do backup. Antes guarda o estado atual, para dar para desfazer.
 // Arquivos criados depois do backup não são apagados.
 func (b *Backups) Restore(id string) error {
