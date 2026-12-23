@@ -23,7 +23,7 @@ type backupPane struct {
 	cursor  int
 	confirm int // item esperando o 2º toque (0 = nenhum)
 	msg     string
-	shown   string   // cópia com a lista de arquivos aberta
+	shown   string           // cópia com a lista de arquivos aberta
 	files   []app.BackupFile // os arquivos dela
 }
 

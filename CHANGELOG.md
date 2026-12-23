@@ -45,6 +45,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - The Tools tab now lists straw and chezmoi commands.
 - Swiping moves the highlight in Config, Backup, Store, file lists and Tools.
 - Documentation reorganized: developer files in `docs/dev/`, screenshots in `docs/img/`.
+- `chezmoi status`, `diff` and `apply` are much faster: the menu texts are no longer looked up through a separate template for each message.
 
 ## [1.9.0] - 2026-12-22
 
