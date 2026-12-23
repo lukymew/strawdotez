@@ -80,7 +80,7 @@ func (a *App) viewProfiles(top int) []string {
 			switch have := a.countInstalled(it.Pkgs); {
 			case have == 0:
 			case have == len(it.Pkgs):
-				title.mark, title.color = "● ", "32"
+				title.mark, title.color = "✔ ", "32"
 			default:
 				title.mark, title.color = "◐ ", "33"
 			}
@@ -117,7 +117,7 @@ func (a *App) packageRow(p *page, n int, pkg string, install bool) {
 	} else {
 		mark, color, arrow := "○ ", "90", " ▸"
 		if a.installedPkg(pkg) {
-			mark, color = "● ", "32"
+			mark, color = "✔ ", "32"
 		}
 		if pkg == a.cat.pkg {
 			arrow = " ▾"

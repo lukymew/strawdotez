@@ -25,7 +25,7 @@ Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e 
 
 Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
 
-Nos **Perfis**, ● marca um perfil todo instalado e ◐ um instalado em parte. Com o perfil aberto, tocar num pacote mostra o que ele é e, se faltar, o botão para instalar só ele. No **Backup**, **Ver arquivos** lista o que cada cópia guarda. As pastas abrem e fecham no toque (as que têm mudança já vêm abertas), com o tamanho e as linhas de cada arquivo. O arquivo tocado fica destacado. No que mudou há as abas Mudanças (só o que mudou, com as linhas em volta, o antigo primeiro) e Conteúdo. Em tela larga (tablet) a lista fica à esquerda e o arquivo à direita.
+Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. Com o perfil aberto, tocar num pacote mostra o que ele é e, se faltar, o botão para instalar só ele. No **Backup**, **Ver arquivos** lista o que cada cópia guarda. As pastas abrem e fecham no toque (as que têm mudança já vêm abertas), com o tamanho e as linhas de cada arquivo. O arquivo tocado fica destacado. No que mudou há as abas Mudanças (só o que mudou, com as linhas em volta, o antigo primeiro) e Conteúdo. Em tela larga (tablet) a lista fica à esquerda e o arquivo à direita.
 
 Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir. **Carregar antes** (também desligado) consulta o Status em segundo plano assim que o menu abre; vale na próxima abertura.
 
