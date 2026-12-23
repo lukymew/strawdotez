@@ -299,7 +299,7 @@ func (a *App) enterButton(p *page, top int) []string {
 }
 
 // hasArrows diz se a opção tem setas de voltar e avançar.
-func hasArrows(id string) bool { return id == "key:theme" || id == "menutheme" }
+func hasArrows(id string) bool { return id == "key:theme" || id == "key:font" || id == "menutheme" }
 
 // configTap trata o toque (ou Enter) num item da tela.
 func (a *App) configTap(id string) Action {

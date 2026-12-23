@@ -21,7 +21,7 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 
 Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes.
 
-Nos temas (do Termux e do menu), as setas **‹** e **›** voltam e avançam.
+Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e avançam.
 
 O botão **Arrastar** escolhe o que o dedo faz: move a seleção (padrão) ou só rola a tela. Vale para todas as abas e na hora.
 

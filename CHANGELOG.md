@@ -10,7 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - Optional indicators (Config, Advanced options, off by default): the footer shows the menu's RAM use and how long the tab took to open.
-- Config has ‹ and › arrows to go back and forward through the Termux and menu themes.
+- Config has ‹ and › arrows to go back and forward through the Termux and menu themes and the fonts.
 - Tapping a profile expands it in place and lists what it installs.
 
 ### Changed
