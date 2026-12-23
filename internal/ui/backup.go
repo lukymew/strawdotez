@@ -113,6 +113,35 @@ func (a *App) toggleFiles(id string) {
 	p.shown, p.files = id, files
 }
 
+// changedLines lista os arquivos da cópia, dizendo antes quantos estão diferentes agora.
+func (a *App) changedLines(files []app.BackupFile, w int, line func(code, s string) string) []string {
+	n := 0
+	for _, f := range files {
+		if f.State != app.Same {
+			n++
+		}
+	}
+	code, summary := "32", a.D.M("bkp_nothing_changed")
+	if n > 0 {
+		code, summary = "33", a.D.M("bkp_changed_n", n)
+	}
+	var out []string
+	for _, l := range wrap(summary, w) {
+		out = append(out, line(code, l))
+	}
+	for _, f := range files {
+		switch f.State {
+		case app.Changed:
+			out = append(out, line("33", a.fileLine(f, w)), line("33", "  ● "+a.D.M("bkp_changed")))
+		case app.Missing:
+			out = append(out, line("31", a.fileLine(f, w)), line("31", "  ✖ "+a.D.M("bkp_missing")))
+		default:
+			out = append(out, line("2", a.fileLine(f, w)))
+		}
+	}
+	return out
+}
+
 // fileLine é o nome do arquivo com o tamanho e as linhas encostados à direita.
 func (a *App) fileLine(f app.BackupFile, w int) string {
 	info := sizeText(f.Size)
@@ -199,9 +228,7 @@ func (a *App) viewBackup(top int) []string {
 		}
 		row := a.configRow([]cfgCell{{"bkp:" + strconv.Itoa(view), a.D.M(key), "36"}}, []int{w - 4}, focused, "│")
 		if open { // no mesmo bloco do botão, para a lista aparecer junto
-			for _, f := range b.files {
-				row.lines = append(row.lines, line("2", a.fileLine(f, w-4)))
-			}
+			row.lines = append(row.lines, a.changedLines(b.files, w-4, line)...)
 		}
 		p.add(row)
 		p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
