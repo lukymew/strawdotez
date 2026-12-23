@@ -97,3 +97,18 @@ func TestVerArquivosDoBackup(t *testing.T) {
 func (*fakeBkp) Diff(string, string) ([]app.DiffRow, error) { return nil, nil }
 
 func (*fakeBkp) Lines(string, string) ([]string, error) { return nil, nil }
+
+// Esperando o 2º toque, o botão vizinho cancela em vez de agir.
+func TestCancelarRestauracao(t *testing.T) {
+	f := &fakeBkp{list: []app.Backup{{ID: "1"}}}
+	a := newApp(46, 40)
+	a.Backups = f
+	a.reloadBackups()
+	for _, pair := range [][2]int{{1, 2}, {2, 1}} {
+		a.chooseBackup(pair[0])
+		a.chooseBackup(pair[1])
+		if a.bkp.confirm != 0 || a.bkp.msg != "" || f.restored != "" {
+			t.Fatalf("o vizinho deveria só cancelar: %+v", a.bkp)
+		}
+	}
+}
