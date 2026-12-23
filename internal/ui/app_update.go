@@ -161,8 +161,8 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
-		// na Config, no Backup, nos Pacotes, nos arquivos e na Ferr. o dedo leva o destaque junto, como no Início; o resto só rola
-		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && !(a.packages() && a.sub == "" && a.StoreView != viewBoxes) && !a.fileList() && !(a.ID() == "tools" && a.sub == "") {
+		// onde há opções para escolher, o dedo leva o destaque junto, como no Início; o resto só rola
+		if !a.compactStore() && a.Tab != 0 && a.ID() != "config" && a.ID() != "backup" && a.ID() != "more" && !a.inTools() && !a.fileList() && !(a.ID() == "tools" && a.sub == "") {
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step
@@ -196,6 +196,11 @@ func (a *App) Update(k Key) Action {
 		}
 		return a.listKey(k, len(commands), a.chooseCommand)
 	case a.ID() == "more":
+		if k.Kind == KWheelUp || k.Kind == KWheelDown {
+			a.confirm = ""
+			a.swipe(&a.cursorAt, len(moreItems), k)
+			return ActNone
+		}
 		return a.listKey(k, len(moreItems), a.chooseMore)
 	case a.ID() == "backup" && a.Backups != nil:
 		a.updateBackup(k)

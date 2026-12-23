@@ -309,6 +309,9 @@ func (a *App) storeKey(k Key) Action {
 	m := a.Tools
 	if a.shop.projects {
 		switch {
+		case k.Kind == KWheelUp || k.Kind == KWheelDown:
+			a.shop.clone = ""
+			a.swipe(&a.shop.cursor, len(app.Projects)+1, k) // +1: o cartão "por URL"
 		case k.Kind == KRune:
 			a.shop.url += string(k.R)
 		case k.Kind == KBackspace && a.shop.url != "":
@@ -334,7 +337,7 @@ func (a *App) storeKey(k Key) Action {
 		return a.enterPackages()
 	}
 	a.shop.preview = false
-	if a.StoreView != viewBoxes && (k.Kind == KWheelUp || k.Kind == KWheelDown) {
+	if k.Kind == KWheelUp || k.Kind == KWheelDown {
 		a.swipe(&m.Cursor, len(m.Visible()), k)
 		return ActNone
 	}
