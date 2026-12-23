@@ -11,10 +11,11 @@ type Catalog interface {
 const ActRun Action = 102
 
 type catalogPane struct {
-	items   []app.Item
-	cursor  int
-	open    int // item com o detalhe aberto (índice+1; 0 = a lista)
-	confirm int // ação esperando o 2º toque (índice+1)
+	items     []app.Item
+	installed map[string]bool // pacotes dos perfis que já estão no aparelho
+	cursor    int
+	open      int // item com o detalhe aberto (índice+1; 0 = a lista)
+	confirm   int // ação esperando o 2º toque (índice+1)
 }
 
 // catID é o catálogo que a tela atual mostra ("" = nenhum).

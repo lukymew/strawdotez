@@ -1,9 +1,6 @@
 package ui
 
-import (
-	"strconv"
-	"strings"
-)
+import "strconv"
 
 // Os Perfis não trocam de tela: tocar num deles abre ali mesmo o que ele instala.
 
@@ -51,51 +48,111 @@ func (a *App) viewProfiles(top int) []string {
 			a.actionRows(p, first, focus, labels)
 			continue
 		}
-		var text []string
+		open := a.cat.open == row.item+1
+		var lines []profileLine
 		switch {
 		case it.Group == "new":
-			text = []string{a.itemLabel(it)}
-		case a.cat.open != row.item+1:
-			text = []string{a.itemLabel(it) + " ▸"}
-			if it.Desc != "" && a.H >= 16 {
-				text = append(text, it.Desc)
-			}
+			lines = []profileLine{{text: a.itemLabel(it)}}
 		default:
-			text = []string{a.itemLabel(it) + " ▾"}
-			if it.Desc != "" {
-				text = append(text, wrap(it.Desc, w)...)
+			title := profileLine{text: a.itemLabel(it) + " ▸"}
+			if open {
+				title.text = a.itemLabel(it) + " ▾"
 			}
-			text = append(text, a.profileList(it.Pkgs, w)...)
+			switch have := a.countInstalled(it.Pkgs); {
+			case have == 0:
+			case have == len(it.Pkgs):
+				title.mark, title.color = "✔ ", "32"
+			default:
+				title.mark, title.color = "◐ ", "33"
+			}
+			lines = []profileLine{title}
+			if open {
+				for _, l := range wrap(it.Desc, w) {
+					lines = append(lines, profileLine{text: l})
+				}
+				lines = append(lines, a.profileList(it.Pkgs, w)...)
+			} else if it.Desc != "" && a.H >= 16 {
+				lines = append(lines, profileLine{text: it.Desc})
+			}
 		}
-		if a.H >= 16 {
-			a.card(p, id, on, text...)
-		} else {
-			a.lineRows(p, id, on, text)
-		}
+		a.profileCard(p, id, on, lines)
 	}
 	return a.window(p, top)
 }
 
-// profileList são os pacotes do perfil, lado a lado; ✔ marca os já instalados.
-func (a *App) profileList(pkgs []string, w int) []string {
-	var lines []string
-	line := ""
-	for _, pkg := range pkgs {
-		mark := "○ "
-		if a.Tools != nil && a.Tools.Installed[pkg] {
-			mark = "✔ "
-		}
-		item := mark + pkg
-		if line != "" && cells(line)+2+cells(item) > w {
-			lines, line = append(lines, line), ""
-		}
-		if line != "" {
-			line += "  "
-		}
-		line += item
+// profileLine é uma linha da caixa do perfil: mark vai colorido antes do texto.
+type profileLine struct{ mark, color, text string }
+
+// profileCard desenha a caixa (sem borda em tela baixa). Cada pedaço é cortado antes
+// de receber a cor, porque o corte conta os caracteres.
+func (a *App) profileCard(p *page, id string, on bool, lines []profileLine) {
+	boxed := a.H >= 16
+	w := a.W - 2
+	inner := w - 4
+	border, title := "90", "37"
+	if on {
+		border, title = "36", "1;36"
 	}
-	if strings.TrimSpace(line) != "" {
-		lines = append(lines, line)
+	body := make([]string, len(lines))
+	for i, l := range lines {
+		color := "2"
+		if i == 0 {
+			color = title
+		}
+		if l.mark == "" && l.color != "" {
+			color = l.color
+		}
+		out, used := "", 0
+		if l.mark != "" {
+			out, used = a.Th.c(l.color, l.mark), cells(l.mark)
+		}
+		text := a.Th.label(l.text)
+		if !boxed && i == 0 && on {
+			color = "7"
+		}
+		body[i] = out + a.Th.c(color, fill(text, inner-used))
+	}
+	if boxed {
+		body = prefix(a.Th.frameBox(w, "", border, body))
+	} else {
+		for i := range body {
+			body[i] = "  " + body[i]
+		}
+	}
+	b := block{focus: on, lines: body}
+	for y := range b.lines {
+		b.zones = append(b.zones, zone{1, 1 + w, y, id})
+	}
+	p.add(b)
+}
+
+// countInstalled é quantos dos pacotes já estão instalados.
+func (a *App) countInstalled(pkgs []string) int {
+	n := 0
+	for _, pkg := range pkgs {
+		if a.installedPkg(pkg) {
+			n++
+		}
+	}
+	return n
+}
+
+func (a *App) installedPkg(pkg string) bool {
+	if a.cat.installed != nil {
+		return a.cat.installed[pkg]
+	}
+	return a.Tools != nil && a.Tools.Installed[pkg]
+}
+
+// profileList são os pacotes do perfil: um por linha, verde com ✔ se já instalado.
+func (a *App) profileList(pkgs []string, w int) []profileLine {
+	var lines []profileLine
+	for _, pkg := range pkgs {
+		if a.installedPkg(pkg) {
+			lines = append(lines, profileLine{mark: "✔ ", color: "32", text: pkg})
+			continue
+		}
+		lines = append(lines, profileLine{mark: "○ ", color: "90", text: pkg})
 	}
 	return lines
 }
@@ -128,20 +185,6 @@ func (a *App) chooseProfile(n int) Action {
 		p.open, p.cursor = row.item+1, row.item+min(len(it.Choices), 1)
 	}
 	return ActNone
-}
-
-// lineRows é o item sem caixa, para tela baixa.
-func (a *App) lineRows(p *page, id string, on bool, text []string) {
-	b := block{focus: on}
-	for y, t := range text {
-		line := " " + clip(a.Th.label(t), a.W-3) + " "
-		b.zones = append(b.zones, zone{1, 1 + cells(line), y, id})
-		if y == 0 && on {
-			line = a.Th.c("7", line)
-		}
-		b.lines = append(b.lines, " "+line)
-	}
-	p.add(b)
 }
 
 // actionRows são os botões do perfil aberto, um por linha; focus é o destacado (-1 = nenhum).

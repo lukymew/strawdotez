@@ -56,16 +56,17 @@ type App struct {
 	shop           storePane
 	Repo           Repo // nil: Status, Ger., Fonte e Sync ficam vazias
 	files          filesPane
-	lists          map[string][]app.File // listas do chezmoi já lidas
-	scroll         int                   // primeira linha da página mostrada
-	free           bool                  // o dedo rolou: a página não segue o cursor
-	reserve        int                   // linhas guardadas embaixo da página (botão fixo)
-	Run            app.Choice            // o que executar (quando Update devolve ActRun)
-	Stats          bool                  // indicadores no rodapé
-	SetStats       func(on bool) error   // grava a escolha
-	opened         time.Time             // quando a aba foi aberta (zero: já medido)
-	openTime       time.Duration         // quanto ela levou para aparecer
-	SwipeScroll    map[string]bool       // abas em que arrastar só rola
+	lists          map[string][]app.File               // listas do chezmoi já lidas
+	scroll         int                                 // primeira linha da página mostrada
+	free           bool                                // o dedo rolou: a página não segue o cursor
+	reserve        int                                 // linhas guardadas embaixo da página (botão fixo)
+	Run            app.Choice                          // o que executar (quando Update devolve ActRun)
+	InstalledAll   func(pkgs []string) map[string]bool // quais pacotes já estão instalados
+	Stats          bool                                // indicadores no rodapé
+	SetStats       func(on bool) error                 // grava a escolha
+	opened         time.Time                           // quando a aba foi aberta (zero: já medido)
+	openTime       time.Duration                       // quanto ela levou para aparecer
+	SwipeScroll    map[string]bool                     // abas em que arrastar só rola
 	SetSwipeScroll func(areas map[string]bool) error
 	StoreView      string // viewList, viewShort ou viewBoxes
 	SetView        func(view string) error
@@ -150,4 +151,11 @@ func (a *App) reload() {
 func (a *App) open(sub string) {
 	a.sub, a.scroll, a.free, a.confirm = sub, 0, false, ""
 	a.cat = catalogPane{items: a.Catalog.Items(a.catID())}
+	if sub == "profiles" && a.InstalledAll != nil { // um perfil seu pode ter pacotes de fora do catálogo
+		var all []string
+		for _, it := range a.cat.items {
+			all = append(all, it.Pkgs...)
+		}
+		a.cat.installed = a.InstalledAll(all)
+	}
 }

@@ -11,6 +11,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 - Optional indicators (Config, Advanced options, off by default): the footer shows the menu's RAM use and how long the tab took to open.
 - Config has ‹ and › arrows to go back and forward through the Termux and menu themes and the fonts.
+- Backup has a View files button on each copy.
+- Profiles show a colored mark: all installed (✔) or partly installed (◐); installed packages are green inside.
 - Tapping a profile expands it in place and lists what it installs.
 
 ### Changed

@@ -37,3 +37,28 @@ func TestPerfilAbreNoLugar(t *testing.T) {
 		t.Fatalf("voltar fecha o perfil: %q %d %d", a.sub, a.cat.open, a.cat.cursor)
 	}
 }
+
+func TestSituacaoDoPerfil(t *testing.T) {
+	for _, c := range []struct {
+		have []string
+		want string
+	}{{nil, ""}, {[]string{"python"}, "◐ "}, {[]string{"python", "nodejs"}, "✔ "}} {
+		a := newApp(48, 40)
+		a.Catalog = profCat{}
+		a.InstalledAll = func([]string) map[string]bool {
+			m := map[string]bool{}
+			for _, p := range c.have {
+				m[p] = true
+			}
+			return m
+		}
+		a.activate("profiles")
+		v := a.View()
+		if c.want == "" && (strings.Contains(v, "◐") || strings.Contains(v, "✔")) {
+			t.Fatal("sem nada instalado não há marca")
+		}
+		if c.want != "" && !strings.Contains(v, c.want) {
+			t.Fatalf("%v: falta %q", c.have, c.want)
+		}
+	}
+}
