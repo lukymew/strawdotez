@@ -13,8 +13,13 @@ func (a *App) keepButtons(p *page) {
 		return
 	}
 	label := "➕ " + a.D.M("add_do")
-	if f.keep == "readd" {
+	switch f.keep {
+	case "readd":
 		label = "➕ " + a.D.M("readd_do")
+	case "commit":
+		label = "✔ " + a.D.M("git_commit")
+	case "push":
+		label = "⇡ " + a.D.M("git_push")
 	}
 	if a.confirm != "keep" {
 		a.buttons(p, button{"keep:", label, "32"})
@@ -30,10 +35,19 @@ func (a *App) keep() {
 		return
 	}
 	if a.confirm != "keep" {
-		a.confirm, a.scroll, a.free = "keep", 0, true
+		a.confirm, a.free = "keep", true
+		if a.splitFiles() {
+			f.peek = 0
+		} else {
+			a.scroll = 0
+		}
 		return
 	}
 	a.confirm = ""
+	if f.keep == "commit" || f.keep == "push" {
+		a.gitDo(f.keep)
+		return
+	}
 	do, done := a.Repo.Add, "add_done"
 	if f.keep == "readd" {
 		do, done = a.Repo.ReAdd, "readd_done"

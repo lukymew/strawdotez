@@ -32,6 +32,7 @@ type filesPane struct {
 	open   string // título do detalhe aberto ("" = a lista)
 	text   []string
 	cursor int
+	peek   int             // rolagem do arquivo na coluna da direita
 	marked map[string]bool // Sync
 
 	file       string // arquivo do detalhe aberto
@@ -169,12 +170,22 @@ func (a *App) marked() []string {
 }
 
 func (a *App) viewFiles(top int) []string {
-	f := &a.files
+	if a.splitFiles() {
+		return a.viewFilesSplit(top)
+	}
 	p := &page{}
-	if f.open != "" {
+	if a.files.open != "" {
 		a.viewDetail(p)
 		return a.window(p, top)
 	}
+	a.fileListPage(p)
+	return a.window(p, top)
+}
+
+// fileListPage monta a lista da aba.
+func (a *App) fileListPage(p *page) {
+	f := &a.files
+	a.gitButtons(p)
 	switch a.ID() {
 	case "managed":
 		where := f.folder
@@ -211,7 +222,6 @@ func (a *App) viewFiles(top int) []string {
 		}
 		a.buttons(p, button{"syncdiff", "👁 " + a.D.M("preview", n), "36"}, button{"syncapply", apply, "32"})
 	}
-	return a.window(p, top)
 }
 
 func (a *App) filesTap(id string) Action {
@@ -220,6 +230,14 @@ func (a *App) filesTap(id string) Action {
 	confirm := a.confirm
 	if kind != "syncapply" {
 		a.confirm = ""
+	}
+	if a.splitFiles() { // o toque não move a lista, e o destaque vai para o que foi tocado
+		a.free = true
+		for i, r := range a.fileRows() {
+			if r.id == id {
+				f.cursor = i
+			}
+		}
 	}
 	switch kind {
 	case "dir":
@@ -244,6 +262,8 @@ func (a *App) filesTap(id string) Action {
 				f.note = a.D.M("readd_no")
 			}
 		}
+	case "git":
+		a.gitOpen(arg)
 	case "pick":
 		a.pickFiles()
 	case "new":
@@ -254,7 +274,11 @@ func (a *App) filesTap(id string) Action {
 		a.confirm = confirm
 		a.keep()
 	case "keepno":
-		a.scroll = 0
+		if a.splitFiles() {
+			f.peek = 0
+		} else {
+			a.scroll = 0
+		}
 	case "mark":
 		f.marked[arg] = !f.marked[arg]
 		f.cursor = slices.IndexFunc(f.list, func(x app.File) bool { return x.Path == arg })
@@ -295,12 +319,18 @@ func (a *App) filesBack() bool {
 	f := &a.files
 	switch {
 	case f.open != "":
-		f.open, f.text, f.cursor, a.scroll = "", nil, 0, 0
+		f.open, f.text = "", nil
+		if !a.splitFiles() {
+			f.cursor, a.scroll = 0, 0
+		}
 		a.confirm = ""
 		if f.keep == "" && f.note != "" && a.ID() != "source" {
 			a.loadFiles() // pode ter mudado: relê
 		}
 		f.file, f.keep, f.note = "", "", ""
+		if a.ID() == "source" && a.lists == nil {
+			a.loadFiles() // baixou ou salvou: relê a fonte
+		}
 	case f.picking:
 		f.picking, f.cursor, a.scroll = false, 0, 0
 	case f.folder != "":
@@ -312,6 +342,9 @@ func (a *App) filesBack() bool {
 }
 
 func (a *App) filesKey(k Key) Action {
+	if a.splitFiles() {
+		return a.splitKey(k)
+	}
 	f := &a.files
 	n := len(f.text)
 	rows := a.fileRows()

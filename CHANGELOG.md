@@ -5,6 +5,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Source tab: Pull, Commit, Push and History of the dotfiles without leaving the menu.
+
+### Changed
+- File tabs on wide screens (tablet): the list on the left, the file on the right.
+
 ## [1.11.1] - 2026-12-23
 
 ### Fixed

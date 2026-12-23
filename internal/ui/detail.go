@@ -18,7 +18,7 @@ func (a *App) viewDetail(p *page) {
 		case strings.HasPrefix(l, "@@"):
 			color = "36"
 		}
-		p.add(block{lines: []string{" " + a.Th.c(color, clip(l, a.W-2))}, focus: i == a.files.cursor})
+		p.add(block{lines: []string{" " + a.Th.c(color, clip(l, a.W-2))}, focus: !a.splitFiles() && i == a.files.cursor})
 	}
 }
 
@@ -37,5 +37,8 @@ func (a *App) showText(title string, text string, err error) {
 		return r
 	}, text)
 	a.files.open, a.files.text = title, strings.Split(strings.TrimRight(text, "\n"), "\n")
-	a.files.cursor, a.scroll, a.free = 0, 0, false
+	a.files.peek = 0
+	if !a.splitFiles() {
+		a.files.cursor, a.scroll, a.free = 0, 0, false
+	}
 }
