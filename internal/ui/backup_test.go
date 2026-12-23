@@ -71,7 +71,9 @@ func TestBackupDedo(t *testing.T) {
 	}
 }
 
-func (f *fakeBkp) Names(string) ([]string, error) { return []string{".bashrc", ".zshrc"}, nil }
+func (f *fakeBkp) Contents(string) ([]app.BackupFile, error) {
+	return []app.BackupFile{{Name: ".bashrc", Size: 2100, Lines: 58}, {Name: ".zshrc", Size: 90, Lines: 3}}, nil
+}
 
 func TestVerArquivosDoBackup(t *testing.T) {
 	a := newApp(48, 40)
@@ -83,8 +85,8 @@ func TestVerArquivosDoBackup(t *testing.T) {
 		t.Fatal("a lista começa fechada")
 	}
 	a.chooseBackup(3)
-	if !strings.Contains(a.View(), ".zshrc") {
-		t.Fatal("devia listar os arquivos")
+	if v := a.View(); !strings.Contains(v, ".zshrc") || !strings.Contains(v, "2.1 KB") || !strings.Contains(v, "90 B") {
+		t.Fatal("devia listar os arquivos com o tamanho")
 	}
 	a.chooseBackup(3)
 	if strings.Contains(a.View(), ".zshrc") {

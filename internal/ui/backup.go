@@ -13,7 +13,7 @@ type Backups interface {
 	Create() (bool, error)
 	Restore(id string) error
 	Remove(id string) error
-	Names(id string) ([]string, error)
+	Contents(id string) ([]app.BackupFile, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
@@ -24,7 +24,7 @@ type backupPane struct {
 	confirm int // item esperando o 2º toque (0 = nenhum)
 	msg     string
 	shown   string   // cópia com a lista de arquivos aberta
-	files   []string // os arquivos dela
+	files   []app.BackupFile // os arquivos dela
 }
 
 func (a *App) reloadBackups() {
@@ -105,12 +105,33 @@ func (a *App) toggleFiles(id string) {
 		p.shown, p.files = "", nil
 		return
 	}
-	files, err := a.Backups.Names(id)
+	files, err := a.Backups.Contents(id)
 	if err != nil {
 		p.msg = a.D.M("bkp_fail", err.Error())
 		return
 	}
 	p.shown, p.files = id, files
+}
+
+// fileLine é o nome do arquivo com o tamanho e as linhas encostados à direita.
+func (a *App) fileLine(f app.BackupFile, w int) string {
+	info := sizeText(f.Size)
+	if f.Lines >= 0 {
+		info += " · " + a.D.M("bkp_lines", f.Lines)
+	}
+	room := max(w-cells(info)-1, 0)
+	return fill(f.Name, room) + " " + info
+}
+
+// sizeText escreve o tamanho em B ou KB.
+func sizeText(n int) string {
+	switch {
+	case n < 1024:
+		return strconv.Itoa(n) + " B"
+	case n < 10*1024:
+		return strconv.FormatFloat(float64(n)/1024, 'f', 1, 64) + " KB"
+	}
+	return strconv.Itoa((n+512)/1024) + " KB"
 }
 
 // backupButton é a célula do item i; esperando o 2º toque, vira "Confirmar".
@@ -179,7 +200,7 @@ func (a *App) viewBackup(top int) []string {
 		row := a.configRow([]cfgCell{{"bkp:" + strconv.Itoa(view), a.D.M(key), "36"}}, []int{w - 4}, focused, "│")
 		if open { // no mesmo bloco do botão, para a lista aparecer junto
 			for _, f := range b.files {
-				row.lines = append(row.lines, line("2", f))
+				row.lines = append(row.lines, line("2", a.fileLine(f, w-4)))
 			}
 		}
 		p.add(row)

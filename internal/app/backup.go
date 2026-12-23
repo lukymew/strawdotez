@@ -3,6 +3,7 @@ package app
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"errors"
@@ -270,17 +271,35 @@ func (b *Backups) load(id string) ([]entry, error) {
 	}
 }
 
-// Names são os arquivos guardados numa cópia (só lê).
-func (b *Backups) Names(id string) ([]string, error) {
+// BackupFile é um arquivo dentro de uma cópia.
+type BackupFile struct {
+	Name  string
+	Size  int
+	Lines int // -1: não é texto (ou é um atalho)
+}
+
+// Contents diz o que há numa cópia (só lê).
+func (b *Backups) Contents(id string) ([]BackupFile, error) {
 	entries, err := b.load(id)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]string, len(entries))
+	out := make([]BackupFile, len(entries))
 	for i, e := range entries {
-		out[i] = e.name
+		out[i] = BackupFile{Name: e.name, Size: len(e.data), Lines: countLines(e)}
 	}
 	return out, nil
+}
+
+func countLines(e entry) int {
+	if e.link != "" || bytes.IndexByte(e.data, 0) >= 0 {
+		return -1
+	}
+	n := bytes.Count(e.data, []byte("\n"))
+	if len(e.data) > 0 && e.data[len(e.data)-1] != '\n' {
+		n++ // última linha sem quebra
+	}
+	return n
 }
 
 // Restore volta os arquivos do backup. Antes guarda o estado atual, para dar para desfazer.

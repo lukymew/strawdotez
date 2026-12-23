@@ -25,7 +25,7 @@ Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e 
 
 Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
 
-Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. No **Backup**, **Ver arquivos** lista o que cada cópia guarda.
+Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. No **Backup**, **Ver arquivos** lista o que cada cópia guarda, com o tamanho e as linhas de cada arquivo.
 
 Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir.
 
