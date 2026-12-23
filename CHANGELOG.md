@@ -5,7 +5,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-23
+
 ### Added
+- Backup: while Restore or Delete waits for the second tap, the other button becomes Cancel.
 - `bash scripts/simular.sh [termux|linux]`: installs into a temporary folder as on Termux and on plain Linux, and drives the menu.
 
 ### Fixed
