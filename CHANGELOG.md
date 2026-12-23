@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [1.12.0] - 2026-12-23
 
+### Fixed
+
+- A borda ao lado do botão Apagar, no Backup, não fica mais desalinhada.
+
 ### Changed
 - Store, Packages: the Clear button is now Unmark all.
 - Config on wide screens (tablet): the boxes stay in a narrower column in the middle.

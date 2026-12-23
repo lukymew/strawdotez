@@ -82,7 +82,7 @@ func runeCells(r rune) int {
 		return 1
 	case r == 0xFE0F:
 		return 0
-	case r >= 0x1F000 || (r <= 0x27BF && r != 0x2714):
+	case r >= 0x1F000 || (r <= 0x27BF && r != 0x2714 && r != 0x2716 && r != 0x2718): // ✔ ✖ ✘ ocupam uma coluna
 		return 2
 	}
 	return 1
