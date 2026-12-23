@@ -10,6 +10,9 @@ import (
 // item vira uma linha só.
 func (a *App) listView(top int, msg string, labels []string, cursor int) []string {
 	p := &page{}
+	if a.sub == "profiles" && a.ID() == "store" && a.Tools != nil { // os Perfis são um segmento da Loja
+		a.segments(p)
+	}
 	for _, l := range wrap(msg, a.W-2) {
 		p.text(" " + a.Th.c("33", l))
 	}

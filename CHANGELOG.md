@@ -8,6 +8,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Removed
 - The `straw-ui` binary. `straw doctor` and `straw tools` run in `straw`; `straw update` and the installer delete the old `~/.local/bin/straw-ui` once the new binary is in place.
 
+### Changed
+- Package profiles live in Store, next to Packages and Projects (no longer in More).
+
+### Fixed
+- No emoji is shown with the emoji option off: the bash menu now reads the same setting, and ⚙ ⚠ ✅ ⚪ ➕ are filtered too.
+
 ### Performance
 - The menu reads each file once per screen instead of on every touch, and measures text without regular expressions; the `straw` binary is about 250 KB smaller.
 

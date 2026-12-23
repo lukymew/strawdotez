@@ -42,11 +42,22 @@ type storePane struct {
 func (a *App) packages() bool { return a.inTools() && !a.shop.projects }
 
 func (a *App) segments(p *page) {
-	w := (a.W - 2) / 2
+	list := []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}, {"seg:proj", "🌐 " + a.D.M("seg_projects")}}
+	selected := 0
+	if a.shop.projects {
+		selected = 1
+	}
+	if a.Catalog != nil {
+		list = append(list, struct{ id, text string }{"seg:prof", "🎭 " + a.D.M("tab_profiles")})
+		if a.sub == "profiles" {
+			selected = 2
+		}
+	}
+	w := (a.W - 2) / len(list)
 	b := block{lines: []string{" ", " ", " "}}
-	for n, s := range []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}, {"seg:proj", "🌐 " + a.D.M("seg_projects")}} {
+	for n, s := range list {
 		border, color := "90", "2"
-		if (n == 1) == a.shop.projects {
+		if n == selected {
 			border, color = "36", "1;36"
 		}
 		for y, l := range a.Th.box(w, "", border, color, center(a.Th.label(s.text), w-4)) {
@@ -242,8 +253,10 @@ func (a *App) storeTap(id string) Action {
 	n, _ := strconv.Atoi(arg)
 	switch kind {
 	case "seg":
-		a.shop = storePane{projects: arg == "proj"}
-		a.scroll = 0
+		a.sub, a.scroll, a.free, a.shop = "", 0, false, storePane{projects: arg == "proj"}
+		if arg == "prof" {
+			a.open("profiles")
+		}
 	case "search":
 		m.Keyboard = true
 	case "area":

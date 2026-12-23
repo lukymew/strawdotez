@@ -10,12 +10,12 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Status | Arquivos diferentes do que o chezmoi guarda |
 | Ger. | Arquivos gerenciados, por pasta |
 | Fonte | Arquivos do repositório |
-| Loja | Pacotes (busca, áreas, prévia antes de instalar) e projetos do GitHub |
+| Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
 | Sync | Marca arquivos e aplica só eles, com backup antes |
 | Ferr. | Comandos do straw e do chezmoi |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |
-| Mais | Doctor, perfis, atualizar, scripts, chave SSH, extras, versão e desinstalar |
+| Mais | Doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
 
 ## Config
 

@@ -10,7 +10,6 @@ var moreItems = []struct {
 }{
 	{"tools", "🛠", "title_tools", "cmd_hint", false},
 	{"doctor", "🐧", "more_doctor", "cmd_doctor", false},
-	{"profiles", "🎭", "menu_profiles", "cmd_profiles", false},
 	{"update", "🔄", "menu_update", "cmd_update", true},
 	{"scripts", "📜", "menu_scripts", "cmd_scripts", false},
 	{"ssh", "🔑", "more_ssh", "more_ssh_desc", false},

@@ -19,6 +19,9 @@ func (a *App) activate(id string) Action {
 		return ActNone
 	case "profiles", "scripts", "addons":
 		if a.Catalog != nil {
+			if id == "profiles" && a.hasScreen("store") { // os Perfis moram na Loja
+				a.show(tabIndex("store"))
+			}
 			a.open(id)
 			return ActNone
 		}
@@ -115,12 +118,18 @@ func (a *App) tap(id string) Action {
 	switch {
 	case isTab(id):
 		return a.activate(id)
+	case strings.HasPrefix(id, "seg:"): // os segmentos valem também na tela de Perfis
+		return a.storeTap(id)
 	case a.inTools():
 		return a.storeTap(id)
 	case isFiles(a.ID()):
 		return a.filesTap(id)
 	}
 	return a.activate(id)
+}
+
+func tabIndex(id string) int {
+	return slices.IndexFunc(appTabs, func(t appTab) bool { return t.ID == id })
 }
 
 func isTab(id string) bool {
