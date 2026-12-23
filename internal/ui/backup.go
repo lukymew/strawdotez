@@ -74,6 +74,10 @@ func (a *App) chooseBackup(i int) {
 		return
 	}
 	n, kind := (i-1)/3, (i-1)%3
+	if p.cancels(i) {
+		p.confirm, p.msg = 0, ""
+		return
+	}
 	if n >= len(p.list) {
 		return
 	}
@@ -231,10 +235,18 @@ func sizeText(n int) string {
 	return strconv.Itoa((n+512)/1024) + " KB"
 }
 
+// cancels diz se o item i é o vizinho do botão que espera o 2º toque: ele vira "Cancelar".
+func (p *backupPane) cancels(i int) bool {
+	c := p.confirm
+	return c > 0 && i > 0 && i != c && (i-1)/3 == (c-1)/3 && (i-1)%3 < 2 && (c-1)%3 < 2
+}
+
 // backupButton é a célula do item i; esperando o 2º toque, vira "Confirmar".
 func (a *App) backupButton(i int, text, color string) cfgCell {
 	if a.bkp.confirm == i {
 		text, color = "⚠ "+a.D.M("bkp_sure"), "33"
+	} else if a.bkp.cancels(i) {
+		text, color = a.D.M("cancel"), "32"
 	}
 	return cfgCell{"bkp:" + strconv.Itoa(i), text, color}
 }

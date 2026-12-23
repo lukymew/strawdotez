@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Backup: while Restore or Delete waits for the second tap, the other button becomes Cancel.
+
 ## [1.10.0] - 2026-12-23
 
 ### Removed
