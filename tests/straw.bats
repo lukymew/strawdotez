@@ -134,6 +134,7 @@ S
 }
 
 @test "menu de ferramentas mostra emojis e o plain os remove" {
+    mkdir -p "$HOME/.config/strawdotez"; touch "$HOME/.config/strawdotez/emoji"
     printf '#!/bin/bash\ncat >&2\n' > "$T/bin/fzf"; chmod +x "$T/bin/fzf"
     run bash -c "source <(sed '/^case \"\${1:-}\"/,\$d' '$STRAW'); STRAW_ENV=termux; menu_tools" </dev/null
     [[ "$output" == *"🧰 Utilities"* ]]
@@ -176,4 +177,11 @@ fake_go() {
     STRAW_BIN="$T/gostraw" run bash "$STRAW"
     [[ "$output" == *"help-title"* ]]
     [[ "$output" != *"binario-go"* ]]
+}
+
+@test "sem a opção de emojis ligada, o menu em bash não mostra ícones" {
+    rm -f "$HOME/.config/strawdotez/emoji"
+    run bash -c "source <(sed '/^case \"\${1:-}\"/,\$d' '$STRAW'); ic X"
+    [ "$status" -eq 0 ]
+    [ -z "$output" ]
 }

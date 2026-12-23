@@ -101,6 +101,10 @@ pause() {
     return 0
 }
 
+# emojis desligados por padrão: só aparecem se ligados em Config (ou com STRAW_PLAIN=0)
+if [ -z "${STRAW_PLAIN:-}" ]; then
+    if [ -e "$HOME/.config/strawdotez/emoji" ]; then STRAW_PLAIN=0; else STRAW_PLAIN=1; fi
+fi
 ic() { [ "${STRAW_PLAIN:-0}" = 1 ] || printf '%s ' "$1"; }
 
 pick() { # cabeçalho  (linhas "id TAB texto" no stdin; PICK_MULTI=1 liga a seleção múltipla)

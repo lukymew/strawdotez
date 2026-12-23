@@ -42,12 +42,15 @@ func (t Theme) label(s string) string {
 	return StripEmoji(s)
 }
 
+// colorSymbols são os emojis de antes do U+1F000 que o projeto usa (ou pode usar).
+const colorSymbols = "⚙⚠⚡⚪⚫✅❌❓❗➕➖⭐⏳⌛ℹ"
+
 // StripEmoji remove emojis e o espaço que vem depois deles.
 func StripEmoji(s string) string {
 	var b strings.Builder
 	skip := false
 	for _, r := range s {
-		if r >= 0x1F000 || r == 0xFE0F {
+		if r >= 0x1F000 || r == 0xFE0F || strings.ContainsRune(colorSymbols, r) {
 			skip = true
 			continue
 		}
