@@ -14,6 +14,7 @@ type Backups interface {
 	Restore(id string) error
 	Remove(id string) error
 	Contents(id string) ([]app.BackupFile, error)
+	Diff(id, name string) ([]app.DiffRow, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
@@ -25,6 +26,9 @@ type backupPane struct {
 	msg     string
 	shown   string           // cópia com a lista de arquivos aberta
 	files   []app.BackupFile // os arquivos dela
+	file    int              // destaque num arquivo mudado: 1 é o primeiro; 0, nenhum
+	open    string           // arquivo com as diferenças abertas
+	rows    []app.DiffRow    // as diferenças dele
 }
 
 func (a *App) reloadBackups() {
@@ -35,8 +39,14 @@ func (a *App) reloadBackups() {
 	a.bkp.list = list
 }
 
+// closeFiles fecha a lista de arquivos (e as diferenças).
+func (p *backupPane) closeFiles() {
+	p.shown, p.files, p.file, p.open, p.rows = "", nil, 0, "", nil
+}
+
 // done mostra o resultado de uma ação e relê a lista.
 func (a *App) done(err error, ok string) {
+	a.bkp.closeFiles() // a comparação ficaria velha
 	a.bkp.msg = a.D.M(ok)
 	if err != nil {
 		a.bkp.msg = a.D.M("bkp_fail", err.Error())
@@ -48,7 +58,7 @@ func (a *App) done(err error, ok string) {
 // chooseBackup age sobre o item. Restaurar e Limpar pedem um segundo toque.
 func (a *App) chooseBackup(i int) {
 	p := &a.bkp
-	p.cursor = i
+	p.cursor, p.file = i, 0
 	if i == 0 {
 		p.confirm = 0
 		created, err := a.Backups.Create()
@@ -85,16 +95,42 @@ func (a *App) chooseBackup(i int) {
 	a.done(a.Backups.Remove(p.list[n].ID), "bkp_deleted")
 }
 
+// updateBackup: com a lista aberta, o destaque passa também pelos arquivos mudados,
+// entre "Ver arquivos" e a cópia seguinte.
 func (a *App) updateBackup(k Key) {
+	p := &a.bkp
+	changed := a.changedFiles()
+	view := 0 // o botão da lista aberta
+	for n, bk := range p.list {
+		if bk.ID == p.shown {
+			view = 3*n + 3
+		}
+	}
 	switch k.Kind {
 	case KUp, KWheelUp:
-		a.bkp.cursor = max(a.bkp.cursor-1, 0)
-		a.bkp.confirm = 0
+		switch {
+		case p.file > 0:
+			p.file--
+		case view > 0 && p.cursor == view+1 && len(changed) > 0:
+			p.cursor, p.file = view, len(changed)
+		default:
+			p.cursor = max(p.cursor-1, 0)
+		}
+		p.confirm = 0
 	case KDown, KTab, KWheelDown:
-		a.bkp.cursor = min(a.bkp.cursor+1, 3*len(a.bkp.list))
-		a.bkp.confirm = 0
+		switch {
+		case view > 0 && p.cursor == view && p.file < len(changed):
+			p.file++
+		case p.cursor < 3*len(p.list):
+			p.cursor, p.file = p.cursor+1, 0
+		}
+		p.confirm = 0
 	case KEnter, KSpace:
-		a.chooseBackup(a.bkp.cursor)
+		if p.file > 0 && p.file <= len(changed) {
+			a.toggleDiff(changed[p.file-1])
+			return
+		}
+		a.chooseBackup(p.cursor)
 	}
 }
 
@@ -102,7 +138,7 @@ func (a *App) updateBackup(k Key) {
 func (a *App) toggleFiles(id string) {
 	p := &a.bkp
 	if p.shown == id {
-		p.shown, p.files = "", nil
+		p.closeFiles()
 		return
 	}
 	files, err := a.Backups.Contents(id)
@@ -110,13 +146,15 @@ func (a *App) toggleFiles(id string) {
 		p.msg = a.D.M("bkp_fail", err.Error())
 		return
 	}
+	p.closeFiles()
 	p.shown, p.files = id, files
 }
 
-// changedLines lista os arquivos da cópia, dizendo antes quantos estão diferentes agora.
-func (a *App) changedLines(files []app.BackupFile, w int, line func(code, s string) string) []string {
+// fileBlocks lista os arquivos da cópia, dizendo antes quantos estão diferentes agora.
+// Os mudados são tocáveis e abrem as diferenças.
+func (a *App) fileBlocks(p *page, w int, line func(code, s string) string, side func(string) string) {
 	n := 0
-	for _, f := range files {
+	for _, f := range a.bkp.files {
 		if f.State != app.Same {
 			n++
 		}
@@ -125,21 +163,36 @@ func (a *App) changedLines(files []app.BackupFile, w int, line func(code, s stri
 	if n > 0 {
 		code, summary = "33", a.D.M("bkp_changed_n", n)
 	}
-	var out []string
 	for _, l := range wrap(summary, w) {
-		out = append(out, line(code, l))
+		p.text(line(code, l))
 	}
-	for _, f := range files {
+	changed := 0
+	for _, f := range a.bkp.files {
 		switch f.State {
 		case app.Changed:
-			out = append(out, line("33", a.fileLine(f, w)), line("33", "  ● "+a.D.M("bkp_changed")))
+			changed++
+			color, note := "33", "bkp_see"
+			if a.bkp.open == f.Name {
+				note = "bkp_close"
+			}
+			b := block{focus: a.bkp.file == changed}
+			if b.focus {
+				color = "1;36"
+			}
+			b.lines = []string{line(color, a.fileLine(f, w)), line(color, "  ● "+a.D.M(note))}
+			for y := range b.lines {
+				b.zones = append(b.zones, zone{1, a.W - 1, y, "diff:" + f.Name})
+			}
+			p.add(b)
+			if a.bkp.open == f.Name {
+				p.text(a.diffView(w, side)...)
+			}
 		case app.Missing:
-			out = append(out, line("31", a.fileLine(f, w)), line("31", "  ✖ "+a.D.M("bkp_missing")))
+			p.text(line("31", a.fileLine(f, w)), line("31", "  ✖ "+a.D.M("bkp_missing")))
 		default:
-			out = append(out, line("2", a.fileLine(f, w)))
+			p.text(line("2", a.fileLine(f, w)))
 		}
 	}
-	return out
 }
 
 // fileLine é o nome do arquivo com o tamanho e as linhas encostados à direita.
@@ -178,6 +231,9 @@ func (a *App) viewBackup(top int) []string {
 	p := &page{}
 	w := a.W - 2
 	focused := "bkp:" + strconv.Itoa(b.cursor)
+	if b.file > 0 {
+		focused = ""
+	}
 
 	var about []string
 	for _, l := range wrap(a.D.M("bkp_hint"), w-4) {
@@ -194,10 +250,9 @@ func (a *App) viewBackup(top int) []string {
 	if len(b.list) == 0 {
 		a.hint(p, a.D.M("bkp_none"))
 	}
-	side := a.Th.c("90", "│")
-	line := func(code, s string) string {
-		return " " + side + " " + a.Th.c(code, fill(s, w-4)) + " " + side
-	}
+	edge := a.Th.c("90", "│")
+	side := func(s string) string { return " " + edge + " " + s + " " + edge }
+	line := func(code, s string) string { return side(a.Th.c(code, fill(s, w-4))) }
 	for n, bk := range b.list {
 		restore, remove, view := 3*n+1, 3*n+2, 3*n+3
 		name := a.Th.label("💾 ") + app.LocalTime(bk.When).Format("02/01/2006  15:04")
@@ -227,10 +282,13 @@ func (a *App) viewBackup(top int) []string {
 			key = "bkp_hide"
 		}
 		row := a.configRow([]cfgCell{{"bkp:" + strconv.Itoa(view), a.D.M(key), "36"}}, []int{w - 4}, focused, "│")
-		if open { // no mesmo bloco do botão, para a lista aparecer junto
-			row.lines = append(row.lines, a.changedLines(b.files, w-4, line)...)
+		if b.file > 0 { // o destaque está num arquivo, não no botão
+			row.focus = false
 		}
 		p.add(row)
+		if open {
+			a.fileBlocks(p, w-4, line, side)
+		}
 		p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
 	}
 	return a.window(p, top)

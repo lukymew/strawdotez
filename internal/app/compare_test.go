@@ -35,4 +35,8 @@ func TestComparaComOAtual(t *testing.T) {
 	if got["igual"] != Same || got["mudado"] != Changed || got["apagado"] != Missing {
 		t.Fatalf("situações erradas: %v", got)
 	}
+	rows, err := b.Diff(list[0].ID, "mudado")
+	if err != nil || len(rows) != 1 || rows[0].Old != "a" || rows[0].New != "b" {
+		t.Fatalf("diferença errada: %+v %v", rows, err)
+	}
 }

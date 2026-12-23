@@ -93,3 +93,5 @@ func TestVerArquivosDoBackup(t *testing.T) {
 		t.Fatal("o segundo toque fecha")
 	}
 }
+
+func (*fakeBkp) Diff(string, string) ([]app.DiffRow, error) { return nil, nil }
