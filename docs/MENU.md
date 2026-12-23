@@ -23,7 +23,7 @@ Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma
 
 Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e avançam.
 
-O botão **Arrastar** escolhe o que o dedo faz: move a seleção (padrão) ou só rola a tela. Vale para todas as abas e na hora.
+Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
 
 Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir.
 

@@ -48,12 +48,27 @@ func TestIndicadoresSoComAOpcao(t *testing.T) {
 
 func TestArrastarSoRola(t *testing.T) {
 	a := newApp(48, 20)
-	a.SwipeScroll = true
+	a.SwipeScroll = map[string]bool{"more": true}
 	a.show(tabIndex("more"))
 	a.View()
 	a.Update(Key{Kind: KWheelDown})
 	a.View()
 	if a.cursorAt != 0 || a.scroll == 0 {
 		t.Fatalf("devia só rolar: destaque %d, rolagem %d", a.cursorAt, a.scroll)
+	}
+}
+
+func TestArrastarPorAba(t *testing.T) {
+	a := newApp(48, 40)
+	a.Config = &fakeCfg{}
+	a.SetSwipeScroll = func(map[string]bool) error { return nil }
+	a.show(tabIndex("config"))
+	a.configTap("swipe:store")
+	if !a.SwipeScroll["store"] || a.SwipeScroll["more"] {
+		t.Fatalf("só a Loja devia rolar: %v", a.SwipeScroll)
+	}
+	a.configTap("swipe:store")
+	if a.SwipeScroll["store"] {
+		t.Fatal("o segundo toque volta a selecionar")
 	}
 }

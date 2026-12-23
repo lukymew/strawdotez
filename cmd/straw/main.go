@@ -217,7 +217,7 @@ func home() int {
 	hooks.Stats = app.Stats(homeDir())
 	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
 	hooks.SwipeScroll = app.SwipeScroll(homeDir())
-	hooks.SetSwipeScroll = func(on bool) error { return app.SetSwipeScroll(homeDir(), on) }
+	hooks.SetSwipeScroll = func(areas map[string]bool) error { return app.SetSwipeScroll(homeDir(), areas) }
 	hooks.SetView = func(v string) error { return app.SetStoreView(homeDir(), v) }
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d

@@ -105,11 +105,6 @@ func (a *App) configGroups() []cfgGroup {
 	}
 	view := a.D.M(storeViews[a.storeView()].key)
 	look.cells = append(look.cells, cfgCell{"storeview", "📦 " + a.D.M("cfg_b_store") + ": " + view, "37"})
-	swipe := a.D.M("cfg_swipe_select")
-	if a.SwipeScroll {
-		swipe = a.D.M("cfg_swipe_scroll")
-	}
-	look.cells = append(look.cells, cfgCell{"swipe", "👆 " + a.D.M("cfg_b_swipe") + ": " + swipe, "37"})
 	extras := cfgGroup{id: "extras", title: "🔧 " + a.D.M("cfg_group_extras"), cells: []cfgCell{
 		{"emoji", "🔣 " + a.D.M("cfg_emoji") + ": " + state, "37"},
 		{"more", "👤 " + a.D.M("cfg_b_more"), "37"},
@@ -118,7 +113,7 @@ func (a *App) configGroups() []cfgGroup {
 	if len(behavior.cells) > 0 {
 		out = append(out, behavior)
 	}
-	out = append(out, extras)
+	out = append(out, extras, a.swipeGroup())
 	stats := a.D.M("cfg_off")
 	if a.Stats {
 		stats = a.D.M("cfg_on")
@@ -281,7 +276,7 @@ func (a *App) viewConfig(top int) []string {
 // enterButton mostra a página com um botão Enter fixo embaixo, para escolher a opção
 // destacada sem subir o dedo. Em tela baixa o botão não entra.
 func (a *App) enterButton(p *page, top int) []string {
-	if a.H < 16 || a.SwipeScroll { // rolando livre, o destaque pode estar fora da tela
+	if a.H < 16 || a.SwipeScroll["config"] { // rolando livre, o destaque pode estar fora da tela
 		return a.window(p, top)
 	}
 	const height = 3
@@ -341,14 +336,8 @@ func (a *App) configTap(id string) Action {
 		if a.SetView != nil && a.SetView(next) == nil {
 			a.StoreView = next
 		}
-	case "swipe": // vale na hora
-		if a.SetSwipeScroll != nil && a.SetSwipeScroll(!a.SwipeScroll) == nil {
-			a.SwipeScroll = !a.SwipeScroll
-		}
-	case "stats": // vale na hora
-		if a.SetStats != nil && a.SetStats(!a.Stats) == nil {
-			a.Stats = !a.Stats
-		}
+	case "swipe":
+		a.toggleSwipe(arg)
 	case "logoedit":
 		a.Open = "logo-edit"
 		return ActOpen

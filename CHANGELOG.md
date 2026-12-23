@@ -15,7 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - Swiping moves the highlight in Packages (every view), Projects and More.
-- Config has a Swipe option: move the highlight (default) or only scroll the screen.
+- Config lets you choose, tab by tab, whether swiping moves the highlight or only scrolls the screen (Backup scrolls by default).
 - The Termux theme preview is larger: sample commands and all 16 colors, right below the theme button. It follows the theme you are choosing, before Apply.
 - Package profiles live in Store, next to Packages and Projects (no longer in More).
 

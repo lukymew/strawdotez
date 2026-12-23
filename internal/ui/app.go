@@ -56,18 +56,18 @@ type App struct {
 	shop           storePane
 	Repo           Repo // nil: Status, Ger., Fonte e Sync ficam vazias
 	files          filesPane
-	lists          map[string][]app.File   // listas do chezmoi já lidas
-	scroll         int                     // primeira linha da página mostrada
-	free           bool                    // o dedo rolou: a página não segue o cursor
-	reserve        int                     // linhas guardadas embaixo da página (botão fixo)
-	Run            app.Choice              // o que executar (quando Update devolve ActRun)
-	Stats          bool                    // indicadores no rodapé
-	SetStats       func(on bool) error     // grava a escolha
-	opened         time.Time               // quando a aba foi aberta (zero: já medido)
-	openTime       time.Duration           // quanto ela levou para aparecer
-	SwipeScroll    bool                    // arrastar só rola a tela
-	SetSwipeScroll func(scroll bool) error // grava a escolha
-	StoreView      string                  // viewList, viewShort ou viewBoxes
+	lists          map[string][]app.File // listas do chezmoi já lidas
+	scroll         int                   // primeira linha da página mostrada
+	free           bool                  // o dedo rolou: a página não segue o cursor
+	reserve        int                   // linhas guardadas embaixo da página (botão fixo)
+	Run            app.Choice            // o que executar (quando Update devolve ActRun)
+	Stats          bool                  // indicadores no rodapé
+	SetStats       func(on bool) error   // grava a escolha
+	opened         time.Time             // quando a aba foi aberta (zero: já medido)
+	openTime       time.Duration         // quanto ela levou para aparecer
+	SwipeScroll    map[string]bool       // abas em que arrastar só rola
+	SetSwipeScroll func(areas map[string]bool) error
+	StoreView      string // viewList, viewShort ou viewBoxes
 	SetView        func(view string) error
 	Uninstall      Uninstaller // nil: a aba Mais não oferece desinstalar
 	rm             uninstallPane
@@ -114,7 +114,8 @@ func (a *App) Resize(w, h int) {
 // show troca de aba.
 func (a *App) show(i int) {
 	if i != a.Tab {
-		a.cursorAt, a.scroll, a.shop, a.cfg = 0, 0, storePane{}, configPane{}
+		a.cursorAt, a.scroll, a.shop = 0, 0, storePane{}
+		a.cfg = configPane{closed: map[string]bool{"swipe": true}} // longo: abre só quando pedem
 	} else {
 		delete(a.lists, a.ID()) // tocar de novo na aba relê
 	}

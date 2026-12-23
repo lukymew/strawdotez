@@ -163,7 +163,7 @@ func (a *App) Update(k Key) Action {
 	case KWheelUp, KWheelDown:
 		// onde há opções para escolher, o dedo leva o destaque junto, como no Início; o resto só rola
 		selects := a.ID() == "config" || a.ID() == "backup" || a.ID() == "more" || a.inTools() || a.fileList() || a.ID() == "tools" && a.sub == "" || a.sub == "profiles"
-		if !a.compactStore() && a.Tab != 0 && (a.SwipeScroll || !selects) { // o Início não rola
+		if !a.compactStore() && a.Tab != 0 && (a.SwipeScroll[a.swipeArea()] || !selects) { // o Início não rola
 			step := 2
 			if k.Kind == KWheelUp {
 				step = -step

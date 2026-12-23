@@ -34,8 +34,8 @@ type AppHooks struct {
 	// StoreView é a escolha gravada para a Loja; SetView grava a nova.
 	Stats          bool
 	SetStats       func(on bool) error
-	SwipeScroll    bool
-	SetSwipeScroll func(scroll bool) error
+	SwipeScroll    map[string]bool
+	SetSwipeScroll func(areas map[string]bool) error
 	StoreView      string
 	SetView        func(view string) error
 }
