@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-23
+
 ### Added
 - A hint line above the footer says what a tap does; while something waits for confirmation it becomes a Cancel button.
 - A short, skippable introduction on the first run (More, How to use, shows it again).

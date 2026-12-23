@@ -74,7 +74,7 @@ E siga o [CHECKLIST.md](CHECKLIST.md). Teste o patch num clone limpo.
 
 ## Estado em 2026-12-23
 
-- Última release: **v1.10.1**, com o menu novo.
+- Última release: **v1.11.0**, com o menu novo.
 - O menu não foi conferido por completo no aparelho: Status, Ger., Fonte, Sync, SSH, temas, Backup e "Teclado ao abrir".
 - O "Teclado ao abrir" e os templates alterados não foram testados com um chezmoi real no ambiente de desenvolvimento.
 
