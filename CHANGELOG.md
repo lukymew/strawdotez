@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - A borda ao lado do botão Apagar, no Backup, não fica mais desalinhada.
+- Perfis: dentro de um perfil, tocar num pacote mostra o que ele é e permite instalar só ele.
 
 ### Changed
 - Store, Packages: the Clear button is now Unmark all.

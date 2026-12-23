@@ -62,3 +62,26 @@ func TestSituacaoDoPerfil(t *testing.T) {
 		}
 	}
 }
+
+// Dentro do perfil, cada pacote abre com o que é e o botão de instalar só ele.
+func TestPacoteDentroDoPerfil(t *testing.T) {
+	a := newApp(48, 40)
+	a.Catalog = profCat{}
+	a.InstalledAll = func([]string) map[string]bool { return map[string]bool{"python": true} }
+	a.activate("profiles")
+	a.chooseCatalog(0)
+	a.chooseCatalog(2) // linhas: perfil, botão, nodejs, python
+	if a.cat.pkg != "nodejs" || a.cat.cursor != 2 {
+		t.Fatalf("deveria abrir o nodejs: %q %d", a.cat.pkg, a.cat.cursor)
+	}
+	if a.chooseCatalog(3) != ActNone || a.chooseCatalog(3) != ActRun {
+		t.Fatal("instalar pede o segundo toque")
+	}
+	if len(a.Run.Pkgs) != 1 || a.Run.Pkgs[0] != "nodejs" {
+		t.Fatalf("só o pacote tocado: %v", a.Run.Pkgs)
+	}
+	a.chooseCatalog(4) // python, já instalado: sem botão
+	if a.cat.pkg != "python" || len(a.profileRows()) != 5 {
+		t.Fatalf("instalado não tem botão: %q %d", a.cat.pkg, len(a.profileRows()))
+	}
+}
