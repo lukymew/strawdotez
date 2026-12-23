@@ -58,3 +58,5 @@ Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de no
 ## Emojis
 
 Desligados por padrão. Ligue em **Config > Extras**.
+
+**Levar mudanças para os dotfiles:** em Ger., **Adicionar arquivo** começa a gerenciar um ajuste do aparelho; em Status, **Guardar no dotfiles** leva a versão do aparelho (modelos `.tmpl` não). Nada é enviado ao GitHub.
