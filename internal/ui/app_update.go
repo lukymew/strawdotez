@@ -109,10 +109,7 @@ func (a *App) tap(id string) Action {
 	}
 	if n, ok := strings.CutPrefix(id, "bkpfile:"); ok {
 		i, _ := strconv.Atoi(n)
-		a.free, a.bkp.confirm = true, 0 // o toque não move a tela
-		if i < len(a.bkp.files) {
-			a.openFile(a.bkp.files[i])
-		}
+		a.tapRow(i)
 		return ActNone
 	}
 	if tab, ok := strings.CutPrefix(id, "bkptab:"); ok {
@@ -183,6 +180,9 @@ func (a *App) Update(k Key) Action {
 		}
 		return ActNone
 	case KWheelUp, KWheelDown:
+		if a.ID() == "backup" && a.swipeFiles(k) {
+			return ActNone
+		}
 		// onde há opções para escolher, o dedo leva o destaque junto, como no Início; o resto só rola
 		selects := a.ID() == "config" || a.ID() == "backup" || a.ID() == "more" || a.inTools() || a.fileList() || a.ID() == "tools" && a.sub == "" || a.sub == "profiles"
 		if !a.compactStore() && a.Tab != 0 && (a.SwipeScroll[a.swipeArea()] || !selects) { // o Início não rola

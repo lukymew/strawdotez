@@ -8,6 +8,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 - Store, Packages: the Clear button is now Unmark all.
 - Config on wide screens (tablet): the boxes stay in a narrower column in the middle.
+- Backup, View files: folders open and close in place (those with changes start open); the tapped file is highlighted; on wide screens the list is on the left and the file on the right, with the old version first; changes come with the lines around them.
+- Opening a file of a backup is faster: the backup is read once.
 
 ## [1.11.0] - 2026-12-23
 

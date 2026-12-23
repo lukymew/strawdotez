@@ -12,6 +12,8 @@ const (
 	sideBySide = 80  // a partir desta largura, cópia e atual ficam lado a lado
 	maxRows    = 100 // diferenças mostradas de uma vez
 	maxWraps   = 4   // linhas de tela para uma linha comprida
+
+	contextLines = 2 // linhas iguais mostradas em volta de cada mudança
 )
 
 // openFile abre ou fecha um arquivo da lista. O mudado começa nas diferenças; os
@@ -24,11 +26,10 @@ func (a *App) openFile(f app.BackupFile) {
 		return
 	}
 	var err error
-	if f.State == app.Changed {
-		p.rows, err = a.Backups.Diff(p.shown, f.Name)
-	}
-	if err == nil {
-		p.text, err = a.Backups.Lines(p.shown, f.Name)
+	p.peek = 0
+	p.rows, p.text, err = a.Backups.Read(p.shown, f.Name)
+	if f.State != app.Changed {
+		p.rows = nil
 	}
 	if err != nil {
 		p.msg, p.rows = a.D.M("bkp_fail", err.Error()), nil
@@ -52,7 +53,7 @@ func (a *App) fileTabs(w int, side func(string) string) block {
 	content = clip(content, room)
 	row := "  " + a.Th.c(first, changes) + " " + a.Th.c(second, content) +
 		strings.Repeat(" ", max(room-cells(content), 0))
-	x := 5 // margem, borda, espaço e recuo
+	x := 5 // margem, borda, espaço e recuo (na prévia, somado à coluna dela)
 	mid := x + cells(changes)
 	return block{lines: []string{side(row)}, zones: []zone{
 		{x, mid, 0, "bkptab:changes"},
@@ -126,8 +127,8 @@ func numbered(mark string, n int, s string, w int) []string {
 	return out
 }
 
-// diffView desenha as diferenças dentro da caixa da cópia: uma embaixo da outra na
-// tela estreita, lado a lado na larga.
+// diffView desenha o que mudou, com um pouco do que vem antes e depois: a cópia e o
+// agora lado a lado se couber; senão, um bloco embaixo do outro, o antigo primeiro.
 func (a *App) diffView(w int, side func(string) string) []string {
 	var out []string
 	add := func(code, s string) { out = append(out, side(a.Th.c(code, fill(s, w)))) }
@@ -137,42 +138,71 @@ func (a *App) diffView(w int, side func(string) string) []string {
 		}
 		return out
 	}
-	wide := a.W >= sideBySide
+	rows := app.Context(a.bkp.text, a.bkp.rows, contextLines)
+	more := 0
+	if len(rows) > maxRows {
+		rows, more = rows[:maxRows], len(rows)-maxRows
+	}
+	if w >= sideBySide-10 {
+		a.twoColumns(w, side, rows, &out)
+	} else {
+		a.oneColumn("31", "41;97", a.D.M("bkp_in_copy"), rows, func(r app.DiffRow) (string, int, string) { return "- ", r.OldN, r.Old }, w, add)
+		add("2", "")
+		a.oneColumn("32", "42;30", a.D.M("bkp_now"), rows, func(r app.DiffRow) (string, int, string) { return "+ ", r.NewN, r.New }, w, add)
+	}
+	if more > 0 {
+		add("33", a.D.M("bkp_more", more))
+	}
+	return out
+}
+
+// oneColumn desenha um dos lados: as linhas iguais apagadas, as diferentes com fundo.
+func (a *App) oneColumn(title, back, name string, rows []app.DiffRow,
+	pick func(app.DiffRow) (string, int, string), w int, add func(code, s string)) {
+	add("1;"+title, name)
+	for _, r := range rows {
+		if r.Gap {
+			add("90", "  ⋯")
+			continue
+		}
+		mark, n, text := pick(r)
+		code := back
+		if r.Same {
+			mark, code = "  ", "2"
+		}
+		for _, l := range numbered(mark, n, text, w) {
+			add(code, l)
+		}
+	}
+}
+
+func (a *App) twoColumns(w int, side func(string) string, rows []app.DiffRow, out *[]string) {
 	half := (w - 3) / 2
 	two := func(lc, l, rc, r string) {
-		out = append(out, side(a.Th.c(lc, fill(l, half))+a.Th.c("90", " │ ")+a.Th.c(rc, fill(r, w-3-half))))
+		*out = append(*out, side(a.Th.c(lc, fill(l, half))+a.Th.c("90", " │ ")+a.Th.c(rc, fill(r, w-3-half))))
 	}
-	if wide {
-		two("1", a.D.M("bkp_in_copy"), "1", a.D.M("bkp_now"))
-	} else {
-		add("31", "- "+a.D.M("bkp_in_copy"))
-		add("32", "+ "+a.D.M("bkp_now"))
-	}
-	for i, r := range a.bkp.rows {
-		if i == maxRows {
-			add("33", a.D.M("bkp_more", len(a.bkp.rows)-maxRows))
-			break
-		}
-		if !wide {
-			for _, l := range numbered("- ", r.OldN, r.Old, w) {
-				add("31", l)
-			}
-			for _, l := range numbered("+ ", r.NewN, r.New, w) {
-				add("32", l)
-			}
+	two("1;31", a.D.M("bkp_in_copy"), "1;32", a.D.M("bkp_now"))
+	for _, r := range rows {
+		if r.Gap {
+			two("90", "  ⋯", "90", "  ⋯")
 			continue
 		}
 		old, cur := numbered("", r.OldN, r.Old, half), numbered("", r.NewN, r.New, w-3-half)
 		for k := range max(len(old), len(cur)) {
-			var l, rr string
+			lc, l, rc, rr := "2", "", "2", ""
 			if k < len(old) {
 				l = old[k]
+				if !r.Same {
+					lc = "41;97"
+				}
 			}
 			if k < len(cur) {
 				rr = cur[k]
+				if !r.Same {
+					rc = "42;30"
+				}
 			}
-			two("31", l, "32", rr)
+			two(lc, l, rc, rr)
 		}
 	}
-	return out
 }

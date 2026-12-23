@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
@@ -13,58 +14,113 @@ import (
 type DiffRow struct {
 	OldN, NewN int
 	Old, New   string
+	Same, Gap  bool // linha de contexto; trecho pulado
 }
 
 // maxDiffCells limita a memória da comparação (linhas da cópia × linhas de agora).
 const maxDiffCells = 4_000_000
 
-// Diff compara um arquivo da cópia com o de agora, só lendo. Sem linhas diferentes
-// (atalho, binário ou só a permissão mudou) a lista vem vazia.
-func (b *Backups) Diff(id, name string) ([]DiffRow, error) {
-	entries, err := b.load(id)
+// Read lê um arquivo da cópia e o compara com o de agora, só lendo: devolve as
+// diferenças e o texto guardado. Sem linhas diferentes (atalho, binário ou só a
+// permissão mudou) as diferenças vêm vazias; atalho e binário vêm sem texto. A última
+// cópia aberta fica na memória, para passar de um arquivo a outro sem demora.
+func (b *Backups) Read(id, name string) ([]DiffRow, []string, error) {
+	entries, err := b.opened(id)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, e := range entries {
 		if e.name != name {
 			continue
 		}
+		if countLines(e) < 0 {
+			return nil, nil, nil
+		}
+		old := splitLines(e.data)
 		p := filepath.Join(b.Home, e.name)
 		fi, err := os.Lstat(p)
-		if err != nil {
-			return nil, err
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, old, nil
 		}
-		if countLines(e) < 0 || !fi.Mode().IsRegular() {
-			return nil, nil
+		if err != nil {
+			return nil, nil, err
+		}
+		if !fi.Mode().IsRegular() {
+			return nil, old, nil
 		}
 		data, err := os.ReadFile(p)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if countLines(entry{data: data}) < 0 {
-			return nil, nil
+			return nil, old, nil
 		}
-		return diffLines(splitLines(e.data), splitLines(data)), nil
+		return diffLines(old, splitLines(data)), old, nil
 	}
-	return nil, errors.Join(fs.ErrNotExist, errors.New(name))
+	return nil, nil, errors.Join(fs.ErrNotExist, errors.New(name))
 }
 
-// Lines devolve o texto guardado de um arquivo da cópia, só lendo. Atalho e binário
-// vêm sem linhas.
-func (b *Backups) Lines(id, name string) ([]string, error) {
-	entries, err := b.load(id)
+// opened devolve os arquivos da cópia, sem descompactar de novo a que já foi lida.
+func (b *Backups) opened(id string) ([]entry, error) {
+	fi, err := os.Stat(filepath.Join(b.Dir, filepath.Base(id)+suffix))
 	if err != nil {
 		return nil, err
 	}
-	for _, e := range entries {
-		if e.name == name {
-			if countLines(e) < 0 {
-				return nil, nil
-			}
-			return splitLines(e.data), nil
+	stamp := id + " " + fi.ModTime().String() + " " + strconv.FormatInt(fi.Size(), 10)
+	if stamp == b.stamp {
+		return b.last, nil
+	}
+	entries, err := b.load(id)
+	if err == nil {
+		b.stamp, b.last = stamp, entries
+	}
+	return entries, err
+}
+
+// Context põe n linhas iguais antes e depois de cada trecho diferente, para quem lê
+// se localizar. old é o texto guardado; Gap marca o que foi pulado.
+func Context(old []string, rows []DiffRow, n int) []DiffRow {
+	var out []DiffRow
+	usedOld, usedNew := 0, 0
+	same := func(from, to int) {
+		for i := from; i < to && i < len(old); i++ {
+			out = append(out, DiffRow{OldN: i + 1, NewN: i + 1 - usedOld + usedNew, Old: old[i], New: old[i], Same: true})
 		}
 	}
-	return nil, errors.Join(fs.ErrNotExist, errors.New(name))
+	for k, r := range rows {
+		gap := r.NewN - 1 - usedNew // linhas iguais desde a diferença anterior
+		if r.OldN > 0 {
+			gap = r.OldN - 1 - usedOld
+		}
+		switch {
+		case k == 0:
+			if gap > n {
+				out = append(out, DiffRow{Gap: true})
+			}
+			same(usedOld+max(gap-n, 0), usedOld+gap)
+		case gap > 2*n:
+			same(usedOld, usedOld+n)
+			out = append(out, DiffRow{Gap: true})
+			same(usedOld+gap-n, usedOld+gap)
+		default:
+			same(usedOld, usedOld+gap)
+		}
+		usedOld, usedNew = usedOld+gap, usedNew+gap
+		if r.OldN > 0 {
+			usedOld = r.OldN
+		}
+		if r.NewN > 0 {
+			usedNew = r.NewN
+		}
+		out = append(out, r)
+	}
+	if len(rows) > 0 {
+		same(usedOld, usedOld+n)
+		if len(old)-usedOld > n {
+			out = append(out, DiffRow{Gap: true})
+		}
+	}
+	return out
 }
 
 func splitLines(data []byte) []string {

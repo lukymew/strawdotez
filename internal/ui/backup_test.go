@@ -94,9 +94,9 @@ func TestVerArquivosDoBackup(t *testing.T) {
 	}
 }
 
-func (*fakeBkp) Diff(string, string) ([]app.DiffRow, error) { return nil, nil }
-
-func (*fakeBkp) Lines(string, string) ([]string, error) { return nil, nil }
+func (*fakeBkp) Read(string, string) ([]app.DiffRow, []string, error) {
+	return []app.DiffRow{{OldN: 1, NewN: 1, Old: "velho", New: "novo"}}, []string{"velho", "igual"}, nil
+}
 
 // Esperando o 2º toque, o botão vizinho cancela em vez de agir.
 func TestCancelarRestauracao(t *testing.T) {
@@ -162,6 +162,56 @@ func TestCancelarDevolveODestaque(t *testing.T) {
 		cancel()
 		if a.bkp.confirm != 0 || a.bkp.cursor != 0 {
 			t.Fatal("o destaque deveria voltar", a.bkp.confirm, a.bkp.cursor)
+		}
+	}
+}
+
+type treeBkp struct{ fakeBkp }
+
+func (*treeBkp) Contents(string) ([]app.BackupFile, error) {
+	return []app.BackupFile{{Name: ".config/fish/config.fish", State: app.Changed, Lines: 2},
+		{Name: ".config/nvim/init.lua", Lines: 2}, {Name: ".bashrc", Lines: 2}}, nil
+}
+
+func TestPastasEPrevia(t *testing.T) {
+	for _, w := range []int{46, 110} {
+		a := newApp(w, 40)
+		a.Backups = &treeBkp{fakeBkp{list: []app.Backup{{ID: "1"}}}}
+		a.D.Msg["bkp_lines"], a.D.Msg["bkp_folder_changed"] = "%d linhas", "%d mudaram"
+		a.D.Msg["bkp_lines_changed"], a.D.Msg["bkp_changed_n"] = "mudaram: %d", "diferentes: %d"
+		a.activate("backup")
+		a.chooseBackup(3)
+		v := a.View()
+		if !strings.Contains(v, "config.fish") || strings.Contains(v, "init.lua") {
+			t.Fatalf("%d: só a pasta com mudança abre:\n%s", w, v)
+		}
+		tapOn(t, a, "+ .config/nvim/")
+		tapOn(t, a, "init.lua")
+		if a.bkp.open != ".config/nvim/init.lua" || a.bkp.file == 0 {
+			t.Fatalf("%d: o toque abre e destaca: %+v", w, a.bkp)
+		}
+		tapOn(t, a, "config.fish")
+		if v := a.View(); !strings.Contains(v, "velho") || !strings.Contains(v, "novo") {
+			t.Fatalf("%d: devia mostrar o antigo e o atual:\n%s", w, v)
+		}
+		if w >= splitWidth && strings.Count(a.View(), "No backup") > 1 {
+			t.Fatal("na tela larga o conteúdo fica só na prévia")
+		}
+		for i, l := range strings.Split(a.View(), "\n") {
+			if shown(l) > w {
+				t.Fatalf("%d: linha %d passou da tela: %q", w, i, l)
+			}
+		}
+		if w >= splitWidth { // o dedo leva o destaque e a prévia junto; sobre ela, rola
+			a.Update(Key{Kind: KWheelDown, X: 5})
+			if a.bkp.open != ".config/fish/config.fish" || a.bkp.file != 2 && a.bkp.file != 3 {
+				t.Fatalf("destaque: %d %q", a.bkp.file, a.bkp.open)
+			}
+			file := a.bkp.file
+			a.Update(Key{Kind: KWheelDown, X: 80})
+			if a.bkp.file != file {
+				t.Fatal("sobre a prévia o dedo não muda o destaque")
+			}
 		}
 	}
 }
