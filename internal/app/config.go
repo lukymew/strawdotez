@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 )
 
@@ -112,13 +111,7 @@ func (c *Config) Options(key string) []Option {
 	case "font":
 		return c.tsv("fonts.tsv")
 	case "logo":
-		files, _ := filepath.Glob(filepath.Join(c.share(), "logos", "*.txt"))
-		sort.Strings(files)
-		var v []string
-		for _, f := range files {
-			v = append(v, strings.TrimSuffix(filepath.Base(f), ".txt"))
-		}
-		return plainOptions(append(v, "custom", "none")...)
+		return plainOptions(c.logoNames()...)
 	}
 	return nil
 }

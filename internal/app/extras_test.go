@@ -2,7 +2,6 @@ package app
 
 import (
 	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -24,24 +23,26 @@ func TestSSHKeyNaoTrocaAQueExiste(t *testing.T) {
 	}
 }
 
-func TestCoresELogo(t *testing.T) {
+// Novo logo vazio some; salvo, entra na lista e pode ser editado.
+func TestLogosProprios(t *testing.T) {
 	home := t.TempDir()
-	os.MkdirAll(filepath.Join(home, ".termux"), 0o755)
-	os.WriteFile(filepath.Join(home, ".termux", "colors.properties"), []byte("# x=1\nbackground=#000000\ncolor1 = #ff0000\n"), 0o644)
-	var opened string
-	c := &Config{Home: home, Has: func(p string) bool { return p == "nano" },
-		Run: func(name string, args ...string) error { opened = name + " " + args[0]; return nil }}
-	if got := c.Colors(); len(got) != 2 || got["color1"] != "#ff0000" {
-		t.Fatal(got)
+	text := ""
+	c := &Config{Home: home, Has: func(string) bool { return true },
+		Run: func(_ string, args ...string) error { return os.WriteFile(args[0], []byte(text), 0o644) }}
+	if name, err := c.NewLogo(); name != "" || err != nil {
+		t.Fatal("vazio não fica:", name, err)
 	}
-	t.Setenv("EDITOR", "")
-	own := filepath.Join(home, ".config", "strawdotez", "logo.txt")
-	if err := c.EditLogo(); err != nil || opened != "nano "+own {
-		t.Fatal(opened, err)
+	text = "oi\n"
+	a, _ := c.NewLogo()
+	b, _ := c.NewLogo()
+	if a != "meu-1" || b != "meu-2" || c.LogoText(b) != "oi\n" || !c.OwnLogo(a) || c.OwnLogo("straw") {
+		t.Fatal(a, b)
 	}
-	os.WriteFile(own, []byte("meu"), 0o644)
-	c.EditLogo()
-	if b, _ := os.ReadFile(own); string(b) != "meu" {
-		t.Fatal("o logo próprio não pode ser sobrescrito")
+	if got := len(c.Options("logo")); got != 3 {
+		t.Fatal("meu-1, meu-2 e none:", c.Options("logo"))
+	}
+	text = ""
+	if err := c.EditLogo(a); err != nil || c.OwnLogo(a) {
+		t.Fatal("esvaziar apaga o logo:", err)
 	}
 }

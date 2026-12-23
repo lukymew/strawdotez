@@ -57,3 +57,12 @@ render() {
     [ "$status" -eq 0 ]
     [[ "$output" == *ok* ]]
 }
+
+@test "logo: um logo seu vale pelo nome, e as linhas do cabeçalho vêm junto" {
+    mkdir -p "$T/home/.config/strawdotez/logos"
+    printf 'LOGO UM\n' > "$T/home/.config/strawdotez/logos/meu-1.txt"
+    render true meu-1
+    run env -i HOME="$T/home" PATH=/usr/bin:/bin COLUMNS=46 zsh -f -i -c "source $T/logo.zsh"
+    [[ "$output" == *"LOGO UM"* ]]
+    [[ "$output" == *"⧏"*"⧐"* ]]
+}

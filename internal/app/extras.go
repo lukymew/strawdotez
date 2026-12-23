@@ -43,31 +43,6 @@ func (c *Config) ThemeColors(id string) map[string]string {
 	return nil
 }
 
-// EditLogo abre o logo próprio num editor; na primeira vez, parte do logo padrão.
-func (c *Config) EditLogo() error {
-	own := filepath.Join(c.Home, ".config", "strawdotez", "logo.txt")
-	if err := c.ensureLogo(own); err != nil {
-		return err
-	}
-	for _, editor := range []string{os.Getenv("EDITOR"), "nvim", "micro", "nano"} {
-		if editor != "" && c.Has(editor) {
-			return c.Run(editor, own)
-		}
-	}
-	return errors.New("nenhum editor encontrado (instale o micro ou o nano)")
-}
-
-func (c *Config) ensureLogo(path string) error {
-	if _, err := os.Stat(path); err == nil {
-		return nil
-	}
-	base, _ := os.ReadFile(filepath.Join(c.share(), "logos", "obscure.txt"))
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(path, base, 0o644)
-}
-
 // SSHKey devolve a chave pública do GitHub. Sem chave, cria uma com o ssh-keygen
 // (que pergunta a senha); uma chave que já existe nunca é trocada.
 func (c *Config) SSHKey() (string, error) {

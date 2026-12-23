@@ -62,3 +62,5 @@ Desligados por padrão. Ligue em **Config > Extras**.
 **Levar mudanças para os dotfiles:** em Ger., **Adicionar arquivo** começa a gerenciar um ajuste do aparelho; em Status, **Guardar no dotfiles** leva a versão do aparelho (modelos `.tmpl` não). Nada é enviado ao GitHub.
 
 A linha acima do rodapé diz o que o toque faz (em tela com 24 linhas ou mais); esperando confirmação, vira **Cancelar**. Na primeira abertura há uma apresentação de 3 telas, pulável; ela volta em Mais → Como usar.
+
+**Logos:** em Config, tocar em **Logo** abre a lista com a prévia. **Novo logo** abre o seu editor (cole o desenho e salve); salvar vazio apaga. A escolha vale depois de **Aplicar**.

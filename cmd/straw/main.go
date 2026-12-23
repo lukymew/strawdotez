@@ -116,14 +116,19 @@ func undo(d *data.Data) error {
 	return nil
 }
 
-// editLogo abre o logo próprio no editor.
-func editLogo(d *data.Data, cfg *app.Config) error {
-	fmt.Println()
-	if err := cfg.EditLogo(); err != nil {
+// editLogo abre um logo seu no editor; sem nome, cria um novo.
+func editLogo(cfg *app.Config, d *data.Data, name string) error {
+	var err error
+	if name == "" {
+		_, err = cfg.NewLogo()
+	} else {
+		err = cfg.EditLogo(name)
+	}
+	if err != nil {
+		fmt.Println()
 		return pause(d, err)
 	}
-	fmt.Println(d.M("cfg_logo_done"))
-	return pause(d, nil)
+	return nil
 }
 
 // sshKey mostra a chave do GitHub (criando, se faltar) e os passos.
@@ -226,9 +231,12 @@ func home() int {
 	hooks.SetTheme = func(id string) error { return app.SetMenuTheme(homeDir(), id) }
 	current := d
 	hooks.Open = func(id string) error {
+		if name, ok := strings.CutPrefix(id, "logo-edit:"); ok {
+			return editLogo(cfg, current, name)
+		}
 		switch id {
-		case "logo-edit":
-			return editLogo(current, cfg)
+		case "logo-new":
+			return editLogo(cfg, current, "")
 		case "ssh":
 			return sshKey(current, cfg)
 		}

@@ -22,6 +22,7 @@ type Settings interface {
 const ActApply Action = 101
 
 type configPane struct {
+	logos   bool // lista de logos aberta
 	cursor  int
 	closed  map[string]bool   // grupos fechados
 	pending map[string]string // valores escolhidos e ainda não aplicados
@@ -88,6 +89,8 @@ func (a *App) configGroups() []cfgGroup {
 	for _, k := range configKeys {
 		switch {
 		case !has[k.key]:
+		case k.key == "logo":
+			look.cells = append(look.cells, a.logoCells(k.icon)...)
 		case k.group == "look":
 			look.cells = append(look.cells, a.optionCell(k.key, k.icon))
 		default:
@@ -96,9 +99,6 @@ func (a *App) configGroups() []cfgGroup {
 	}
 	look.cells = append(look.cells, cfgCell{"menutheme",
 		"🎯 " + a.D.M("cfg_b_menu") + ": " + PaletteByID(a.Th.Palette.ID).Name, "37"})
-	if has["logo"] {
-		look.cells = append(look.cells, cfgCell{"logoedit", "📝 " + a.D.M("cfg_b_logoedit"), "37"})
-	}
 	state := a.D.M("cfg_off")
 	if !a.Th.Plain {
 		state = a.D.M("cfg_on")
@@ -232,12 +232,19 @@ func (a *App) addGroup(p *page, g cfgGroup, focused string) {
 				preview = nil
 			}
 		}
+		for _, c := range cells { // a prévia do logo fica embaixo da lista
+			if c.id == "logonew" {
+				row.lines = append(row.lines, a.logoPreview(w)...)
+			}
+		}
 		p.add(row)
 	}
 	if !a.cfg.closed[g.id] {
 		inner := w - 4
 		half := inner / 2
-		fits := func(c cfgCell) bool { return !g.wide && !hasArrows(c.id) && cells(a.Th.label(c.text)) <= half-4 }
+		fits := func(c cfgCell) bool {
+			return !g.wide && !hasArrows(c.id) && !strings.HasPrefix(c.id, "logo") && cells(a.Th.label(c.text)) <= half-4
+		}
 		for i := 0; i < len(g.cells); i++ {
 			c := g.cells[i]
 			if i+1 < len(g.cells) && fits(c) && fits(g.cells[i+1]) {
@@ -351,8 +358,16 @@ func (a *App) configTap(id string) Action {
 		if a.SetPrefetch != nil && a.SetPrefetch(!a.Prefetch) == nil {
 			a.Prefetch = !a.Prefetch
 		}
+	case "logolist":
+		p.logos = !p.logos
+	case "logo":
+		a.pickLogo(arg)
+	case "logonew":
+		a.Open = "logo-new"
+		return ActOpen
 	case "logoedit":
-		a.Open = "logo-edit"
+		current, _ := a.chosen("logo")
+		a.Open = "logo-edit:" + current
 		return ActOpen
 	case "more":
 		a.Open = "config-bash"
