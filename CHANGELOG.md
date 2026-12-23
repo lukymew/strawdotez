@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Config on wide screens (tablet): the boxes stay in a narrower column in the middle.
 - Backup, View files: folders open and close in place (those with changes start open); the tapped file is highlighted; on wide screens the list is on the left and the file on the right, with the old version first; changes come with the lines around them.
 - Opening a file of a backup is faster: the backup is read once.
+- Turning a shell add-on on or off stays in the menu with a short notice; the terminal only shows up on errors or questions.
 
 ## [1.11.0] - 2026-12-23
 

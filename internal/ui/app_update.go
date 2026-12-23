@@ -157,6 +157,9 @@ func (a *App) Update(k Key) Action {
 	if a.tourStep > 0 && k.Kind != KNone {
 		return a.updateTour(k)
 	}
+	if k.Kind != KNone {
+		a.flash = "" // o aviso vale até a próxima tecla ou toque
+	}
 	switch k.Kind {
 	case KNone:
 		return ActNone

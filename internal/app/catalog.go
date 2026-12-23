@@ -19,6 +19,7 @@ type Choice struct {
 	Files []string
 	Clone string
 	Safe  bool // não muda nada sozinha: dispensa o 2º toque
+	Quiet bool // roda sem sair do menu; o terminal só em erro ou pergunta
 }
 
 // Item é uma linha da Loja, dos Perfis ou dos Scripts.
@@ -58,9 +59,9 @@ func newItem(kind string) Item {
 }
 
 func toggle(id string, on bool, group, desc string) Item {
-	choice := Choice{Key: "do_on", Args: []string{"store", "on", id}}
+	choice := Choice{Key: "do_on", Args: []string{"store", "on", id}, Quiet: true}
 	if on {
-		choice = Choice{Key: "do_off", Args: []string{"store", "off", id}}
+		choice = Choice{Key: "do_off", Args: []string{"store", "off", id}, Quiet: true}
 	}
 	return Item{Title: id, Group: group, Desc: desc, On: &on, Choices: []Choice{choice}}
 }

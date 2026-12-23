@@ -26,6 +26,9 @@ type zone struct {
 
 // App é o menu com abas (sem terminal, para ser testável).
 type App struct {
+	Quiet func(app.Choice) error // roda uma ação sem sair do menu
+	flash string                 // aviso curto na linha de dica
+
 	D      *data.Data
 	Th     Theme
 	Info   AppInfo

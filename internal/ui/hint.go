@@ -59,7 +59,7 @@ func (a *App) hintHeight() int {
 	switch {
 	case !a.hasFooter():
 		return 0
-	case a.pending():
+	case a.pending(), a.flash != "":
 		return 1
 	case a.H >= hintRows && a.hintKey() != "":
 		return 1
@@ -70,6 +70,9 @@ func (a *App) hintHeight() int {
 // hintLine desenha a dica (ou o Cancelar) na linha y.
 func (a *App) hintLine(y int) string {
 	if !a.pending() {
+		if a.flash != "" {
+			return " " + a.Th.c("1;32", clip(a.flash, a.W-2))
+		}
 		return " " + a.Th.c("2", clip(a.D.M(a.hintKey()), a.W-2))
 	}
 	label := "[ " + a.D.M("cancel") + " ]"
