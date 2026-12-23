@@ -204,7 +204,7 @@ func home() int {
 	case strings.Contains(env.Key, "debian"), strings.Contains(env.Key, "ubuntu"):
 		manager = "apt install"
 	}
-	info := ui.AppInfo{Env: env.Name, Manager: manager}
+	info := ui.AppInfo{Env: env.Name, Manager: manager, Version: version}
 	hooks := ui.AppHooks{Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)

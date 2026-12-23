@@ -16,6 +16,7 @@ const (
 type AppInfo struct {
 	Env     string
 	Manager string // comando que instala pacotes, para a prévia
+	Version string // versão do binário ("dev" ou vazio: não aparece)
 }
 
 type zone struct {
