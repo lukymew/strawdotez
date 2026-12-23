@@ -1,5 +1,11 @@
 package ui
 
+import (
+	"strconv"
+
+	"github.com/lukymew/strawdotez/internal/proc"
+)
+
 import "strings"
 
 // Em cima de cada aba, "← Voltar" e o título; embaixo, a barra de estado com Sair.
@@ -78,5 +84,13 @@ func (a *App) statusText() string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		s += " · " + a.setting("shell")
 	}
-	return "📱 " + s
+	return "📱 " + s + memoryText()
+}
+
+// memoryText é a RAM do menu no rodapé; é lida só quando a tela é redesenhada.
+func memoryText() string {
+	if mb := proc.MemoryMB(); mb > 0 {
+		return " · " + strconv.Itoa(mb) + " MB"
+	}
+	return ""
 }

@@ -8,7 +8,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Removed
 - The `straw-ui` binary. `straw doctor` and `straw tools` run in `straw`; `straw update` and the installer delete the old `~/.local/bin/straw-ui` once the new binary is in place.
 
+### Added
+- The footer shows how much RAM the menu is using.
+
 ### Changed
+- Swiping moves the highlight in Packages (every view), Projects and More.
 - Package profiles live in Store, next to Packages and Projects (no longer in More).
 
 ### Fixed

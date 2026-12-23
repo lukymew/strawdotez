@@ -268,7 +268,7 @@ func (a *App) viewStatus() string {
 	if a.Config != nil && a.Info.Env == "Termux" {
 		line += " · shell: " + a.setting("shell")
 	}
-	return a.Th.bar(a.Th.c("2", " "+clip(line, a.W-2)), a.W)
+	return a.Th.bar(a.Th.c("2", " "+clip(line+memoryText(), a.W-2)), a.W)
 }
 
 // homeID lê o botão tocado numa zona do Início.
