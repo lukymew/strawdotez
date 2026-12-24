@@ -4,17 +4,17 @@
 |---|---|
 | **Situação** | Implementado |
 | **Módulos** | `internal/ui`, `internal/app` |
-| **Conferido com** | versão 1.11.1, 2026-12-23 |
+| **Conferido com** | versão 1.11.3 e o que está em Unreleased, 2026-12-24 |
 
 Para cada recurso: o que se vê, onde está o código, como funciona e o que conferir ao mexer.
 
 ## GitHub na aba Fonte
 
-Baixar, Salvar, Enviar e Histórico, em cima da lista.
+Baixar e Histórico, em cima da lista. Salvar e Enviar só aparecem com a opção de Config, Avançado, ligada (`GitSend`, arquivo `git-send`), porque só servem a quem é dono do repositório.
 
 **Código:** `internal/app/git.go`, `internal/ui/github.go`, botão de confirmação em `keep.go`.
 
-1. O botão chega como `git:<ação>` em `filesTap`, que chama `gitOpen`.
+1. O botão chega como `git:<ação>` em `filesTap` (`filestap.go`), que chama `gitOpen`.
 2. `gitOpen` pede ao `Repo.Git`. Baixar (`pull --ff-only`) e Histórico (`log`) mostram o resultado. Salvar mostra antes `status --porcelain`; Enviar mostra os commits que faltam (`log @{u}..`).
 3. Salvar e Enviar ganham um botão que pede o segundo toque; aí `gitDo` roda `commit` (depois de `add -A`) ou `push`.
 4. `gitRun` chama `chezmoi git --` sem deixar o git pedir senha (`GIT_TERMINAL_PROMPT=0`, ssh em `BatchMode`) e mata o processo depois de 90 s.
@@ -29,10 +29,11 @@ Baixar, Salvar, Enviar e Histórico, em cima da lista.
 
 Status, Ger. e Fonte, com 80 colunas ou mais.
 
-**Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `viewDetail` (`detail.go`).
+**Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `codePane` (`filesplit.go`).
 
 - `viewFilesSplit` desenha a lista com a largura da esquerda (`listWidth`), depois o arquivo no resto, e junta com `columns`.
 - `pane` tem a própria rolagem (`files.peek`) e desloca as áreas de toque para a direita.
+- Cada arquivo é lido uma vez enquanto a aba está aberta (`read1` em `filestap.go`, guardado em `files.seen`). Tocar de novo na aba relê; guardar, adicionar e baixar também limpam.
 - O destaque fica sempre na lista, e a direita o acompanha (`followFiles`); numa pasta, mostra o que há dentro. Deslizar sobre o arquivo rola o texto (`splitKey`).
 - A caixa está em `codebox.go` e vale também no celular (`viewDetail`); as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
 

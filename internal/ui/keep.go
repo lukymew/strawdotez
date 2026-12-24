@@ -61,7 +61,7 @@ func (a *App) keep() {
 		return
 	}
 	f.keep, f.note = "", a.D.M(done)
-	a.lists = nil // as listas mudaram
+	a.lists, f.seen = nil, nil // as listas mudaram
 }
 
 // pickFiles mostra os arquivos que dá para adicionar.

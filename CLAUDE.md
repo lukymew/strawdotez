@@ -109,9 +109,9 @@ Ver a seção "Inspirações" do README.
 - Texto de pergunta não pode ter vírgula nem `=` (as flags `--promptString` usam o texto como chave).
 - README.md é em inglês e README.pt-BR.md em português: ao mudar um, mude o outro.
 
-## Estado atual (2026-12-23)
+## Estado atual (2026-12-24)
 
-- Última release: v1.11.1, com o menu novo (igual ao protótipo). O straw-ui foi aposentado.
+- Última release: v1.11.3, com o menu novo (igual ao protótipo). O straw-ui foi aposentado.
 - O menu está descrito em `docs/MENU.md`; o que falta está em `docs/dev/ROADMAP.md` e `docs/dev/ROADMAP-interface.md`.
 - Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; o Alpine só no CI.
 - Ajustes de quem usa: `~/.config/strawdotez/{addons,profiles}`, `~/Scripts` e `~/.config/strawdotez/local.sh` (nunca sobrescrito).

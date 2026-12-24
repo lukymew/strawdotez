@@ -9,7 +9,7 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Início | Atualizar, ver o que muda, aplicar e desfazer |
 | Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles; arquivo mudado no aparelho pergunta antes |
 | Ger. | Arquivos gerenciados, por pasta |
-| Fonte | Arquivos do repositório; Baixar, Salvar, Enviar e Histórico no GitHub |
+| Fonte | Arquivos do repositório; Baixar e Histórico no GitHub; Salvar e Enviar ligam em Config, Avançado |
 | Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |

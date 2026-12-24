@@ -232,6 +232,8 @@ func home() int {
 	hooks.TourDone = func() error { return app.SetTourSeen(homeDir()) }
 	hooks.Stats = app.Stats(homeDir())
 	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
+	hooks.GitSend = app.GitSend(homeDir())
+	hooks.SetGitSend = func(on bool) error { return app.SetGitSend(homeDir(), on) }
 	hooks.Prefetch = app.Prefetch(homeDir())
 	hooks.SetPrefetch = func(on bool) error { return app.SetPrefetch(homeDir(), on) }
 	hooks.SwipeScroll = app.SwipeScroll(homeDir())

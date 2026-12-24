@@ -72,3 +72,19 @@ func TestPreviaSegueODestaque(t *testing.T) {
 		t.Fatal("o arquivo vem numa caixa")
 	}
 }
+
+// Salvar e Enviar só aparecem para quem ligou nas opções avançadas.
+func TestSalvarEEnviarEscondidos(t *testing.T) {
+	a := newApp(46, 40)
+	a.Repo = gitFake{ran: new([]string)}
+	a.D.Msg["git_commit"], a.D.Msg["git_push"], a.D.Msg["git_pull"] = "Salvar", "Enviar", "Baixar"
+	a.activate("source")
+	v := a.View()
+	if !strings.Contains(v, "Baixar") || strings.Contains(v, "Enviar") {
+		t.Fatal("desligado: só Baixar e Histórico")
+	}
+	a.GitSend = true
+	if v = a.View(); !strings.Contains(v, "Salvar") || !strings.Contains(v, "Enviar") {
+		t.Fatal("ligado: mostra Salvar e Enviar")
+	}
+}

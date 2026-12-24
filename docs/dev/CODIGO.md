@@ -61,6 +61,7 @@ Telas:
 - `home.go`: Início. Também o `HomeItems` do menu numerado.
 - `conflict.go`: aplicar pelo menu e a pergunta de sobrescrever.
 - `codebox.go`: a caixa onde o código aparece, com número e cores.
+- `filestap.go`: o que cada toque nas listas faz, e a leitura (uma vez) do arquivo tocado.
 - `files.go`, `detail.go`: Status (com a marcação para aplicar), Ger., Fonte e o conteúdo de um arquivo.
 - `filesplit.go`: lista e arquivo lado a lado em tela larga. `github.go`: os botões do git na aba Fonte.
 - `store.go`: Loja. `model.go`: lista de pacotes (busca, marcas, instalação).
