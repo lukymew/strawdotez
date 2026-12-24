@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Wide screens (tablet): the file on the right comes in a box with colored code and follows the highlighted item, folders included.
+
 ## [1.11.1] - 2026-12-23
 
 ### Added

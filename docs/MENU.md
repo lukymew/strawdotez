@@ -49,7 +49,7 @@ Mudam só as telas do `straw`, não o terminal: Protótipo (padrão), Terminal, 
 
 Na aba **Fonte**: **Baixar** traz as mudanças, **Salvar** guarda as suas no aparelho e **Enviar** manda ao GitHub. Salvar e Enviar mostram antes o que vai e pedem um segundo toque. Para enviar é preciso estar logado no GitHub, e o que vai para um repositório público qualquer pessoa vê.
 
-Em tela larga (tablet), Status, Ger., Fonte e Sync mostram a lista à esquerda e o arquivo à direita.
+Em tela larga (tablet), Status, Ger., Fonte e Sync mostram a lista à esquerda e, à direita, o item destacado numa caixa com o código em cores.
 
 ## Backup
 

@@ -26,14 +26,15 @@ type Repo interface {
 }
 
 type filesPane struct {
-	list   []app.File
-	err    string
-	folder string // pasta aberta na aba Ger.
-	open   string // título do detalhe aberto ("" = a lista)
-	text   []string
-	cursor int
-	peek   int             // rolagem do arquivo na coluna da direita
-	marked map[string]bool // Sync
+	list     []app.File
+	err      string
+	folder   string // pasta aberta na aba Ger.
+	open     string // título do detalhe aberto ("" = a lista)
+	text     []string
+	cursor   int
+	peek     int             // rolagem do arquivo na coluna da direita
+	followed string          // linha da lista que a coluna da direita está mostrando
+	marked   map[string]bool // Sync
 
 	file       string // arquivo do detalhe aberto
 	keep       string // o que dá para fazer com ele: "readd", "add" ou nada
@@ -242,34 +243,14 @@ func (a *App) filesTap(id string) Action {
 	switch kind {
 	case "dir":
 		f.folder, f.cursor, a.scroll = arg, 0, 0
-	case "file":
-		var text string
-		var err error
-		switch a.ID() {
-		case "status":
-			text, err = a.Repo.Diff(arg)
-		case "source":
-			text, err = a.Repo.SourceContent(arg)
-		default:
-			text, err = a.Repo.Content(arg)
-		}
-		a.showText(arg, text, err)
-		f.file, f.keep, f.note = arg, "", ""
-		if a.ID() == "status" && err == nil {
-			if a.Repo.CanReAdd(arg) {
-				f.keep = "readd"
-			} else {
-				f.note = a.D.M("readd_no")
-			}
-		}
+	case "file", "new":
+		a.openRow(kind, arg)
+		f.followed = id
 	case "git":
 		a.gitOpen(arg)
 	case "pick":
 		a.pickFiles()
-	case "new":
-		text, err := a.Repo.Current(arg)
-		a.showText(arg, text, err)
-		f.file, f.keep, f.note = arg, "add", ""
+		f.followed = ""
 	case "keep":
 		a.confirm = confirm
 		a.keep()
@@ -314,11 +295,41 @@ func (a *App) filesTap(id string) Action {
 	return ActNone
 }
 
+// openRow abre um arquivo da lista: o gerenciado ou um que dá para adicionar.
+func (a *App) openRow(kind, arg string) {
+	f := &a.files
+	var text string
+	var err error
+	switch {
+	case kind == "new":
+		text, err = a.Repo.Current(arg)
+	case a.ID() == "status":
+		text, err = a.Repo.Diff(arg)
+	case a.ID() == "source":
+		text, err = a.Repo.SourceContent(arg)
+	default:
+		text, err = a.Repo.Content(arg)
+	}
+	a.showText(arg, text, err)
+	f.file, f.keep, f.note = arg, "", ""
+	switch {
+	case kind == "new":
+		f.keep = "add"
+	case a.ID() == "status" && err == nil:
+		if a.Repo.CanReAdd(arg) {
+			f.keep = "readd"
+		} else {
+			f.note = a.D.M("readd_no")
+		}
+	}
+}
+
 // filesBack fecha o detalhe ou a pasta; false se já está na lista.
 func (a *App) filesBack() bool {
 	f := &a.files
 	switch {
-	case f.open != "":
+	// em duas colunas o arquivo acompanha o destaque: voltar só fecha o resultado do git
+	case f.open != "" && (!a.splitFiles() || strings.HasPrefix(f.open, "git ")):
 		f.open, f.text = "", nil
 		if !a.splitFiles() {
 			f.cursor, a.scroll = 0, 0

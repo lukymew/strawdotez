@@ -54,8 +54,21 @@ func TestArquivosEmDuasColunas(t *testing.T) {
 			t.Fatalf("linha passa da tela: %q", l)
 		}
 	}
-	a.back()
-	if a.files.open != "" {
-		t.Fatal("voltar fecha o arquivo")
+}
+
+func TestPreviaSegueODestaque(t *testing.T) {
+	a := newApp(120, 34)
+	a.Repo = fakeRepo{}
+	a.activate("source")
+	rows := a.fileRows()
+	a.View()
+	first := a.files.open
+	a.Update(Key{Kind: KDown})
+	a.View()
+	if len(rows) > 1 && (first == "" || a.files.open == first) {
+		t.Fatalf("a prévia acompanha o destaque: %q %q", first, a.files.open)
+	}
+	if !strings.Contains(a.View(), "╭─ "+a.files.open) {
+		t.Fatal("o arquivo vem numa caixa")
 	}
 }

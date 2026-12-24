@@ -8,17 +8,9 @@ import "strings"
 func (a *App) viewDetail(p *page) {
 	a.hint(p, a.files.open)
 	a.keepButtons(p)
+	diff := isDiff(a.files.text)
 	for i, l := range a.files.text {
-		color := "37"
-		switch {
-		case strings.HasPrefix(l, "+"):
-			color = "32"
-		case strings.HasPrefix(l, "-"):
-			color = "31"
-		case strings.HasPrefix(l, "@@"):
-			color = "36"
-		}
-		p.add(block{lines: []string{" " + a.Th.c(color, clip(l, a.W-2))}, focus: !a.splitFiles() && i == a.files.cursor})
+		p.add(block{lines: []string{" " + a.codeLine(clip(l, a.W-2), diff)}, focus: !a.splitFiles() && i == a.files.cursor})
 	}
 }
 

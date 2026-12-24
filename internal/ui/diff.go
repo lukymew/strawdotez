@@ -79,8 +79,13 @@ func (a *App) textView(w int, side func(string) string) []string {
 		if s == "" {
 			s = " " // linha em branco também conta
 		}
+		head := cells(strconv.Itoa(i+1) + " ")
 		for _, l := range numbered("", i+1, s, w) {
-			add("37", l)
+			// o número apagado, o código com cores
+			code := []rune(l)
+			n := min(head, len(code))
+			out = append(out, side(a.Th.c("90", string(code[:n]))+a.Th.highlight(string(code[n:]))+
+				strings.Repeat(" ", max(w-cells(l), 0))))
 		}
 	}
 	return out
