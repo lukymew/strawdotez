@@ -63,6 +63,16 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 - [x] Ajuda para a chave SSH do GitHub.
 - [x] Projetos por URL, com prévia e confirmação.
-- [x] Sync seletivo de arquivos, na aba Sync.
+- [x] Aplicar só os arquivos marcados, dentro do Status.
+- [x] Perguntar no menu antes de sobrescrever um arquivo mudado.
 - [x] Gerenciados por pasta e árvore da fonte.
 - [ ] Configurações de tmux, neovim e lazygit (ainda não existem no repositório).
+
+## Próximos passos (pedidos pelo dono em 2026-12-24)
+
+Na ordem combinada:
+
+- [ ] "Guardar no meu GitHub": conferir o login (guiando, sem guardar senha), criar um repositório privado da pessoa, apontar o Enviar para ele e manter o projeto como fonte das atualizações. Fork de projeto público é sempre público, por isso o repositório novo.
+- [ ] Busca nas listas.
+- [ ] Atualizar e o Aplicar com script rodando dentro do menu.
+- [ ] Modo somente leitura, para servidor.

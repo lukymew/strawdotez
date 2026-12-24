@@ -50,7 +50,7 @@ func (a *App) gitOpen(op string) {
 	case op == "push":
 		keep, note = "push", a.D.M("git_public")
 	case op == "pull":
-		a.lists, note = nil, a.D.M("git_pulled")
+		a.lists, f.seen, note = nil, nil, a.D.M("git_pulled")
 	}
 	a.showText("git "+op, text, err)
 	f.file, f.keep, f.note = "", keep, note

@@ -7,6 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - Source tab: Commit and Push are hidden until turned on in Config, Advanced. Pull and History stay.
+- A file already previewed is not read from chezmoi again while the tab is open, so moving back and forth is instant.
 
 ## [1.11.3] - 2026-12-24
 
