@@ -33,6 +33,7 @@ Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. E
 
 ## Status e Ger.
 
+- Com 8 arquivos ou mais aparece **Buscar arquivo** (ou a tecla `/`): digite parte do nome. No Ger. a busca olha todas as pastas; **Limpar** (ou Esc) volta à lista.
 - Em **Status**, a bolinha marca o arquivo (Espaço no teclado). Com algo marcado, **Prévia** e **Aplicar** aparecem no alto.
 - Arquivo mudado no aparelho não é sobrescrito sem perguntar: **Sobrescrever**, **Pular**, **Sobrescrever todos** ou **Cancelar**, com a diferença na tela.
 - Ao abrir um arquivo mudado no Status, **Guardar no dotfiles** leva a versão do aparelho para a cópia dos dotfiles (modelos `.tmpl` não).

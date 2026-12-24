@@ -72,6 +72,6 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 Na ordem combinada:
 
-- [ ] Busca nas listas.
+- [x] Busca nas listas (Status e Ger.).
 - [ ] Atualizar e o Aplicar com script rodando dentro do menu.
 - [ ] Modo somente leitura, para servidor.

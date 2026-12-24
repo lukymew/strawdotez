@@ -47,4 +47,4 @@ Em tela baixa (menos de 24 linhas) a dica só aparece para cancelar; a barra de 
 
 ## O que falta
 
-Busca nas listas, modo somente leitura, ligar extras com aviso de "aplicando".
+modo somente leitura, ligar extras com aviso de "aplicando".

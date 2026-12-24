@@ -66,6 +66,7 @@ Telas:
 - `conflict.go`: aplicar pelo menu e a pergunta de sobrescrever.
 - `codebox.go`: a caixa onde o código aparece, com número e cores.
 - `filestap.go`: o que cada toque nas listas faz, e a leitura (uma vez) do arquivo tocado.
+- `search.go`: a busca por nome no Status e no Ger.
 - `files.go`, `detail.go`: Status (com a marcação para aplicar), Ger. e o conteúdo de um arquivo.
 - `filesplit.go`: lista e arquivo lado a lado em tela larga.
 - `store.go`: Loja (pacotes e a entrada dos perfis). `model.go`: lista de pacotes (busca, marcas, instalação).

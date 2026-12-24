@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- Search by name in the Status and Files lists.
 - Export and Import on the Backup tab, to move a backup to another device as a single file, without GitHub.
 
 ### Changed

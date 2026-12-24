@@ -116,7 +116,7 @@ func TestRolagem(t *testing.T) {
 func TestPausaDoTecladoVolta(t *testing.T) {
 	m := sample()
 	now := time.Unix(100, 0)
-	on := keyboardPause(m, func() time.Time { return now })
+	on := keyboardPause(&m.Keyboard, func() time.Time { return now })
 	m.Update(Key{Kind: KClick, Y: 2})
 	if on() {
 		t.Fatal("toque na busca deveria pausar")

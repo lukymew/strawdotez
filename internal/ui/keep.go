@@ -65,4 +65,5 @@ func (a *App) pickFiles() {
 		return
 	}
 	f.picking, f.candidates, f.cursor, a.scroll = true, list, 0, 0
+	f.query, f.typing = nil, false
 }

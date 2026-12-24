@@ -67,6 +67,7 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 	var pause func() bool
 	var paused *Model
 	for {
+		files := keyboardPause(&a.files.keyboard, time.Now)
 		act, err := loop(fd,
 			func(w, h int) bool {
 				if w == a.W && h == a.H {
@@ -78,11 +79,14 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 			a.View,
 			a.Update,
 			func() bool {
-				if !a.inTools() { // só a Loja tem campo de texto
+				if isFiles(a.ID()) { // busca do Status e do Ger.
+					return files()
+				}
+				if !a.inTools() { // a outra caixa de texto é a da Loja
 					return true
 				}
 				if paused != a.Tools {
-					paused, pause = a.Tools, keyboardPause(a.Tools, time.Now)
+					paused, pause = a.Tools, keyboardPause(&a.Tools.Keyboard, time.Now)
 				}
 				return pause()
 			},

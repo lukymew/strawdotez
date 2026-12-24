@@ -43,6 +43,9 @@ type filesPane struct {
 	note       string // resultado ou explicação no detalhe
 	picking    bool   // Ger.: escolhendo um arquivo para adicionar
 	candidates []app.File
+	query      []rune // busca por nome
+	typing     bool   // o que for digitado vai para a busca
+	keyboard   bool   // toque em pausa para o Android abrir o teclado
 }
 
 func isFiles(id string) bool {
@@ -108,7 +111,7 @@ func (a *App) fileRows() []fileRow {
 	var out []fileRow
 	switch a.ID() {
 	case "status":
-		for _, x := range f.list {
+		for _, x := range f.filter(f.list) {
 			check := "○  "
 			if f.marked[x.Path] {
 				check = "●  "
@@ -117,14 +120,14 @@ func (a *App) fileRows() []fileRow {
 		}
 	case "managed":
 		if f.picking {
-			for _, x := range f.candidates {
+			for _, x := range f.filter(f.candidates) {
 				out = append(out, fileRow{"new:" + x.Path, "~/" + x.Path, ""})
 			}
 			break
 		}
-		if f.folder != "" {
-			for _, x := range f.list {
-				if folderOf(x.Path) == f.folder {
+		if f.folder != "" || len(f.query) > 0 { // a busca olha todas as pastas
+			for _, x := range f.filter(f.list) {
+				if len(f.query) > 0 || folderOf(x.Path) == f.folder {
 					out = append(out, fileRow{"file:" + x.Path, a.Th.pathIcon(false) + path.Base(x.Path), "~/" + x.Path})
 				}
 			}
@@ -187,6 +190,7 @@ func (a *App) fileListPage(p *page) {
 			a.hint(p, a.Th.pathIcon(true)+where)
 		}
 	}
+	a.searchBox(p)
 	rows := a.fileRows()
 	// com algo marcado, os botões ficam no alto: não é preciso descer a lista
 	if n := len(a.marked()); a.ID() == "status" && n > 0 && len(a.files.ask) == 0 {
@@ -209,6 +213,8 @@ func (a *App) fileListPage(p *page) {
 	switch {
 	case f.err != "":
 		a.hint(p, f.err)
+	case len(rows) == 0 && len(f.query) > 0:
+		a.hint(p, a.D.M("search_none"))
 	case len(rows) == 0:
 		a.hint(p, a.D.M("nothing_"+a.ID()))
 	}
@@ -244,6 +250,8 @@ func (a *App) filesBack() bool {
 			a.loadFiles() // pode ter mudado: relê
 		}
 		f.file, f.keep, f.note = "", "", ""
+	case f.typing || len(f.query) > 0:
+		a.clearSearch()
 	case f.picking:
 		f.picking, f.cursor, a.scroll = false, 0, 0
 	case f.folder != "":

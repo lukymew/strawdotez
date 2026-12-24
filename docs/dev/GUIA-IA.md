@@ -81,7 +81,7 @@ E siga o [CHECKLIST.md](CHECKLIST.md). Teste o patch num clone limpo.
 
 ## Pendências conhecidas
 
-- Próximos, na ordem combinada: busca nas listas; Atualizar e Aplicar com script dentro do menu; modo somente leitura.
+- Próximos, na ordem combinada: Atualizar e Aplicar com script dentro do menu; modo somente leitura.
 - Status trava um pouco: `loadFiles` roda o chezmoi na própria tela ("Carregar antes" ajuda).
 - Scripts, perfis e addons ainda são executados pelo bash.
 - A desinstalação não recupera os arquivos de antes da instalação, porque eles não são guardados.
