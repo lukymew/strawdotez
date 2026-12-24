@@ -18,7 +18,7 @@ func (f *fakeCfg) Options(string) []app.Option {
 func cfgApp(h int) *App {
 	a := newApp(60, h)
 	a.Config = &fakeCfg{"pt"}
-	for k, v := range map[string]string{"cfg_b_lang": "Idioma", "cfg_emoji": "Emojis", "cfg_b_more": "Nome e e-mail",
+	for k, v := range map[string]string{"cfg_b_lang": "Idioma", "cfg_emoji": "Emojis",
 		"cfg_apply_all": "Aplicar", "cfg_on": "ligado", "cfg_off": "desligado", "cfg_b_menu": "Menu",
 		"cfg_group_look": "Aparência", "cfg_group_extras": "Extras"} {
 		a.D.Msg[k] = v
@@ -51,9 +51,6 @@ func TestAbaConfig(t *testing.T) {
 	tapOn(t, a, "Idioma: pt")
 	if tapOn(t, a, "Aplicar (1)") != ActApply || a.Changes["lang"] != "en" {
 		t.Fatal("aplicar:", a.Changes)
-	}
-	if tapOn(t, a, "Nome e e-mail") != ActOpen || a.Open != "config-bash" {
-		t.Fatal("mais opções")
 	}
 }
 

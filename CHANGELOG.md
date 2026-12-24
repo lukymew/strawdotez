@@ -6,6 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Removed
+- Entries that opened the old bash menu: All settings and Text menu in More, and Name and email in Config. `straw menu` and `straw config` still work in the terminal.
+
+### Removed
 - GitHub tools in the menu: Pull, Commit, Push and History on the Source tab, the SSH key item in More and the Commit and Push option in Config. `straw update` still brings new versions.
 
 ### Changed
