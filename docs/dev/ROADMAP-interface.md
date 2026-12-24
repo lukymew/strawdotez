@@ -62,7 +62,7 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 ## Fase 4: avaliar depois
 
 - [x] ~~Ajuda para a chave SSH do GitHub.~~ Removida junto com os botões do git.
-- [x] Projetos por URL, com prévia e confirmação.
+- [x] ~~Projetos por URL, com prévia e confirmação.~~ Removidos da Loja em 2026-12-24.
 - [x] Aplicar só os arquivos marcados, dentro do Status.
 - [x] Perguntar no menu antes de sobrescrever um arquivo mudado.
 - [x] Gerenciados por pasta e árvore da fonte.

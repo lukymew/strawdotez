@@ -35,7 +35,7 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 | Caixas no Início, nas abas, em Config, Backup e Mais | listas de arquivos e da Loja são linhas |
 | Loja: três jeitos de mostrar | lista (padrão, com descrições), lista curta e caixas |
 | Área do pacote em roxo, com letra normal | |
-| Projetos continuam na Loja | decidido em 2026-12-22 |
+| Projetos saíram da Loja | o dono pediu em 2026-12-24; substitui a decisão de 2026-12-22 |
 | Deslizar o dedo move o destaque | como no Início, em Config, Backup, Loja e arquivos |
 | Mudanças em arquivos pedem um segundo toque | restaurar, limpar, aplicar, desfazer, atualizar |
 | Temas do menu com fundo próprio | pintam a tela toda do Termux; o tema do terminal é outra opção |

@@ -57,27 +57,6 @@ func TestAbasDeArquivos(t *testing.T) {
 	}
 }
 
-func TestProjetos(t *testing.T) {
-	a := newApp(46, 40)
-	a.activate("store")
-	tapOn(t, a, "Projetos")
-	tapOn(t, a, "chezmoi-tui")
-	a.D.Msg["confirm_yes"] = "Confirmar"
-	if tapOn(t, a, "Confirmar") != ActRun || a.Run.Clone != "https://github.com/tetsuya-dev-jp/chezmoi-tui" {
-		t.Fatalf("%+v", a.Run)
-	}
-	for _, r := range "https://github.com/a/q" {
-		if a.Update(Key{Kind: KRune, R: r}) != ActNone {
-			t.Fatal("digitar não pode sair do menu")
-		}
-	}
-	a.shop.cursor = 99
-	a.Update(Key{Kind: KEnter})
-	if a.shop.clone != "https://github.com/a/q" {
-		t.Fatal(a.shop.clone)
-	}
-}
-
 func TestPreviaDePacotes(t *testing.T) {
 	a := newApp(46, 40)
 	a.activate("store")

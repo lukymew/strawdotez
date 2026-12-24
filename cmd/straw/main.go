@@ -247,13 +247,6 @@ func home() int {
 	hooks.Repo = app.NewRepo(homeDir())
 	hooks.Uninstall = app.NewUninstaller(homeDir())
 	hooks.Exec = func(c app.Choice) error {
-		if c.Clone != "" {
-			dir := app.CloneTarget(homeDir(), c.Clone)
-			if dir == "" {
-				return fmt.Errorf("URL: %s", c.Clone)
-			}
-			return run("git", "clone", "--", c.Clone, dir)
-		}
 		if len(c.Files) > 0 { // Sync: cópia antes de aplicar só os marcados
 			if _, err := backups().Create(); err != nil {
 				return err

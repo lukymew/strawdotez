@@ -21,11 +21,6 @@ func TestArrastarMudaASelecao(t *testing.T) {
 	if a.Tools.Cursor != 1 {
 		t.Fatalf("Pacotes em caixas: destaque em %d", a.Tools.Cursor)
 	}
-	a.storeTap("seg:proj")
-	a.Update(down)
-	if a.shop.cursor != 1 {
-		t.Fatalf("Projetos: destaque em %d", a.shop.cursor)
-	}
 }
 
 func TestIndicadoresSoComAOpcao(t *testing.T) {

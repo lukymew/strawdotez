@@ -26,9 +26,6 @@ func TestSemEmojisEmNenhumaTela(t *testing.T) {
 			a.activate(sub)
 			check(sub)
 		}
-		a.show(tabIndex("store"))
-		a.storeTap("seg:proj")
-		check("projetos")
 	}
 }
 
