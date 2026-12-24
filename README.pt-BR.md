@@ -24,7 +24,6 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
 - **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo menu `straw`, com toque.
 - **Backup e restauração** dos seus dotfiles pelo menu.
-- **GitHub pelo menu:** baixar, salvar, enviar e ver o histórico dos dotfiles.
 - **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 
@@ -97,6 +96,23 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 - **Funções úteis:** `extract`, `genpasswd`, `his`, `xtop`, `mkcd`, utilitários de rede e de arquivos.
 - **Termux:** teclas extras, cores, fonte e dois perfis de interface.
 
+## O menu
+
+`straw` abre um menu por toque com oito abas:
+
+| Aba | Para quê |
+|---|---|
+| Início | atualizar, ver o que muda, aplicar e desfazer |
+| Status | ver e aplicar só o que você marcar |
+| Ger. | arquivos gerenciados, e adicionar um seu |
+| Scripts | rodar e criar scripts |
+| Loja | pacotes e perfis de pacotes |
+| Config | shell, tema, fonte, prompt, idioma e extras |
+| Backup | criar, ver e restaurar cópias |
+| Mais | diagnóstico, ajuda e desinstalar |
+
+O menu não envia nada ao GitHub. O que há em cada aba está no [guia do menu](docs/MENU.md), e a organização do código, na [arquitetura](docs/dev/ARCHITECTURE.md).
+
 ## Uso no dia a dia
 
 | Comando | O que faz |
@@ -106,7 +122,7 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `termux-modo-tablet` | ativa o perfil de tablet |
 | `termux-modo-celular` | ativa o perfil de celular |
 | `crb` | restaura o `bash.bashrc` do Termux se ele for corrompido |
-| `straw` | menu com toque (Go): status, arquivos, loja, sync, config, backup e mais ([guia](docs/MENU.md)) |
+| `straw` | menu por toque (Go): início, status, gerenciados, scripts, loja, config, backup e mais ([guia](docs/MENU.md)) |
 | `straw menu` | o menu de texto anterior (fzf), mantido como plano B |
 | `straw profiles` | perfis de pacotes: do projeto, seus e criar |
 | `straw store` | addons do shell: ligar e desligar, seus e criar |

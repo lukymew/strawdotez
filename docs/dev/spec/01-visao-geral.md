@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | tudo |
 | **Fontes principais** | `cmd/straw/main.go`, `internal/`, `.chezmoidata/` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 ## Para que serve
 
@@ -44,4 +44,4 @@ Sem o binário (download falhou ou arquitetura sem binário), o bash faz o traba
 
 ## O que falta
 
-`update` dentro do binário; Perfis, Scripts e addons ainda rodam pelo bash.
+`update` dentro do binário; Perfis, Scripts e addons ainda são executados pelo bash (as telas são em Go).

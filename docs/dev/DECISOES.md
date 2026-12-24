@@ -71,6 +71,6 @@ Em 2026-12-24 o dono pediu para tirar a aba Fonte (deu lugar a Scripts), a tela 
 | 1.6 | addons, scripts e perfis |
 | 1.7 e 1.8 | começo do `straw` em Go |
 | 1.9 | menu com abas e toque, backup, Config, logos, Alpine |
-| sem release | menu como no protótipo, Status/Ger./Fonte/Sync, Loja, temas, SSH, desinstalar, documentação |
+| 1.10 e 1.11 | menu como no protótipo, Loja, temas, desinstalar, documentação; depois o enxugamento |
 
-Em 2026-12-01 a Store (addons) saiu dos menus. Depois a aba **Loja** passou a ser de pacotes e projetos, e os addons viraram "Extras do shell" na Config.
+Em 2026-12-01 a Store (addons) saiu dos menus. Depois a aba **Loja** passou a ser de pacotes (os projetos saíram em 2026-12-24), e os addons viraram "Extras do shell" na Config.

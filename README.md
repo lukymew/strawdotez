@@ -24,7 +24,6 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
 - **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from the `straw` touch menu.
 - **Backup and restore** of your dotfiles from the menu.
-- **GitHub from the menu:** pull, commit, push and see the history of your dotfiles.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 
@@ -97,6 +96,23 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 - **Handy functions:** `extract`, `genpasswd`, `his`, `xtop`, `mkcd`, network and file utilities.
 - **Termux:** extra keys, colors, font and two interface profiles.
 
+## The menu
+
+`straw` opens a touch menu with eight tabs:
+
+| Tab | What for |
+|---|---|
+| Home | update, see what changes, apply and undo |
+| Status | review and apply only what you mark |
+| Files | managed files, and adding one of yours |
+| Scripts | run and create scripts |
+| Store | packages and package profiles |
+| Config | shell, theme, font, prompt, language and extras |
+| Backup | create, inspect and restore copies |
+| More | diagnosis, help and uninstall |
+
+The menu never sends anything to GitHub. See the [menu guide](docs/MENU.md) and the [architecture](docs/dev/ARCHITECTURE.md) (both in Portuguese).
+
 ## Day to day
 
 | Command | What it does |
@@ -106,7 +122,7 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw` | touch menu (Go): status, files, store, sync, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
+| `straw` | touch menu (Go): home, status, files, scripts, store, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
 | `straw menu` | the previous text menu (fzf), kept as a fallback |
 | `straw profiles` | package profiles: the project's, your own and create |
 | `straw store` | shell addons: turn on and off, your own and create |

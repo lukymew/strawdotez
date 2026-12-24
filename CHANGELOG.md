@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- Documentation updated to match the current menu, with the architecture and a file-by-file map.
+
+## [1.11.5] - 2026-12-24
+
+### Changed
 - The Source tab gave its place to Scripts, which left the More tab.
 
 ### Removed

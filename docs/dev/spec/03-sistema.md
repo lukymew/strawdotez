@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | `internal/app` |
 | **Fontes principais** | `backup.go`, `diff.go`, `config.go`, `chezmoi.go`, `add.go` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 ## Para que serve
 
@@ -20,8 +20,6 @@
 **Ver arquivos.** `Read` devolve as diferenças e o texto guardado numa leitura só; a última cópia aberta fica na memória. `Context` acrescenta 2 linhas iguais em volta de cada mudança.
 
 **Arquivos.** `Add` usa `chezmoi add --secrets=error`; `ReAdd` não vale para templates (`.tmpl`). Nomes que parecem segredo não são oferecidos.
-
-**Git.** `Repo.Git` baixa, salva, envia e mostra o histórico da fonte ([detalhes](06-recursos-por-tela.md)).
 
 ## Regras
 

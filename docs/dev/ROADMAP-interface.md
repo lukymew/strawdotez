@@ -10,7 +10,7 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - A interface chama o `chezmoi` e não reimplementa `diff`, `apply` nem `update`.
 - Os addons viram "Extras do shell", dentro de Config.
 - Referências de ideias: chezmoi-tui e clin-rs.
-- São 8 abas (decisão do dono): o Sync virou a marcação dentro do Status a Fonte virou a aba Scripts e a tela Ferramentas saiu (repetia o Mais).
+- São 8 abas (decisão do dono): o Sync virou a marcação dentro do Status, a Fonte virou a aba Scripts e a tela Ferramentas saiu (repetia o Mais).
 
 ## Termux e plataformas
 
@@ -65,7 +65,7 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 - [x] ~~Projetos por URL, com prévia e confirmação.~~ Removidos da Loja em 2026-12-24.
 - [x] Aplicar só os arquivos marcados, dentro do Status.
 - [x] Perguntar no menu antes de sobrescrever um arquivo mudado.
-- [x] Gerenciados por pasta e árvore da fonte.
+- [x] Gerenciados por pasta. A árvore da fonte saiu com a aba Fonte.
 - [ ] Configurações de tmux, neovim e lazygit (ainda não existem no repositório).
 
 ## Próximos passos (pedidos pelo dono em 2026-12-24)

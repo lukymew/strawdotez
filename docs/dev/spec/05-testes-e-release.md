@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | `tests/`, `scripts/`, `.github/workflows/` |
 | **Fontes principais** | `ci.yml`, `release.yml`, `scripts/simular.sh` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 ## Para que serve
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This project is for **Termux only**, with no secrets in the repo.
+Thanks for helping. The main target is **Termux**; Debian, Ubuntu and Alpine are also supported. No secrets in the repo.
 
 ## Set up
 ```
@@ -30,6 +30,6 @@ Do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 
 # Contribuindo
 
-Obrigado por ajudar. O projeto é **só para Termux** e não tem segredos no repositório.
+Obrigado por ajudar. O alvo principal é o **Termux**; Debian, Ubuntu e Alpine também são suportados. Sem segredos no repositório.
 
 Os passos são os mesmos acima: `scripts/setup-dev.sh`, `scripts/ci-check.sh`, `bats tests/` e, para Go, `gofmt`, `go vet` e `go test`. Toda mensagem entra em `.chezmoidata/i18n.yaml` em `pt` **e** `en`. Nunca versione tokens, chaves ou e-mails reais. Registre a mudança em `[Unreleased]` no `CHANGELOG.md`. Vulnerabilidades: veja o [SECURITY.md](SECURITY.md), sem issue pública.

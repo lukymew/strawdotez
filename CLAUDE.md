@@ -53,7 +53,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - Mensagens de commit em português, curtas e no imperativo.
 
 ## Parte em Go
-- O menu principal é em Go (`cmd/straw`). O bash é o plano B (`straw menu`) e ainda executa Perfis, Scripts e addons.
+- O menu principal é em Go (`cmd/straw`). O menu tem 8 abas e não envia nada ao GitHub. O bash é o plano B (`straw menu`, só pelo terminal) e ainda executa Perfis, Scripts e addons.
 - Dados vêm do `straw.json`; mensagens do `.chezmoidata/i18n.yaml` (chaves `straw_*`, usadas sem o prefixo no Go).
 - `internal/ui`: interface de terminal própria (modo raw via `syscall`, teclas, tela com cores e emojis). Sem dependências externas: o sandbox não alcança `proxy.golang.org` nem `golang.org/x`. `STRAW_UI_SIMPLE=1` usa o modo simples (lista e prompt).
 - Antes de adicionar uma, meça o tempo de build no celular.
@@ -64,7 +64,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 Organização (manter limpa e modular):
 
 - Camadas: `internal/ui` chama `internal/app`, que mexe no sistema. Tela não roda comando nem grava arquivo.
-- Um arquivo por assunto. Em `internal/ui`: `app.go` (estado), `app_update.go` (teclas e toques), `app_view.go` (desenho), `app_run.go` (laço), `tabs.go`, `palette.go` (temas) e um arquivo por aba ou tela (`home.go`, `files.go`, `store.go`, `commands.go`, `config.go`, `backup.go`, `more.go`, `catalog.go`, `uninstall.go`).
+- Um arquivo por assunto. Em `internal/ui`: `app.go` (estado), `app_update.go` (teclas e toques), `app_view.go` (desenho), `app_run.go` (laço), `tabs.go`, `palette.go` (temas) e um arquivo por aba ou tela (`home.go`, `files.go`, `store.go`, `profiles.go`, `config.go`, `backup.go`, `more.go`, `catalog.go`, `uninstall.go`).
 - Arquivo passando de umas 300 linhas é sinal para dividir. Aba nova ganha o próprio arquivo e teste.
 - Separar arquivos é um commit; mudar comportamento é outro.
 
@@ -111,7 +111,7 @@ Ver a seção "Inspirações" do README.
 
 ## Estado atual (2026-12-24)
 
-- Última release: v1.11.3, com o menu novo (igual ao protótipo). O straw-ui foi aposentado.
+- Última release: v1.11.5, com o menu enxuto. O protótipo em `docs/prototipo/` é a referência visual, não a lista de recursos. O straw-ui foi aposentado.
 - O menu está descrito em `docs/MENU.md`; o que falta está em `docs/dev/ROADMAP.md` e `docs/dev/ROADMAP-interface.md`.
 - Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; o Alpine só no CI.
 - Ajustes de quem usa: `~/.config/strawdotez/{addons,profiles}`, `~/Scripts` e `~/.config/strawdotez/local.sh` (nunca sobrescrito).

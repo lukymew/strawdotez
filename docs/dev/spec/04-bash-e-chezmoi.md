@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | raiz do repositório |
 | **Fontes principais** | `install.sh`, `dot_local/bin/executable_straw`, `.chezmoi.toml.tmpl` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 ## Para que serve
 
