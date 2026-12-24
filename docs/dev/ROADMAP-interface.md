@@ -61,7 +61,7 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 ## Fase 4: avaliar depois
 
-- [x] Ajuda para a chave SSH do GitHub.
+- [x] ~~Ajuda para a chave SSH do GitHub.~~ Removida junto com os botões do git.
 - [x] Projetos por URL, com prévia e confirmação.
 - [x] Aplicar só os arquivos marcados, dentro do Status.
 - [x] Perguntar no menu antes de sobrescrever um arquivo mudado.
@@ -72,7 +72,6 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 Na ordem combinada:
 
-- [ ] "Guardar no meu GitHub": conferir o login (guiando, sem guardar senha), criar um repositório privado da pessoa, apontar o Enviar para ele e manter o projeto como fonte das atualizações. Fork de projeto público é sempre público, por isso o repositório novo.
 - [ ] Busca nas listas.
 - [ ] Atualizar e o Aplicar com script rodando dentro do menu.
 - [ ] Modo somente leitura, para servidor.

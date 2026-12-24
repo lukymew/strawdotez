@@ -122,14 +122,9 @@ func (a *App) configGroups() []cfgGroup {
 	if a.Prefetch {
 		prefetch = a.D.M("cfg_on")
 	}
-	send := a.D.M("cfg_off")
-	if a.GitSend {
-		send = a.D.M("cfg_on")
-	}
 	out = append(out, cfgGroup{id: "advanced", title: "⚙ " + a.D.M("cfg_group_advanced"), cells: []cfgCell{
 		{"stats", "📊 " + a.D.M("cfg_b_stats") + ": " + stats, "37"},
 		{"prefetch", "⏳ " + a.D.M("cfg_b_prefetch") + ": " + prefetch, "37"},
-		{"gitsend", "⇡ " + a.D.M("cfg_b_gitsend") + ": " + send, "37"},
 	}})
 	if len(a.cfg.addons) > 0 {
 		out = append(out, a.addonGroup())
@@ -358,10 +353,6 @@ func (a *App) configTap(id string) Action {
 		}
 	case "swipe":
 		a.toggleSwipe(arg)
-	case "gitsend":
-		if a.SetGitSend != nil && a.SetGitSend(!a.GitSend) == nil {
-			a.GitSend = !a.GitSend
-		}
 	case "stats": // vale na hora
 		if a.SetStats != nil && a.SetStats(!a.Stats) == nil {
 			a.Stats = !a.Stats

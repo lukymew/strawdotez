@@ -167,3 +167,39 @@ func TestStatusMarcaComEspaco(t *testing.T) {
 		}
 	}
 }
+
+func TestArquivosEmDuasColunas(t *testing.T) {
+	a := newApp(120, 34)
+	a.Repo = fakeRepo{}
+	a.activate("source")
+	rows := a.fileRows()
+	a.filesTap(rows[0].id)
+	v := a.View()
+	for _, r := range rows {
+		if !strings.Contains(v, r.title[len("▦ "):]) {
+			t.Fatalf("a lista continua ao lado do arquivo:\n%s", v)
+		}
+	}
+	for _, l := range strings.Split(v, "\n") {
+		if shown(l) > 120 {
+			t.Fatalf("linha passa da tela: %q", l)
+		}
+	}
+}
+
+func TestPreviaSegueODestaque(t *testing.T) {
+	a := newApp(120, 34)
+	a.Repo = fakeRepo{}
+	a.activate("source")
+	rows := a.fileRows()
+	a.View()
+	first := a.files.open
+	a.Update(Key{Kind: KDown})
+	a.View()
+	if len(rows) > 1 && (first == "" || a.files.open == first) {
+		t.Fatalf("a prévia acompanha o destaque: %q %q", first, a.files.open)
+	}
+	if !strings.Contains(a.View(), "╭─ "+a.files.open) {
+		t.Fatal("o arquivo vem numa caixa")
+	}
+}

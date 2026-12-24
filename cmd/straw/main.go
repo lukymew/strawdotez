@@ -140,20 +140,6 @@ func editLogo(cfg *app.Config, d *data.Data, name string) error {
 	return nil
 }
 
-// sshKey mostra a chave do GitHub (criando, se faltar) e os passos.
-func sshKey(d *data.Data, cfg *app.Config) error {
-	fmt.Println()
-	key, err := cfg.SSHKey()
-	if err != nil {
-		return pause(d, err)
-	}
-	fmt.Println("\n" + key + "\n")
-	fmt.Println(d.M("ssh_steps"))
-	fmt.Println("https://github.com/settings/keys")
-	fmt.Println("ssh -T git@github.com")
-	return pause(d, nil)
-}
-
 // about mostra a versão (e o aviso de versão nova) e a ajuda, e espera Enter antes de voltar.
 func about(d *data.Data) error {
 	fmt.Println()
@@ -232,8 +218,6 @@ func home() int {
 	hooks.TourDone = func() error { return app.SetTourSeen(homeDir()) }
 	hooks.Stats = app.Stats(homeDir())
 	hooks.SetStats = func(on bool) error { return app.SetStats(homeDir(), on) }
-	hooks.GitSend = app.GitSend(homeDir())
-	hooks.SetGitSend = func(on bool) error { return app.SetGitSend(homeDir(), on) }
 	hooks.Prefetch = app.Prefetch(homeDir())
 	hooks.SetPrefetch = func(on bool) error { return app.SetPrefetch(homeDir(), on) }
 	hooks.SwipeScroll = app.SwipeScroll(homeDir())
@@ -248,8 +232,6 @@ func home() int {
 		switch id {
 		case "logo-new":
 			return editLogo(cfg, current, "")
-		case "ssh":
-			return sshKey(current, cfg)
 		}
 		return open(current, id)
 	}

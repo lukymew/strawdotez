@@ -8,23 +8,6 @@
 
 Para cada recurso: o que se vê, onde está o código, como funciona e o que conferir ao mexer.
 
-## GitHub na aba Fonte
-
-Baixar e Histórico, em cima da lista. Salvar e Enviar só aparecem com a opção de Config, Avançado, ligada (`GitSend`, arquivo `git-send`), porque só servem a quem é dono do repositório.
-
-**Código:** `internal/app/git.go`, `internal/ui/github.go`, botão de confirmação em `keep.go`.
-
-1. O botão chega como `git:<ação>` em `filesTap` (`filestap.go`), que chama `gitOpen`.
-2. `gitOpen` pede ao `Repo.Git`. Baixar (`pull --ff-only`) e Histórico (`log`) mostram o resultado. Salvar mostra antes `status --porcelain`; Enviar mostra os commits que faltam (`log @{u}..`).
-3. Salvar e Enviar ganham um botão que pede o segundo toque; aí `gitDo` roda `commit` (depois de `add -A`) ou `push`.
-4. `gitRun` chama `chezmoi git --` sem deixar o git pedir senha (`GIT_TERMINAL_PROMPT=0`, ssh em `BatchMode`) e mata o processo depois de 90 s.
-
-**Regras:** nada é enviado sem o segundo toque. `commit` recusa arquivo **novo** com nome de senha ou chave (`looksSecret`, a mesma lista de Adicionar arquivo).
-
-**Pode falhar:** sem login no GitHub, Enviar mostra o erro do git. Sem nome e e-mail no git, Salvar mostra o erro. Baixar não junta históricos diferentes (`--ff-only`); nesse caso use `straw update`.
-
-**Limite:** a conferência de segredo olha o nome, não o conteúdo.
-
 ## Lista e arquivo lado a lado (tablet)
 
 Status, Ger. e Fonte, com 80 colunas ou mais.

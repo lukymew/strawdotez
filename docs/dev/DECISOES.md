@@ -53,6 +53,10 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 - Agrupar arquivos como "Local" e "Termux" a cada cinco: a ideia foi abandonada.
 - Prévia das configurações do Termux além da prévia de cores: complicava demais.
 
+## GitHub fora do menu
+
+Em 2026-12-24 o dono pediu para tirar do menu Baixar, Salvar, Enviar, Histórico, a chave SSH e a ideia de "Guardar no meu GitHub": complicava para quem só usa o projeto. O git continua no terminal. Não propor de novo.
+
 ## Histórico curto
 
 | Versões | O que entrou |

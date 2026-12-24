@@ -27,7 +27,7 @@
 
 - Backup antes de qualquer mudança.
 - Caminho de dentro de um backup tem que ser local (`filepath.IsLocal`).
-- Só o botão Enviar manda algo ao GitHub, e pede o segundo toque.
+- O menu não envia nada ao GitHub. Versões novas chegam pelo `straw update`.
 
 ## O que pode falhar
 

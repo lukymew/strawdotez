@@ -37,8 +37,6 @@ func (a *App) filesTap(id string) Action {
 	case "file", "new":
 		a.openRow(kind, arg)
 		f.followed = id
-	case "git":
-		a.gitOpen(arg)
 	case "pick":
 		a.pickFiles()
 		f.followed = ""

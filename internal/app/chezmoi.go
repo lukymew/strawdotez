@@ -22,7 +22,6 @@ type File struct {
 type Repo struct {
 	Home   string
 	Output func(args ...string) (string, error)
-	GitRun func(args ...string) (string, error) // nil = o git de verdade
 }
 
 // NewRepo liga o Repo ao chezmoi instalado.
