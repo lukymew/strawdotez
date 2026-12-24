@@ -107,7 +107,6 @@ func (a *App) configGroups() []cfgGroup {
 	look.cells = append(look.cells, cfgCell{"storeview", "📦 " + a.D.M("cfg_b_store") + ": " + view, "37"})
 	extras := cfgGroup{id: "extras", title: "🔧 " + a.D.M("cfg_group_extras"), cells: []cfgCell{
 		{"emoji", "🔣 " + a.D.M("cfg_emoji") + ": " + state, "37"},
-		{"more", "👤 " + a.D.M("cfg_b_more"), "37"},
 	}}
 	out := []cfgGroup{look}
 	if len(behavior.cells) > 0 {
@@ -371,9 +370,6 @@ func (a *App) configTap(id string) Action {
 	case "logoedit":
 		current, _ := a.chosen("logo")
 		a.Open = "logo-edit:" + current
-		return ActOpen
-	case "more":
-		a.Open = "config-bash"
 		return ActOpen
 	case "addon":
 		if i, err := strconv.Atoi(arg); err == nil && i < len(p.addons) {

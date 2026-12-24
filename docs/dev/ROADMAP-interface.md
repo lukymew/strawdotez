@@ -10,7 +10,7 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - A interface chama o `chezmoi` e não reimplementa `diff`, `apply` nem `update`.
 - Os addons viram "Extras do shell", dentro de Config.
 - Referências de ideias: chezmoi-tui e clin-rs.
-- São 8 abas (decisão do dono): o Sync virou a marcação dentro do Status e Ferramentas fica dentro de Mais.
+- São 8 abas (decisão do dono): o Sync virou a marcação dentro do Status a Fonte virou a aba Scripts e a tela Ferramentas saiu (repetia o Mais).
 
 ## Termux e plataformas
 

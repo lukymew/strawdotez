@@ -31,7 +31,7 @@
 
 ## O que pode falhar
 
-Sem chezmoi no `PATH`, Status, Ger. e Fonte mostram o erro. `Restore` não apaga arquivos criados depois da cópia.
+Sem chezmoi no `PATH`, Status e Ger. mostram o erro. `Restore` não apaga arquivos criados depois da cópia.
 
 ## O que falta
 

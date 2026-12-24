@@ -2,8 +2,6 @@ package app
 
 import (
 	"errors"
-	"io/fs"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -71,34 +69,6 @@ func (r *Repo) Managed() ([]File, error) {
 	return out, err
 }
 
-func (r *Repo) sourceDir() (string, error) {
-	s, err := r.Output("source-path")
-	return strings.TrimSpace(s), err
-}
-
-// Source são os arquivos da fonte, sem a pasta .git.
-func (r *Repo) Source() ([]File, error) {
-	dir, err := r.sourceDir()
-	if err != nil {
-		return nil, err
-	}
-	var out []File
-	err = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() && d.Name() == ".git" {
-			return filepath.SkipDir
-		}
-		if !d.IsDir() {
-			rel, _ := filepath.Rel(dir, p)
-			out = append(out, File{Path: rel})
-		}
-		return nil
-	})
-	return out, err
-}
-
 // Diff mostra o que mudaria ao aplicar o arquivo.
 func (r *Repo) Diff(path string) (string, error) {
 	return r.Output("diff", filepath.Join(r.Home, path))
@@ -107,14 +77,4 @@ func (r *Repo) Diff(path string) (string, error) {
 // Content é o arquivo como o chezmoi o geraria.
 func (r *Repo) Content(path string) (string, error) {
 	return r.Output("cat", filepath.Join(r.Home, path))
-}
-
-// SourceContent lê um arquivo da fonte.
-func (r *Repo) SourceContent(path string) (string, error) {
-	dir, err := r.sourceDir()
-	if err != nil {
-		return "", err
-	}
-	b, err := os.ReadFile(filepath.Join(dir, path))
-	return string(b), err
 }

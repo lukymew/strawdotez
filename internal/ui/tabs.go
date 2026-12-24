@@ -10,12 +10,12 @@ type appTab struct {
 
 // appTabs são as abas do menu, na ordem do protótipo.
 var appTabs = []appTab{
-	{"home", "tab_home"}, {"status", "tab_status"}, {"managed", "tab_managed"}, {"source", "tab_source"},
+	{"home", "tab_home"}, {"status", "tab_status"}, {"managed", "tab_managed"}, {"scripts", "tab_scripts"},
 	{"store", "tab_store"}, {"config", "tab_config"},
 	{"backup", "tab_backup"}, {"more", "tab_more"},
 }
 
-var tabIcons = map[string]string{"home": "🏠", "status": "◉", "managed": "📁", "source": "▦",
+var tabIcons = map[string]string{"home": "🏠", "status": "◉", "managed": "📁", "scripts": "📜",
 	"store": "📦", "config": "🔧", "backup": "💾", "more": "…"}
 
 // titleBar: a barra de cima do protótipo, quando há altura.

@@ -15,10 +15,8 @@ import (
 type Repo interface {
 	Status() ([]app.File, error)
 	Managed() ([]app.File, error)
-	Source() ([]app.File, error)
 	Diff(path string) (string, error)
 	Content(path string) (string, error)
-	SourceContent(path string) (string, error)
 	Unmanaged() ([]app.File, error)
 	Current(path string) (string, error)
 	CanReAdd(path string) bool
@@ -48,7 +46,7 @@ type filesPane struct {
 }
 
 func isFiles(id string) bool {
-	return id == "status" || id == "managed" || id == "source"
+	return id == "status" || id == "managed"
 }
 
 // loadFiles lê a lista da aba, uma vez ao entrar.
@@ -65,8 +63,6 @@ func (a *App) loadFiles() {
 	switch a.ID() {
 	case "status":
 		a.files.list, err = a.status()
-	case "source":
-		a.files.list, err = a.Repo.Source()
 	default:
 		a.files.list, err = a.Repo.Managed()
 	}
@@ -118,10 +114,6 @@ func (a *App) fileRows() []fileRow {
 				check = "●  "
 			}
 			out = append(out, fileRow{"file:" + x.Path, check + "~/" + x.Path, a.D.M("changed") + " (" + x.Note + ")"})
-		}
-	case "source":
-		for _, x := range f.list {
-			out = append(out, fileRow{"file:" + x.Path, "▦ " + x.Path, ""})
 		}
 	case "managed":
 		if f.picking {
@@ -241,20 +233,17 @@ const markWidth = 5
 func (a *App) filesBack() bool {
 	f := &a.files
 	switch {
-	// em duas colunas o arquivo acompanha o destaque: voltar só fecha o resultado do git
-	case f.open != "" && (!a.splitFiles() || strings.HasPrefix(f.open, "git ")):
+	// em duas colunas o arquivo acompanha o destaque: voltar não fecha nada
+	case f.open != "" && (!a.splitFiles()):
 		f.open, f.text = "", nil
 		if !a.splitFiles() {
 			f.cursor, a.scroll = 0, 0
 		}
 		a.confirm = ""
-		if f.keep == "" && f.note != "" && a.ID() != "source" {
+		if f.keep == "" && f.note != "" {
 			a.loadFiles() // pode ter mudado: relê
 		}
 		f.file, f.keep, f.note = "", "", ""
-		if a.ID() == "source" && a.lists == nil {
-			a.loadFiles() // baixou ou salvou: relê a fonte
-		}
 	case f.picking:
 		f.picking, f.cursor, a.scroll = false, 0, 0
 	case f.folder != "":

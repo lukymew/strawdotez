@@ -40,8 +40,6 @@ func (a *App) View() string {
 		lines = append(lines, a.viewCatalog(len(lines))...)
 	case a.inTools():
 		lines = append(lines, a.viewStore(len(lines))...)
-	case a.ID() == "tools":
-		lines = append(lines, a.viewCommands(len(lines))...)
 	case a.ID() == "more":
 		lines = append(lines, a.viewMore(len(lines))...)
 	case a.ID() == "backup" && a.Backups != nil:

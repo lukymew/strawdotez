@@ -12,8 +12,8 @@ import "strings"
 // Em cima de cada aba, "← Voltar" e o título; embaixo, a barra de estado com Sair.
 
 var screenKeys = map[string]string{
-	"status": "title_status", "managed": "title_managed", "source": "title_source",
-	"store": "title_store", "tools": "title_tools", "config": "title_config",
+	"status": "title_status", "managed": "title_managed",
+	"store": "title_store", "config": "title_config",
 	"backup": "title_backup", "more": "title_more",
 	"profiles": "menu_profiles", "scripts": "menu_scripts", "addons": "title_addons",
 	"uninstall": "more_uninstall",

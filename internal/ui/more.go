@@ -8,13 +8,9 @@ var moreItems = []struct {
 	id, icon, title, desc string
 	ask                   bool
 }{
-	{"tools", "🛠", "title_tools", "cmd_hint", false},
 	{"doctor", "🐧", "more_doctor", "cmd_doctor", false},
 	{"update", "🔄", "menu_update", "cmd_update", true},
-	{"scripts", "📜", "menu_scripts", "cmd_scripts", false},
 	{"addons", "🧩", "title_addons", "cmd_store", false},
-	{"config-bash", "🔧", "more_config", "cmd_config", false},
-	{"menu", "💬", "more_menu", "more_menu_desc", false},
 	{"tour", "❓", "more_tour", "more_tour_desc", false},
 	{"about", "💬", "menu_about", "cmd_version", false},
 	{"uninstall", "🗑", "more_uninstall", "more_uninstall_desc", false},

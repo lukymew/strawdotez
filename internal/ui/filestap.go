@@ -123,8 +123,6 @@ func (a *App) read1(kind, arg string) (string, bool, error) {
 		if s.text, err = a.Repo.Diff(arg); err == nil {
 			s.readd = a.Repo.CanReAdd(arg)
 		}
-	case a.ID() == "source":
-		s.text, err = a.Repo.SourceContent(arg)
 	default:
 		s.text, err = a.Repo.Content(arg)
 	}

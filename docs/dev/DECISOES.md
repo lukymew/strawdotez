@@ -32,11 +32,11 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 | Seguir o protótipo o mais fielmente possível | cores padrão dele; onde divergir, vale o que existe no repositório |
 | Só mostrar o que existe | nada de comando ou extra inventado |
 | Emojis desligados por padrão | com a opção desligada não aparece nenhum, nem ícone de pasta |
-| Caixas no Início, nas abas, em Config, Backup, Mais e Ferr. | listas de arquivos e da Loja são linhas |
+| Caixas no Início, nas abas, em Config, Backup e Mais | listas de arquivos e da Loja são linhas |
 | Loja: três jeitos de mostrar | lista (padrão, com descrições), lista curta e caixas |
 | Área do pacote em roxo, com letra normal | |
 | Projetos continuam na Loja | decidido em 2026-12-22 |
-| Deslizar o dedo move o destaque | como no Início, em Config, Backup, Loja, arquivos e Ferr. |
+| Deslizar o dedo move o destaque | como no Início, em Config, Backup, Loja e arquivos |
 | Mudanças em arquivos pedem um segundo toque | restaurar, limpar, aplicar, desfazer, atualizar |
 | Temas do menu com fundo próprio | pintam a tela toda do Termux; o tema do terminal é outra opção |
 | Dracula segue o tema do VS Code | e cada tema tem sua cor principal |
@@ -56,6 +56,10 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 ## GitHub fora do menu
 
 Em 2026-12-24 o dono pediu para tirar do menu Baixar, Salvar, Enviar, Histórico, a chave SSH e a ideia de "Guardar no meu GitHub": complicava para quem só usa o projeto. O git continua no terminal. Não propor de novo.
+
+## Menu enxuto
+
+Em 2026-12-24 o dono pediu para tirar a aba Fonte (deu lugar a Scripts), a tela de comandos das ferramentas (repetia o Mais) e as opções que abriam o menu em bash. Não propor de volta.
 
 ## Histórico curto
 
