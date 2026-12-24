@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | `tests/`, `scripts/`, `.github/workflows/` |
 | **Fontes principais** | `ci.yml`, `release.yml`, `scripts/simular.sh` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | tabela de testes revista em 2026-12-24; o resto, commit `f4a54b7` |
 
 ## Para que serve
 
@@ -16,7 +16,7 @@ Conferir antes de chegar no aparelho e publicar os binários.
 | Comando | Confere |
 |---|---|
 | `go test ./...` | telas e sistema, com dependências falsas |
-| `bats tests` | templates, instalador e bash |
+| `bats tests` | templates, instalador, bash e o `update` com `upstream` (`upstream.bats`) |
 | `bash scripts/simular.sh` | instala numa pasta temporária como Termux e Linux e usa o menu |
 | CI | os de cima, idiomas, segredos e instalação em Debian 12, Ubuntu 24.04 e Alpine 3.20 |
 

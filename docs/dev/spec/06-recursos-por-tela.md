@@ -76,3 +76,18 @@ Status, Ger. e Fonte, com 80 colunas ou mais.
 - O Aplicar do Início (`applyAll`) segue o mesmo caminho, a não ser que haja script para rodar.
 
 **Ao mexer:** `--force` só pode receber arquivo que não precisava de pergunta ou que foi aceito.
+
+## Guardar no meu GitHub
+
+Mais, "Guardar no meu GitHub". Roda no terminal, porque o login do `gh` é interativo.
+
+**Código:** `cmd/straw/mygithub.go` (as perguntas), `internal/app/mygithub.go` (os passos), `update_upstream` em `dot_local/bin/executable_straw`.
+
+1. Instala o `gh` (perguntando) e faz o login (perguntando). O menu não vê a senha.
+2. Se o `origin` já é da pessoa, só liga Salvar e Enviar.
+3. Senão cria um repositório **privado**, deixa o projeto como `upstream`, aponta `origin` para o novo e envia. Se o envio falhar, os endereços voltam. Um repositório que já existe nunca é usado.
+4. O `straw update` traz o `upstream` com merge. Conflito: `merge --abort` e aviso. Só envia sozinho se não houver nada esperando o Enviar.
+
+**Ao mexer:** `tests/upstream.bats` e `internal/app/mygithub_test.go`.
+
+**Não testado:** o caminho com o GitHub de verdade.

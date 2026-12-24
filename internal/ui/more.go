@@ -13,6 +13,7 @@ var moreItems = []struct {
 	{"update", "🔄", "menu_update", "cmd_update", true},
 	{"scripts", "📜", "menu_scripts", "cmd_scripts", false},
 	{"ssh", "🔑", "more_ssh", "more_ssh_desc", false},
+	{"my-github", "🐙", "more_hub", "more_hub_desc", false},
 	{"addons", "🧩", "title_addons", "cmd_store", false},
 	{"config-bash", "🔧", "more_config", "cmd_config", false},
 	{"menu", "💬", "more_menu", "more_menu_desc", false},

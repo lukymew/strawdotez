@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | raiz do repositório |
 | **Fontes principais** | `install.sh`, `dot_local/bin/executable_straw`, `.chezmoi.toml.tmpl` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | trecho do `straw update` revisto em 2026-12-24; o resto, commit `f4a54b7` |
 
 ## Para que serve
 
@@ -18,7 +18,7 @@ Instalar numa máquina vazia e continuar funcionando sem o binário.
 3. `.chezmoitemplates/` monta o bash e o zsh.
 4. `.chezmoidata/` é a fonte dos textos, pacotes e temas; dela saem o `straw.json` e o `messages.sh`.
 
-`straw update` roda `chezmoi update` e baixa o binário da última release.
+`straw update` roda `chezmoi update`; se houver o remoto `upstream` (Guardar no meu GitHub), traz o projeto com merge (`update_upstream`); depois baixa o binário da última release.
 
 ## Regras
 
@@ -30,7 +30,7 @@ Instalar numa máquina vazia e continuar funcionando sem o binário.
 
 - Binário não baixa: aparece o aviso, e o bash segue. A linha do `curl` acima do aviso diz o motivo.
 - Na primeira atualização depois de uma versão antiga, o comando velho ainda roda; repetir `straw update` resolve.
-- Arquivo mudado à mão: o chezmoi pergunta antes de sobrescrever.
+- Arquivo mudado à mão: o chezmoi pergunta antes de sobrescrever (no menu, a pergunta aparece na própria tela).
 
 ## O que falta
 

@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- More, Save to my GitHub: guides the login, creates a private repository of your own and turns Commit and Push on. `straw update` then also merges the project's updates into it, and changes nothing if they conflict.
+
 ### Changed
 - Source tab: Commit and Push are hidden until turned on in Config, Advanced. Pull and History stay.
 - A file already previewed is not read from chezmoi again while the tab is open, so moving back and forth is instant.

@@ -32,6 +32,7 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 - `backup.go`: `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última; guarda `Keep` (10). `Restore` salva o estado atual antes e não apaga arquivos criados depois.
 - `chezmoi.go`: leitura para Status, Ger. e Fonte. Não grava nada.
 - `git.go`: baixar, salvar, enviar e histórico da fonte.
+- `mygithub.go`: os passos de "Guardar no meu GitHub" (as perguntas ficam em `cmd/straw/mygithub.go`).
 - `catalog.go`: addons, perfis e scripts; quem executa é o bash.
 - `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
 - `diff.go`: lê um arquivo de um backup, compara e põe as linhas em volta.

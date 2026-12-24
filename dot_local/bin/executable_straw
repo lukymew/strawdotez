@@ -755,8 +755,29 @@ update_notice() {
     say "${m//@OLD@/$have}"
 }
 
+# Quem guarda os dotfiles no próprio repositório (straw menu, Mais) recebe as novidades
+# do projeto pelo "upstream". Se as mudanças brigarem, nada é alterado.
+update_upstream() {
+    local src mine id=()
+    src="$(chezmoi source-path 2>/dev/null)" || return 0
+    git -C "$src" remote get-url upstream >/dev/null 2>&1 || return 0
+    if ! git -C "$src" fetch -q --tags upstream main; then say "$M_update_upstream_fail" >&2; return 0; fi
+    git -C "$src" merge-base --is-ancestor FETCH_HEAD HEAD && return 0
+    # só envia sozinho se não houver nada salvo esperando o seu "Enviar"
+    mine="$(git -C "$src" log --oneline '@{u}..' 2>/dev/null)"
+    git -C "$src" config user.email >/dev/null 2>&1 || id=(-c user.name=strawdotez -c user.email=strawdotez@localhost)
+    if ! git -C "$src" ${id[@]+"${id[@]}"} merge -q --no-edit FETCH_HEAD; then
+        git -C "$src" merge --abort 2>/dev/null
+        say "$M_update_upstream_conflict" >&2
+        return 0
+    fi
+    [ -n "$mine" ] || git -C "$src" push -q origin HEAD || say "$M_update_upstream_fail" >&2
+    chezmoi apply
+}
+
 cmd_update() {
     chezmoi update || return $?
+    update_upstream || return $?
     update_bin
 }
 

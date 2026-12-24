@@ -5,7 +5,7 @@
 | **Situação** | Implementado |
 | **Módulos** | `internal/ui` |
 | **Fontes principais** | `app_run.go`, `app_update.go`, `app_view.go`, `page.go`, `bkpfiles.go` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | abas, Aplicar e larguras revistos em 2026-12-24; o resto, commit `f4a54b7` |
 
 ## Para que serve
 
@@ -19,7 +19,9 @@ Usar tudo pelo toque, num celular em pé, sem tela cheia e sem som.
 
 **Confirmar.** O que muda arquivos pede um segundo toque. Enquanto espera, a linha de dica vira **Cancelar**.
 
-**Sem sair do menu.** Ligar e desligar um extra roda escondido (`Choice.Quiet`). Se falhar ou o chezmoi precisar perguntar, repete no terminal.
+**Sem sair do menu.** Ligar e desligar um extra e Aplicar rodam escondidos (`Choice.Quiet`). Aplicar pergunta antes, na própria tela, pelos arquivos mudados. Se falhar, repete no terminal.
+
+**Abas.** São 8: Início, Status, Ger., Fonte, Loja, Config, Backup e Mais. Ferramentas abre por cima de Mais (`App.over`).
 
 **Deslizar.** Move o destaque ou só rola, conforme a aba (Config). Na lista de arquivos do Backup, move o destaque de arquivo em arquivo.
 
