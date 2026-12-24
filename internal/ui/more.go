@@ -12,7 +12,6 @@ var moreItems = []struct {
 	{"doctor", "🐧", "more_doctor", "cmd_doctor", false},
 	{"update", "🔄", "menu_update", "cmd_update", true},
 	{"scripts", "📜", "menu_scripts", "cmd_scripts", false},
-	{"ssh", "🔑", "more_ssh", "more_ssh_desc", false},
 	{"addons", "🧩", "title_addons", "cmd_store", false},
 	{"config-bash", "🔧", "more_config", "cmd_config", false},
 	{"menu", "💬", "more_menu", "more_menu_desc", false},

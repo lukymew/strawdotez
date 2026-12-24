@@ -5,24 +5,6 @@ import (
 	"testing"
 )
 
-func TestSSHKeyNaoTrocaAQueExiste(t *testing.T) {
-	home := t.TempDir()
-	ran := 0
-	c := &Config{Home: home, Has: func(string) bool { return true },
-		Run: func(name string, args ...string) error {
-			ran++
-			return os.WriteFile(args[len(args)-1]+".pub", []byte("ssh-ed25519 AAA eu\n"), 0o644)
-		}}
-	for range 2 {
-		if key, err := c.SSHKey(); err != nil || key != "ssh-ed25519 AAA eu" {
-			t.Fatal(key, err)
-		}
-	}
-	if ran != 1 {
-		t.Fatal("o ssh-keygen só deveria rodar sem chave:", ran)
-	}
-}
-
 // Novo logo vazio some; salvo, entra na lista e pode ser editado.
 func TestLogosProprios(t *testing.T) {
 	home := t.TempDir()

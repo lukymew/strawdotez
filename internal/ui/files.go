@@ -183,7 +183,6 @@ func (a *App) viewFiles(top int) []string {
 // fileListPage monta a lista da aba.
 func (a *App) fileListPage(p *page) {
 	f := &a.files
-	a.gitButtons(p)
 	switch a.ID() {
 	case "managed":
 		where := f.folder

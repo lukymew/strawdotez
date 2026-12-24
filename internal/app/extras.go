@@ -1,7 +1,6 @@
 package app
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -41,23 +40,4 @@ func (c *Config) ThemeColors(id string) map[string]string {
 		return out
 	}
 	return nil
-}
-
-// SSHKey devolve a chave pública do GitHub. Sem chave, cria uma com o ssh-keygen
-// (que pergunta a senha); uma chave que já existe nunca é trocada.
-func (c *Config) SSHKey() (string, error) {
-	key := filepath.Join(c.Home, ".ssh", "id_ed25519")
-	if _, err := os.Stat(key + ".pub"); errors.Is(err, os.ErrNotExist) {
-		if !c.Has("ssh-keygen") {
-			return "", errors.New("falta o ssh-keygen: pkg install openssh")
-		}
-		if err := os.MkdirAll(filepath.Dir(key), 0o700); err != nil {
-			return "", err
-		}
-		if err := c.Run("ssh-keygen", "-t", "ed25519", "-f", key); err != nil {
-			return "", err
-		}
-	}
-	b, err := os.ReadFile(key + ".pub")
-	return strings.TrimSpace(string(b)), err
 }
