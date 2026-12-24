@@ -62,7 +62,7 @@ func TestBackupDedo(t *testing.T) {
 	f.Create()
 	a := newApp(60, 40)
 	a.Backups = f
-	a.show(8)
+	a.show(tabIndex("backup"))
 	a.View()
 	a.Update(Key{Kind: KWheelDown})
 	a.Update(Key{Kind: KEnter})

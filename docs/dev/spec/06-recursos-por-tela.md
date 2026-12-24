@@ -27,7 +27,7 @@ Baixar, Salvar, Enviar e Histórico, em cima da lista.
 
 ## Lista e arquivo lado a lado (tablet)
 
-Status, Ger., Fonte e Sync, com 80 colunas ou mais.
+Status, Ger. e Fonte, com 80 colunas ou mais.
 
 **Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `viewDetail` (`detail.go`).
 

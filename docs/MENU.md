@@ -7,15 +7,13 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Aba | O que faz |
 |---|---|
 | Início | Atualizar, ver o que muda, aplicar e desfazer |
-| Status | Arquivos diferentes do que o chezmoi guarda |
+| Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles |
 | Ger. | Arquivos gerenciados, por pasta |
 | Fonte | Arquivos do repositório; Baixar, Salvar, Enviar e Histórico no GitHub |
 | Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
-| Sync | Marca arquivos e aplica só eles, com backup antes |
-| Ferr. | Comandos do straw e do chezmoi |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |
-| Mais | Doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
+| Mais | Comandos do straw e do chezmoi, doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
 
 ## Config
 
@@ -49,7 +47,7 @@ Mudam só as telas do `straw`, não o terminal: Protótipo (padrão), Terminal, 
 
 Na aba **Fonte**: **Baixar** traz as mudanças, **Salvar** guarda as suas no aparelho e **Enviar** manda ao GitHub. Salvar e Enviar mostram antes o que vai e pedem um segundo toque. Para enviar é preciso estar logado no GitHub, e o que vai para um repositório público qualquer pessoa vê.
 
-Em tela larga (tablet), Status, Ger., Fonte e Sync mostram a lista à esquerda e, à direita, o item destacado numa caixa com o código em cores.
+Em tela larga (tablet), Status, Ger. e Fonte mostram a lista à esquerda e, à direita, o item destacado numa caixa com o código em cores.
 
 ## Backup
 

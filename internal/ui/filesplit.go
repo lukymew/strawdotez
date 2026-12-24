@@ -43,13 +43,6 @@ func (a *App) followFiles() {
 	switch kind {
 	case "file", "new":
 		a.openRow(kind, arg)
-	case "mark":
-		text, err := a.Repo.Diff(arg)
-		if err == nil && strings.TrimSpace(text) == "" {
-			text, err = a.Repo.Content(arg)
-		}
-		a.showText(arg, text, err)
-		f.file, f.keep, f.note = "", "", ""
 	case "dir":
 		var names []string
 		for _, x := range f.list {
@@ -157,15 +150,18 @@ func (a *App) splitKey(k Key) Action {
 		if f.cursor >= len(rows) {
 			return ActNone
 		}
+		if k.Kind == KSpace && a.ID() == "status" {
+			return a.filesTap(markID(rows[f.cursor].id))
+		}
 		if f.open != "" && f.keep != "" && rows[f.cursor].id == "file:"+f.file {
 			return a.filesTap("keep:")
 		}
 		return a.filesTap(rows[f.cursor].id)
 	case KRune:
-		if a.ID() == "sync" && k.R == 'a' {
+		if a.ID() == "status" && k.R == 'a' {
 			return a.filesTap("syncapply")
 		}
-		if a.ID() == "sync" && k.R == 'd' {
+		if a.ID() == "status" && k.R == 'd' {
 			return a.filesTap("syncdiff")
 		}
 	}

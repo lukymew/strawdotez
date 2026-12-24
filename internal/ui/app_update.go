@@ -33,6 +33,11 @@ func (a *App) activate(id string) Action {
 			return ActOpen
 		}
 	}
+	if id == "tools" {
+		a.show(tabIndex("more"))
+		a.over, a.cursorAt, a.scroll = "tools", 0, 0
+		return ActNone
+	}
 	for i, t := range appTabs {
 		if t.ID == id && a.hasScreen(id) {
 			a.show(i)
@@ -66,6 +71,8 @@ func (a *App) back() Action {
 		a.closeItem()
 	case a.sub != "":
 		a.sub, a.scroll, a.free = "", 0, false
+	case a.over != "":
+		a.over, a.cursorAt, a.scroll, a.free = "", 0, 0, false
 	case isFiles(a.ID()) && a.filesBack():
 	case a.Tab != 0:
 		a.show(0)

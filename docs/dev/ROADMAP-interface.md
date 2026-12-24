@@ -10,7 +10,7 @@ Legenda: `[x]` feito, `[ ]` planejado.
 - A interface chama o `chezmoi` e não reimplementa `diff`, `apply` nem `update`.
 - Os addons viram "Extras do shell", dentro de Config.
 - Referências de ideias: chezmoi-tui e clin-rs.
-- Sync e Backup são abas separadas, como no protótipo. O Sync vale para o aparelho atual.
+- São 8 abas (decisão do dono): o Sync virou a marcação dentro do Status e Ferramentas fica dentro de Mais.
 
 ## Termux e plataformas
 

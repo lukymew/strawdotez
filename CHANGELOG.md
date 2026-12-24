@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- The menu has eight tabs: Sync became the marks on Status (tap the dot, then Apply) and Tools moved into More.
 - Wide screens (tablet): the file on the right comes in a box with colored code and follows the highlighted item, folders included.
 
 ## [1.11.1] - 2026-12-23

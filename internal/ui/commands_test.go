@@ -7,7 +7,7 @@ func TestAbaFerramentas(t *testing.T) {
 		a := newApp(size[0], size[1])
 		a.Catalog, a.Config = fakeCat{}, &fakeCfg{"pt"}
 		press := func(name string) Action {
-			a.show(6)
+			a.activate("tools")
 			a.confirm, a.free = "", false
 			for i, c := range commands { // em tela baixa a lista rola até o cursor
 				if c.name == name {

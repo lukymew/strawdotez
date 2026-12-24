@@ -83,6 +83,10 @@ func TestAppTeclado(t *testing.T) {
 		t.Fatal("seta esquerda dá a volta e Enter abre o 1º item")
 	}
 	a.Update(Key{Kind: KEsc})
+	if a.ID() != "more" {
+		t.Fatal("Esc em Ferramentas volta para Mais")
+	}
+	a.Update(Key{Kind: KEsc})
 	if a.ID() != "home" || a.Update(Key{Kind: KEsc}) != ActQuit {
 		t.Fatal("Esc volta e depois sai")
 	}
