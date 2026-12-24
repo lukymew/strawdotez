@@ -29,8 +29,12 @@ func TestAbasCatalogo(t *testing.T) {
 				a.D.Msg[k] = v
 			}
 			a.Catalog = fakeCat{}
-			a.activate("tools")
-			a.open(map[string]string{"Perfis": "profiles", "Scripts": "scripts"}[tab])
+			if tab == "Perfis" {
+				a.activate("more")
+				a.open("profiles")
+			} else {
+				a.activate("scripts")
+			}
 			if tapOn(t, a, "+ Criar") != ActRun || !a.Run.Safe {
 				t.Fatal("criar roda direto")
 			}

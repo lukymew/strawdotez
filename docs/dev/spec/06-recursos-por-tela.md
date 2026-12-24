@@ -10,7 +10,7 @@ Para cada recurso: o que se vê, onde está o código, como funciona e o que con
 
 ## Lista e arquivo lado a lado (tablet)
 
-Status, Ger. e Fonte, com 80 colunas ou mais.
+Status e Ger., com 80 colunas ou mais.
 
 **Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `codePane` (`filesplit.go`).
 

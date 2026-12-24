@@ -5,14 +5,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-### Removed
-- Entries that opened the old bash menu: All settings and Text menu in More, and Name and email in Config. `straw menu` and `straw config` still work in the terminal.
+### Changed
+- The Source tab gave its place to Scripts, which left the More tab.
 
 ### Removed
-- GitHub tools in the menu: Pull, Commit, Push and History on the Source tab, the SSH key item in More and the Commit and Push option in Config. `straw update` still brings new versions.
+- The tool commands screen: it repeated entries that More and the tabs already have.
+- Entries that opened the old bash menu: All settings and Text menu in More, and Name and email in Config. `straw menu` and `straw config` still work in the terminal.
+
+## [1.11.4] - 2026-12-24
 
 ### Changed
 - A file already previewed is not read from chezmoi again while the tab is open, so moving back and forth is instant.
+
+### Removed
+- GitHub tools in the menu: Pull, Commit, Push and History on the Source tab, the SSH key item in More and the Commit and Push option in Config. `straw update` still brings new versions.
 
 ## [1.11.3] - 2026-12-24
 

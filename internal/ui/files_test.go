@@ -12,12 +12,10 @@ type fakeRepo struct{}
 func (fakeRepo) list() ([]app.File, error) {
 	return []app.File{{Path: ".bashrc", Note: "M"}, {Path: ".config/nvim/init.lua", Note: "A"}}, nil
 }
-func (f fakeRepo) Status() ([]app.File, error)        { return f.list() }
-func (f fakeRepo) Managed() ([]app.File, error)       { return f.list() }
-func (f fakeRepo) Source() ([]app.File, error)        { return f.list() }
-func (fakeRepo) Diff(string) (string, error)          { return "+novo\x1b]52;roubo\x07\n-velho", nil }
-func (fakeRepo) Content(string) (string, error)       { return "conteudo", nil }
-func (fakeRepo) SourceContent(string) (string, error) { return "fonte", nil }
+func (f fakeRepo) Status() ([]app.File, error)  { return f.list() }
+func (f fakeRepo) Managed() ([]app.File, error) { return f.list() }
+func (fakeRepo) Diff(string) (string, error)    { return "+novo\x1b]52;roubo\x07\n-velho", nil }
+func (fakeRepo) Content(string) (string, error) { return "conteudo", nil }
 
 func TestAbasDeArquivos(t *testing.T) {
 	a := newApp(46, 40)
@@ -106,17 +104,6 @@ func TestArquivosDedoEPastas(t *testing.T) {
 	}
 }
 
-func TestFerramentasDedo(t *testing.T) {
-	a := newApp(46, 30)
-	a.activate("tools")
-	a.Update(Key{Kind: KWheelDown})
-	a.View()
-	a.Update(Key{Kind: KWheelDown})
-	if a.cursorAt != 2 {
-		t.Fatal("o dedo deveria levar o destaque:", a.cursorAt)
-	}
-}
-
 func (f fakeRepo) Unmanaged() ([]app.File, error) { return []app.File{{Path: ".tmux.conf"}}, nil }
 func (fakeRepo) Current(string) (string, error)   { return "set -g mouse on", nil }
 func (fakeRepo) CanReAdd(string) bool             { return true }
@@ -171,12 +158,12 @@ func TestStatusMarcaComEspaco(t *testing.T) {
 func TestArquivosEmDuasColunas(t *testing.T) {
 	a := newApp(120, 34)
 	a.Repo = fakeRepo{}
-	a.activate("source")
+	a.activate("status")
 	rows := a.fileRows()
 	a.filesTap(rows[0].id)
 	v := a.View()
 	for _, r := range rows {
-		if !strings.Contains(v, r.title[len("▦ "):]) {
+		if !strings.Contains(v, r.title[len("○  "):]) {
 			t.Fatalf("a lista continua ao lado do arquivo:\n%s", v)
 		}
 	}
@@ -190,7 +177,7 @@ func TestArquivosEmDuasColunas(t *testing.T) {
 func TestPreviaSegueODestaque(t *testing.T) {
 	a := newApp(120, 34)
 	a.Repo = fakeRepo{}
-	a.activate("source")
+	a.activate("status")
 	rows := a.fileRows()
 	a.View()
 	first := a.files.open

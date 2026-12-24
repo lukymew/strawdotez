@@ -57,7 +57,6 @@ type App struct {
 	cat            catalogPane
 	cursorAt       int    // item escolhido em Ferramentas e Mais
 	sub            string // tela aberta por cima da aba: profiles, scripts ou addons
-	over           string // Ferramentas, que se abre por dentro da aba Mais
 	shop           storePane
 	Repo           Repo // nil: Status, Ger. e Fonte ficam vazias
 	files          filesPane
@@ -84,11 +83,8 @@ type App struct {
 	TourDone       func() error // grava que já foi vista
 }
 
-// ID devolve a tela atual: a aba, ou Ferramentas quando aberta por cima de Mais.
+// ID devolve a aba atual.
 func (a *App) ID() string {
-	if a.over != "" {
-		return a.over
-	}
 	return appTabs[a.Tab].ID
 }
 
@@ -139,7 +135,6 @@ func (a *App) show(i int) {
 		}
 	}
 	a.opened = time.Now()
-	a.over = ""
 	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
 	switch id := a.ID(); {
 	case id == "store" && a.Tools == nil && a.NewTools != nil:
@@ -149,6 +144,8 @@ func (a *App) show(i int) {
 	case id == "backup" && a.Backups != nil:
 		a.bkp = backupPane{}
 		a.reloadBackups()
+	case id == "scripts" && a.Catalog != nil: // a aba é o próprio catálogo
+		a.open(id)
 	case id == "config" && a.Catalog != nil: // reler não perde as escolhas
 		a.cfg.addons = a.Catalog.Items("store")
 	case isFiles(id):
@@ -158,10 +155,9 @@ func (a *App) show(i int) {
 
 // reload relê a tela atual, depois de rodar algo fora do menu.
 func (a *App) reload() {
-	sub, over := a.sub, a.over
+	sub := a.sub
 	a.lists = nil // o que rodou pode ter mudado os arquivos
 	a.show(a.Tab)
-	a.over = over
 	if sub != "" {
 		a.open(sub)
 	}

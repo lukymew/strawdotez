@@ -20,7 +20,7 @@ func (a *App) activate(id string) Action {
 			a.openUninstall()
 		}
 		return ActNone
-	case "profiles", "scripts", "addons":
+	case "profiles", "addons":
 		if a.Catalog != nil {
 			if id == "profiles" && a.hasScreen("store") { // os Perfis moram na Loja
 				a.show(tabIndex("store"))
@@ -32,11 +32,6 @@ func (a *App) activate(id string) Action {
 			a.Open = "store"
 			return ActOpen
 		}
-	}
-	if id == "tools" {
-		a.show(tabIndex("more"))
-		a.over, a.cursorAt, a.scroll = "tools", 0, 0
-		return ActNone
 	}
 	for i, t := range appTabs {
 		if t.ID == id && a.hasScreen(id) {
@@ -54,6 +49,8 @@ func (a *App) activate(id string) Action {
 // hasScreen diz se a aba tem tela própria em Go (testes e terminais sem tudo).
 func (a *App) hasScreen(id string) bool {
 	switch id {
+	case "scripts":
+		return a.Catalog != nil
 	case "store":
 		return a.NewTools != nil
 	case "backup":
@@ -69,10 +66,8 @@ func (a *App) back() Action {
 	switch {
 	case a.hasCatalog() && a.cat.open > 0:
 		a.closeItem()
-	case a.sub != "":
+	case a.sub != "" && a.sub != a.ID(): // a aba Scripts não se fecha
 		a.sub, a.scroll, a.free = "", 0, false
-	case a.over != "":
-		a.over, a.cursorAt, a.scroll, a.free = "", 0, 0, false
 	case isFiles(a.ID()) && a.filesBack():
 	case a.Tab != 0:
 		a.show(0)
@@ -105,9 +100,6 @@ func (a *App) tap(id string) Action {
 		switch {
 		case a.hasCatalog():
 			return a.chooseCatalog(i)
-		case a.ID() == "tools":
-			a.free = true // o toque não move a tela
-			return a.chooseCommand(i)
 		case a.ID() == "more":
 			return a.chooseMore(i)
 		}
@@ -194,7 +186,7 @@ func (a *App) Update(k Key) Action {
 			return ActNone
 		}
 		// onde há opções para escolher, o dedo leva o destaque junto, como no Início; o resto só rola
-		selects := a.ID() == "config" || a.ID() == "backup" || a.ID() == "more" || a.inTools() || a.fileList() || a.ID() == "tools" && a.sub == "" || a.sub == "profiles"
+		selects := a.ID() == "config" || a.ID() == "backup" || a.ID() == "more" || a.inTools() || a.fileList() || a.sub == "profiles"
 		if !a.compactStore() && a.Tab != 0 && (a.SwipeScroll[a.swipeArea()] || !selects) { // o Início não rola
 			step := 2
 			if k.Kind == KWheelUp {
@@ -222,12 +214,6 @@ func (a *App) Update(k Key) Action {
 		return a.updateUninstall(k)
 	case a.hasCatalog():
 		return a.updateCatalog(k)
-	case a.ID() == "tools":
-		if k.Kind == KWheelUp || k.Kind == KWheelDown {
-			a.swipe(&a.cursorAt, len(commands), k)
-			return ActNone
-		}
-		return a.listKey(k, len(commands), a.chooseCommand)
 	case a.ID() == "more":
 		if k.Kind == KWheelUp || k.Kind == KWheelDown {
 			a.confirm = ""

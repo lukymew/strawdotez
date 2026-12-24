@@ -37,7 +37,7 @@ func (a *App) hintKey() string {
 			return "hint_bkp_create"
 		}
 		return [...]string{"hint_bkp_restore", "hint_bkp_delete", "hint_bkp_view"}[(p.cursor-1)%3]
-	case "status", "managed", "source":
+	case "status", "managed":
 		f := &a.files
 		switch {
 		case f.open != "":

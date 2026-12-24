@@ -3,12 +3,12 @@ package ui
 // swipeAreas são as abas em que dá para escolher o que o arrastar faz, com o nome de cada uma.
 var swipeAreas = []struct{ id, key string }{
 	{"store", "tab_store"}, {"more", "tab_more"}, {"config", "tab_config"},
-	{"backup", "tab_backup"}, {"tools", "tab_tools"}, {"files", "cfg_swipe_files"},
+	{"backup", "tab_backup"}, {"files", "cfg_swipe_files"},
 }
 
 // swipeArea é a escolha que vale na tela atual.
 func (a *App) swipeArea() string {
-	if isFiles(a.ID()) { // Status, Ger. e Fonte andam juntas
+	if isFiles(a.ID()) { // Status e Ger. andam juntas
 		return "files"
 	}
 	return a.ID()
