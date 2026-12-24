@@ -21,7 +21,7 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Rápido:** o bash abre em cerca de 15ms e o zsh em cerca de 30ms (medido no celular).
 - **Bash e zsh** com os mesmos aliases e funções, escritos uma vez só.
 - **Perfis de tela** para celular e tablet, com troca por comando.
-- **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
+- **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, shell, logo e cabeçalho, e mensagem de boas-vindas do Termux.
 - **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo menu `straw`, com toque.
 - **Backup e restauração** dos seus dotfiles pelo menu.
 - **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
@@ -82,6 +82,7 @@ Ele faz algumas perguntas (Enter aceita o padrão de cada uma):
 | Nome para o git | vira o `user.name` do git (opcional) |
 | E-mail para o git | vira o `user.email` do git (opcional) |
 | Perfil do Termux | `cell` (celular) ou `tablet` |
+| Shell | `bash` ou `zsh` como shell padrão |
 | Logo e cabeçalho | mostra ou não o logo ao abrir o terminal |
 | Boas-vindas do Termux | desliga a mensagem padrão (`.hushlogin`) |
 
@@ -142,13 +143,13 @@ go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw
 
 `STRAW_PLAIN=1` desliga os emojis do menu.
 
-## Store, scripts e perfis
+## Extras do shell, scripts e perfis
 
-Os três têm as mesmas três partes: as do projeto, as **suas** e **criar**.
+Os três têm as mesmas três partes: as do projeto, as **suas** e **criar**. No menu, os extras do shell ficam na Config e os perfis na aba Loja, que também instala pacotes.
 
 | | Projeto | Seus | Criar |
 |---|---|---|---|
-| **Store** (`straw store`) | addons `utils`, `net` e `ai` (funções do shell) | `~/.config/strawdotez/addons/NOME.sh`, carregados pelo bash e pelo zsh | `straw store new NOME` |
+| **Extras do shell** (`straw store`) | addons `utils`, `net` e `ai` (funções do shell) | `~/.config/strawdotez/addons/NOME.sh`, carregados pelo bash e pelo zsh | `straw store new NOME` |
 | **Scripts** (`straw scripts`) | `sysinfo`, `ports`, `cleanup`, `backup-config` | arquivos em `~/Scripts` (`.sh`, `.py` ou executável) | `straw scripts new NOME` |
 | **Perfis** (`straw profiles`) | mínimo, padrão, desenvolvedor e outros | `~/.config/strawdotez/profiles/NOME.txt`: um pacote por linha, `@modulo` inclui um módulo do projeto | `straw profiles new NOME` |
 
@@ -159,6 +160,7 @@ Desligar um addon seu renomeia o arquivo para `NOME.sh.off`. Desligar um addon d
 ```text
 .chezmoi.toml.tmpl          perguntas da instalação
 .chezmoidata/packages.yaml  lista de pacotes
+.chezmoidata/i18n.yaml      mensagens em português e inglês
 .chezmoidata/straw.yaml     módulos e perfis do `straw menu`
 .chezmoidata/addons.yaml    addons do `straw store`
 .chezmoiexternal.toml.tmpl  plugins do zsh, fontes e temas baixados do GitHub (fixados)
@@ -177,6 +179,7 @@ docs/                       documentação (comece por docs/README.md)
 - **Adicionar um pacote:** coloque o nome em `.chezmoidata/packages.yaml` e rode `chezmoi apply`.
 - **Adicionar um alias:** edite `.chezmoitemplates/aliases_termux`.
 - **Adicionar uma função:** use o arquivo do assunto em `.chezmoitemplates/functions_*_termux`.
+- **Adicionar uma mensagem:** coloque em `.chezmoidata/i18n.yaml`, em `pt` e em `en`.
 - **Trocar o título do cabeçalho:** edite `banner_title` em `.chezmoidata/ui.yaml` e rode `chezmoi init` e `chezmoi apply`.
 - **Trocar shell, fonte, tema de cores, prompt, idioma e mais:** rode `straw config` (menu) ou `straw config set theme dracula`.
 - **Escolher o logo do zsh:** `straw config set logo straw` (também `obscure`, `termux`, `minimal` e `none`). Com `straw config set logo custom` você ganha o arquivo `~/.config/strawdotez/logo.txt` para colar qualquer arte ASCII. O logo aparece ao abrir o zsh (arco-íris com `lolcat`, azul sem ele) e segue a opção "banner". Dá para ter vários logos seus em `~/.config/strawdotez/logos/`: Config, Logo, Novo logo.

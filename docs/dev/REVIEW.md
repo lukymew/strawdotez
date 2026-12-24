@@ -2,6 +2,8 @@
 
 Revisão feita lendo o código e rodando o que dava. Não é auditoria completa: no fim há a lista do que **não** foi visto.
 
+> **Histórico.** Retrato da v1.2.0; muita coisa mudou desde então. Para o estado atual, veja a [arquitetura](ARCHITECTURE.md).
+
 ## Resumo
 
 O projeto está em bom estado: a instalação é idempotente, a abertura do shell é rápida (bash ~15 ms, zsh ~30 ms), há CI, testes (Go e bats), verificação de segredos e política escrita. Os achados abaixo são de arestas, não de falhas de arquitetura. Os dois mais importantes são o `llm()` exportando um `LD_LIBRARY_PATH` com entrada vazia e o `LANG` fixo em inglês.

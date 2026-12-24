@@ -17,7 +17,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 ## Estrutura
 - `.chezmoi.toml.tmpl`: perguntas da instalação; define `.name`, `.email`, `.device`.
 - `.chezmoidata/packages.yaml`: lista de pacotes do Termux (fonte única).
-- `.chezmoiexternal.toml`: baixa os plugins do zsh do GitHub.
+- `.chezmoiexternal.toml.tmpl`: baixa os plugins do zsh do GitHub.
 - `.chezmoiscripts/`: instala pacotes (before), copia o bash.bashrc do Termux, aplica o perfil e recarrega as configurações (after).
 - `.chezmoitemplates/`: peças reutilizáveis (ver abaixo).
 - `dot_bashrc.tmpl` e `dot_zshrc.tmpl`: só montam as peças, em ordem.
