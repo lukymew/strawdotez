@@ -25,6 +25,9 @@ func (a *App) viewFilesSplit(top int) []string {
 
 // followFiles mostra na direita o que está destacado na lista.
 func (a *App) followFiles() {
+	if len(a.files.ask) > 0 { // a direita está mostrando a pergunta
+		return
+	}
 	f := &a.files
 	rows := a.fileRows()
 	if f.cursor >= len(rows) {

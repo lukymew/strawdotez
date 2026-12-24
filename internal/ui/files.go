@@ -35,7 +35,9 @@ type filesPane struct {
 	cursor   int
 	peek     int             // rolagem do arquivo na coluna da direita
 	followed string          // linha da lista que a coluna da direita está mostrando
-	marked   map[string]bool // Sync
+	marked   map[string]bool // Status: o que aplicar
+	ask      []string        // arquivos esperando resposta antes de aplicar
+	take     []string        // o que já pode ser aplicado
 
 	file       string // arquivo do detalhe aberto
 	keep       string // o que dá para fazer com ele: "readd", "add" ou nada
@@ -195,7 +197,7 @@ func (a *App) fileListPage(p *page) {
 	}
 	rows := a.fileRows()
 	// com algo marcado, os botões ficam no alto: não é preciso descer a lista
-	if n := len(a.marked()); a.ID() == "status" && n > 0 {
+	if n := len(a.marked()); a.ID() == "status" && n > 0 && len(a.files.ask) == 0 {
 		apply := "🔄 " + a.D.M("menu_apply")
 		if a.confirm == "syncapply" {
 			apply = a.D.M("confirm_btn")
@@ -251,6 +253,13 @@ func (a *App) filesTap(id string) Action {
 		}
 	}
 	switch kind {
+	case "over", "skip", "overall", "askno":
+		return a.answer(kind)
+	}
+	if len(f.ask) > 0 { // tocar em outra coisa desiste da pergunta
+		a.closeAsk()
+	}
+	switch kind {
 	case "dir":
 		f.folder, f.cursor, a.scroll = arg, 0, 0
 	case "file", "new":
@@ -298,8 +307,7 @@ func (a *App) filesTap(id string) Action {
 			a.confirm = "syncapply"
 		default:
 			a.confirm = ""
-			a.Run = app.Choice{Files: files}
-			return ActRun
+			return a.applyMarked(files)
 		}
 	}
 	return ActNone

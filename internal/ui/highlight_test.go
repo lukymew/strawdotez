@@ -2,6 +2,7 @@ package ui
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -25,7 +26,7 @@ func TestCaixaNoCelular(t *testing.T) {
 	a.activate("status")
 	tapOn(t, a, "~/.bashrc")
 	v := a.View()
-	for _, s := range []string{"╭─ ", "│ +novo", "╰───"} {
+	for _, s := range []string{"╭─ ", "│ 1 +novo", "╰───"} {
 		if !strings.Contains(v, s) {
 			t.Fatalf("falta %q:\n%s", s, v)
 		}

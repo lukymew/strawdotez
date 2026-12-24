@@ -14,6 +14,8 @@ import (
 type File struct {
 	Path string // relativo ao Home (ou à fonte, na aba Fonte)
 	Note string // código do chezmoi status
+	// Conflict: mudou no aparelho e aplicar mexeria nele (o chezmoi perguntaria)
+	Conflict bool
 }
 
 // Repo lê o chezmoi (quem aplica é o laço principal, com cópia antes) e roda o git da fonte.
@@ -53,7 +55,8 @@ func (r *Repo) Status() ([]File, error) {
 	var out []File
 	for _, l := range lines(s) {
 		if len(l) > 3 {
-			out = append(out, File{Path: l[3:], Note: strings.TrimSpace(l[:2])})
+			// as duas colunas preenchidas: mudou no aparelho e aplicar mexeria nele
+			out = append(out, File{Path: l[3:], Note: strings.TrimSpace(l[:2]), Conflict: l[0] != ' ' && l[1] != ' '})
 		}
 	}
 	return out, err

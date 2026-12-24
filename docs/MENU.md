@@ -7,7 +7,7 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Aba | O que faz |
 |---|---|
 | Início | Atualizar, ver o que muda, aplicar e desfazer |
-| Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles |
+| Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles; arquivo mudado no aparelho pergunta antes |
 | Ger. | Arquivos gerenciados, por pasta |
 | Fonte | Arquivos do repositório; Baixar, Salvar, Enviar e Histórico no GitHub |
 | Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |

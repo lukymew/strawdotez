@@ -64,3 +64,14 @@ Status, Ger. e Fonte, com 80 colunas ou mais.
 ## Largura dos símbolos
 
 `runeCells` (`view.go`) diz quantas colunas cada caractere ocupa. Um valor errado entorta a borda da caixa; `view_width_test.go` cobre os símbolos usados.
+
+## Aplicar sem sair do menu
+
+**Código:** `internal/ui/conflict.go`; quem roda o chezmoi é `hooks.Quiet` (`cmd/straw/main.go`).
+
+- `applyMarked` lê o status de novo. Arquivo com as duas colunas preenchidas (`File.Conflict`) entra na fila de perguntas.
+- A pergunta usa a mesma caixa do detalhe, com os botões no alto. Sobrescrever, Pular, Sobrescrever todos e Cancelar.
+- Depois das respostas, `chezmoi apply --force` só com os arquivos aceitos, com cópia antes. Se der erro, roda no terminal.
+- O Aplicar do Início (`applyAll`) segue o mesmo caminho, a não ser que haja script para rodar.
+
+**Ao mexer:** `--force` só pode receber arquivo que não precisava de pergunta ou que foi aceito.

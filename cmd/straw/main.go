@@ -296,6 +296,14 @@ func home() int {
 		if _, err := backups().Create(); err != nil {
 			return err
 		}
+		if len(c.Files) > 0 { // as perguntas já foram respondidas no menu
+			args := []string{"apply", "--force", "--no-tty", "--"}
+			for _, f := range c.Files {
+				args = append(args, filepath.Join(homeDir(), f))
+			}
+			_, err := proc.Command("chezmoi", args...).CombinedOutput()
+			return err
+		}
 		return quiet(c.Args...)
 	}
 	return ui.RunApp(d, info, th, hooks)

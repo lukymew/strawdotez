@@ -7,6 +7,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - Phones also show an opened file inside the box, with line numbers and long lines wrapped.
+- Apply no longer drops to the terminal: for a file changed on the device, the menu asks (Overwrite, Skip, Overwrite all, Cancel) with the difference on screen. Pending scripts still run in the terminal.
+- Store: with packages marked, Preview and Unmark all stay fixed at the bottom.
 - The menu has eight tabs: Sync became the marks on Status (tap the dot, then Apply) and Tools moved into More.
 - Wide screens (tablet): the file on the right comes in a box with colored code and follows the highlighted item, folders included.
 
