@@ -18,8 +18,13 @@ func (a *App) gitButtons(p *page) {
 	if _, ok := a.Repo.(gitRepo); !ok || a.ID() != "source" {
 		return
 	}
-	a.buttons(p, button{"git:pull", "⇣ " + a.D.M("git_pull"), "36"}, button{"git:commit", "✔ " + a.D.M("git_commit"), "32"})
-	a.buttons(p, button{"git:push", "⇡ " + a.D.M("git_push"), "33"}, button{"git:log", a.D.M("git_log"), "37"})
+	pull, log := button{"git:pull", "⇣ " + a.D.M("git_pull"), "36"}, button{"git:log", a.D.M("git_log"), "37"}
+	if !a.GitSend { // quem só usa o projeto não vê botões que dariam erro
+		a.buttons(p, pull, log)
+		return
+	}
+	a.buttons(p, pull, button{"git:commit", "✔ " + a.D.M("git_commit"), "32"})
+	a.buttons(p, button{"git:push", "⇡ " + a.D.M("git_push"), "33"}, log)
 }
 
 // gitOpen mostra o resultado; salvar e enviar mostram antes o que vai, com o botão.

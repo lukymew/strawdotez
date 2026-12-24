@@ -264,6 +264,12 @@ func Stats(home string) bool { return flag(home, "stats") }
 // SetStats liga ou desliga os indicadores.
 func SetStats(home string, on bool) error { return setFlag(home, "stats", on) }
 
+// GitSend diz se a aba Fonte mostra Salvar e Enviar (só serve a quem é dono do repositório).
+func GitSend(home string) bool { return flag(home, "git-send") }
+
+// SetGitSend liga ou desliga os dois botões.
+func SetGitSend(home string, on bool) error { return setFlag(home, "git-send", on) }
+
 // Prefetch diz se o menu já consulta o Status em segundo plano ao abrir.
 func Prefetch(home string) bool { return flag(home, "prefetch") }
 

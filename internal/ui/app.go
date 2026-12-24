@@ -70,6 +70,8 @@ type App struct {
 	SetPrefetch    func(on bool) error                 // grava a escolha
 	prefetched     chan statusResult                   // consulta em andamento ou pronta
 	InstalledAll   func(pkgs []string) map[string]bool // quais pacotes já estão instalados
+	GitSend        bool                                // Salvar e Enviar na aba Fonte
+	SetGitSend     func(on bool) error                 // grava a escolha
 	Stats          bool                                // indicadores no rodapé
 	SetStats       func(on bool) error                 // grava a escolha
 	opened         time.Time                           // quando a aba foi aberta (zero: já medido)

@@ -27,7 +27,7 @@ func cfgApp(h int) *App {
 }
 
 func TestAbaConfig(t *testing.T) {
-	a := cfgApp(50)
+	a := cfgApp(54)
 	on, theme := false, ""
 	a.SetEmoji = func(v bool) error { on = v; return nil }
 	a.SetTheme = func(id string) error { theme = id; return nil }
