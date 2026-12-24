@@ -65,6 +65,9 @@ func (a *App) pressHome(i int) Action {
 		return ActNone
 	}
 	a.confirm = ""
+	if b.id == "apply" {
+		return a.applyAll()
+	}
 	return a.activate(b.id)
 }
 

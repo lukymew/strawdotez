@@ -34,7 +34,7 @@ Status, Ger. e Fonte, com 80 colunas ou mais.
 - `viewFilesSplit` desenha a lista com a largura da esquerda (`listWidth`), depois o arquivo no resto, e junta com `columns`.
 - `pane` tem a própria rolagem (`files.peek`) e desloca as áreas de toque para a direita.
 - O destaque fica sempre na lista, e a direita o acompanha (`followFiles`); numa pasta, mostra o que há dentro. Deslizar sobre o arquivo rola o texto (`splitKey`).
-- `codePane` desenha a caixa; as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
+- A caixa está em `codebox.go` e vale também no celular (`viewDetail`); as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
 
 **Ao mexer:** toda tela nova em duas colunas precisa deslocar o `x` das áreas de toque.
 
@@ -64,3 +64,14 @@ Status, Ger. e Fonte, com 80 colunas ou mais.
 ## Largura dos símbolos
 
 `runeCells` (`view.go`) diz quantas colunas cada caractere ocupa. Um valor errado entorta a borda da caixa; `view_width_test.go` cobre os símbolos usados.
+
+## Aplicar sem sair do menu
+
+**Código:** `internal/ui/conflict.go`; quem roda o chezmoi é `hooks.Quiet` (`cmd/straw/main.go`).
+
+- `applyMarked` lê o status de novo. Arquivo com as duas colunas preenchidas (`File.Conflict`) entra na fila de perguntas.
+- A pergunta usa a mesma caixa do detalhe, com os botões no alto. Sobrescrever, Pular, Sobrescrever todos e Cancelar.
+- Depois das respostas, `chezmoi apply --force` só com os arquivos aceitos, com cópia antes. Se der erro, roda no terminal.
+- O Aplicar do Início (`applyAll`) segue o mesmo caminho, a não ser que haja script para rodar.
+
+**Ao mexer:** `--force` só pode receber arquivo que não precisava de pergunta ou que foi aceito.

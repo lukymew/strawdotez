@@ -75,10 +75,45 @@ func (a *App) viewStore(top int) []string {
 	}
 	if a.shop.projects {
 		a.viewProjects(p)
-	} else {
-		a.viewPackages(p)
+		return a.window(p, top)
+	}
+	a.viewPackages(p)
+	if a.fixedPreview() {
+		return a.previewBar(p, top)
 	}
 	return a.window(p, top)
+}
+
+// fixedPreview diz se o botão Prévia fica preso embaixo: há algo marcado, a
+// confirmação não está aberta e a tela tem altura para isso.
+func (a *App) fixedPreview() bool {
+	return len(a.Tools.Marked) > 0 && !a.shop.preview && a.H >= 16
+}
+
+// previewBar mostra a página com Prévia e Limpar fixos no rodapé, sem descer a lista.
+func (a *App) previewBar(p *page, top int) []string {
+	const height = 3
+	a.reserve = height
+	lines := a.window(p, top)
+	a.reserve = 0
+	for len(lines) < a.bottom()-height-top {
+		lines = append(lines, "")
+	}
+	bar := &page{}
+	a.previewButtons(bar)
+	for _, b := range bar.blocks {
+		for _, z := range b.zones {
+			z.y += top + len(lines)
+			a.zones = append(a.zones, z)
+		}
+		lines = append(lines, b.lines...)
+	}
+	return lines
+}
+
+func (a *App) previewButtons(p *page) {
+	n := len(a.Tools.Marked)
+	a.buttons(p, button{"preview", "👁 " + a.D.M("preview", n), "32"}, button{"clear", a.D.M("clear"), "37"})
 }
 
 // areas são os grupos que existem no catálogo, na ordem em que aparecem.
@@ -157,8 +192,9 @@ func (a *App) viewPackages(p *page) {
 		}
 		a.buttons(p, button{"repo", text, "36"})
 	}
-	n := len(m.Marked)
-	a.buttons(p, button{"preview", "👁 " + a.D.M("preview", n), "32"}, button{"clear", a.D.M("clear"), "37"})
+	if !a.fixedPreview() {
+		a.previewButtons(p)
+	}
 	if a.shop.preview {
 		a.confirmPanel(p, a.Info.Manager+" "+strings.Join(m.MarkedList(), " "))
 	}

@@ -6,6 +6,10 @@ package ui
 // keepButtons desenha, no alto do detalhe, o que dá para fazer com o arquivo aberto.
 func (a *App) keepButtons(p *page) {
 	f := &a.files
+	if len(f.ask) > 0 {
+		a.askButtons(p)
+		return
+	}
 	if f.note != "" {
 		a.hint(p, f.note)
 	}
