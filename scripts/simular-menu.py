@@ -11,8 +11,8 @@ import time
 
 binary, home = sys.argv[1], sys.argv[2]
 RIGHT, DOWN, ENTER = b"\x1b[C", b"\x1b[B", b"\r"
-TABS = 10
-BACKUP = 8  # posição da aba Backup
+TABS = 8
+BACKUP = 6  # posição da aba Backup
 
 pid, fd = pty.fork()
 if pid == 0:

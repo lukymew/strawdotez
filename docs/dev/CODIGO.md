@@ -30,7 +30,7 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 - `config.go`: opções do `chezmoi.toml`. `Apply` confere os valores, faz backup, grava e roda `chezmoi apply` uma vez. Também os arquivos `emoji`, `store-view` e `theme`.
 - `extras.go`: cores do Termux para a prévia, editor do logo e chave SSH (nunca troca uma chave existente).
 - `backup.go`: `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última; guarda `Keep` (10). `Restore` salva o estado atual antes e não apaga arquivos criados depois.
-- `chezmoi.go`: leitura para Status, Ger., Fonte e Sync. Não grava nada.
+- `chezmoi.go`: leitura para Status, Ger. e Fonte. Não grava nada.
 - `git.go`: baixar, salvar, enviar e histórico da fonte.
 - `catalog.go`: addons, perfis e scripts; quem executa é o bash.
 - `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
@@ -59,10 +59,10 @@ Base:
 Telas:
 
 - `home.go`: Início. Também o `HomeItems` do menu numerado.
-- `files.go`, `detail.go`: Status, Ger., Fonte, Sync e o conteúdo de um arquivo.
+- `files.go`, `detail.go`: Status (com a marcação para aplicar), Ger., Fonte e o conteúdo de um arquivo.
 - `filesplit.go`: lista e arquivo lado a lado em tela larga. `github.go`: os botões do git na aba Fonte.
 - `store.go`: Loja. `model.go`: lista de pacotes (busca, marcas, instalação).
-- `commands.go`: Ferr. `more.go`: Mais.
+- `commands.go`: Ferramentas (dentro de Mais). `more.go`: Mais.
 - `config.go`, `preview.go`: Config e prévia de cores.
 - `backup.go`: Backup. `bkpfiles.go`: a lista de arquivos de uma cópia (pastas, destaque, prévia em tela larga). `diff.go`: o arquivo aberto.
 - `hint.go`: linha de dica e Cancelar. `keep.go`: adicionar e guardar. `tour.go`: apresentação. `logos.go`: lista de logos. `prefetch.go`: Status em segundo plano.

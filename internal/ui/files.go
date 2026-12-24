@@ -8,7 +8,8 @@ import (
 	"github.com/lukymew/strawdotez/internal/app"
 )
 
-// As abas Status, Ger., Fonte e Sync: listas de arquivos do chezmoi.
+// As abas Status, Ger. e Fonte: listas de arquivos do chezmoi. No Status também se
+// marcam arquivos para aplicar só eles.
 
 // Repo é de onde vêm os arquivos (feito por app.Repo).
 type Repo interface {
@@ -26,14 +27,15 @@ type Repo interface {
 }
 
 type filesPane struct {
-	list   []app.File
-	err    string
-	folder string // pasta aberta na aba Ger.
-	open   string // título do detalhe aberto ("" = a lista)
-	text   []string
-	cursor int
-	peek   int             // rolagem do arquivo na coluna da direita
-	marked map[string]bool // Sync
+	list     []app.File
+	err      string
+	folder   string // pasta aberta na aba Ger.
+	open     string // título do detalhe aberto ("" = a lista)
+	text     []string
+	cursor   int
+	peek     int             // rolagem do arquivo na coluna da direita
+	followed string          // linha da lista que a coluna da direita está mostrando
+	marked   map[string]bool // Sync
 
 	file       string // arquivo do detalhe aberto
 	keep       string // o que dá para fazer com ele: "readd", "add" ou nada
@@ -43,7 +45,7 @@ type filesPane struct {
 }
 
 func isFiles(id string) bool {
-	return id == "status" || id == "managed" || id == "source" || id == "sync"
+	return id == "status" || id == "managed" || id == "source"
 }
 
 // loadFiles lê a lista da aba, uma vez ao entrar.
@@ -108,7 +110,11 @@ func (a *App) fileRows() []fileRow {
 	switch a.ID() {
 	case "status":
 		for _, x := range f.list {
-			out = append(out, fileRow{"file:" + x.Path, "◉ ~/" + x.Path, a.D.M("changed") + " (" + x.Note + ")"})
+			check := "○  "
+			if f.marked[x.Path] {
+				check = "●  "
+			}
+			out = append(out, fileRow{"file:" + x.Path, check + "~/" + x.Path, a.D.M("changed") + " (" + x.Note + ")"})
 		}
 	case "source":
 		for _, x := range f.list {
@@ -143,22 +149,11 @@ func (a *App) fileRows() []fileRow {
 		for _, d := range names {
 			out = append(out, fileRow{"dir:" + d, a.Th.pathIcon(true) + d, a.D.M("files_n", count[d])})
 		}
-	case "sync":
-		for _, x := range f.list {
-			check, where := "○ ", a.D.M("shared")
-			if f.marked[x.Path] {
-				check = "● "
-			}
-			if strings.HasPrefix(x.Path, ".termux/") {
-				where = a.D.M("termux_only")
-			}
-			out = append(out, fileRow{"mark:" + x.Path, check + "~/" + x.Path, where})
-		}
 	}
 	return out
 }
 
-// marked são os arquivos marcados no Sync, na ordem da lista.
+// marked são os arquivos marcados no Status, na ordem da lista.
 func (a *App) marked() []string {
 	var out []string
 	for _, x := range a.files.list {
@@ -197,16 +192,25 @@ func (a *App) fileListPage(p *page) {
 		} else {
 			a.hint(p, a.Th.pathIcon(true)+where)
 		}
-	case "sync":
-		a.hint(p, a.D.M("sync_hint"))
 	}
 	rows := a.fileRows()
+	// com algo marcado, os botões ficam no alto: não é preciso descer a lista
+	if n := len(a.marked()); a.ID() == "status" && n > 0 {
+		apply := "🔄 " + a.D.M("menu_apply")
+		if a.confirm == "syncapply" {
+			apply = a.D.M("confirm_btn")
+		}
+		a.buttons(p, button{"syncdiff", "👁 " + a.D.M("preview", n), "36"}, button{"syncapply", apply, "32"})
+	}
 	for i, r := range rows {
 		text := []string{r.title}
 		if r.desc != "" && a.H >= 16 {
 			text = append(text, r.desc)
 		}
 		a.card(p, r.id, i == f.cursor, text...)
+		if path, ok := strings.CutPrefix(r.id, "file:"); ok && a.ID() == "status" {
+			markZones(&p.blocks[len(p.blocks)-1], path)
+		}
 	}
 	switch {
 	case f.err != "":
@@ -214,15 +218,22 @@ func (a *App) fileListPage(p *page) {
 	case len(rows) == 0:
 		a.hint(p, a.D.M("nothing_"+a.ID()))
 	}
-	if a.ID() == "sync" && len(rows) > 0 {
-		n := len(a.marked())
-		apply := "🔄 " + a.D.M("menu_apply")
-		if a.confirm == "syncapply" {
-			apply = a.D.M("confirm_btn")
-		}
-		a.buttons(p, button{"syncdiff", "👁 " + a.D.M("preview", n), "36"}, button{"syncapply", apply, "32"})
-	}
 }
+
+// markZones faz do começo da caixa (onde fica a bolinha) um toque que só marca.
+func markZones(b *block, path string) {
+	var zones []zone
+	for _, z := range b.zones {
+		mark, rest := z, z
+		mark.x1, mark.id = z.x0+markWidth, "mark:"+path
+		rest.x0 = mark.x1
+		zones = append(zones, mark, rest)
+	}
+	b.zones = zones
+}
+
+// markWidth: colunas que marcam, o bastante para um dedo.
+const markWidth = 5
 
 func (a *App) filesTap(id string) Action {
 	f := &a.files
@@ -242,34 +253,14 @@ func (a *App) filesTap(id string) Action {
 	switch kind {
 	case "dir":
 		f.folder, f.cursor, a.scroll = arg, 0, 0
-	case "file":
-		var text string
-		var err error
-		switch a.ID() {
-		case "status":
-			text, err = a.Repo.Diff(arg)
-		case "source":
-			text, err = a.Repo.SourceContent(arg)
-		default:
-			text, err = a.Repo.Content(arg)
-		}
-		a.showText(arg, text, err)
-		f.file, f.keep, f.note = arg, "", ""
-		if a.ID() == "status" && err == nil {
-			if a.Repo.CanReAdd(arg) {
-				f.keep = "readd"
-			} else {
-				f.note = a.D.M("readd_no")
-			}
-		}
+	case "file", "new":
+		a.openRow(kind, arg)
+		f.followed = id
 	case "git":
 		a.gitOpen(arg)
 	case "pick":
 		a.pickFiles()
-	case "new":
-		text, err := a.Repo.Current(arg)
-		a.showText(arg, text, err)
-		f.file, f.keep, f.note = arg, "add", ""
+		f.followed = ""
 	case "keep":
 		a.confirm = confirm
 		a.keep()
@@ -282,7 +273,7 @@ func (a *App) filesTap(id string) Action {
 	case "mark":
 		f.marked[arg] = !f.marked[arg]
 		f.cursor = slices.IndexFunc(f.list, func(x app.File) bool { return x.Path == arg })
-		a.free = true
+		a.confirm, a.free = "", true
 	case "syncdiff":
 		var all []string
 		for _, m := range a.marked() {
@@ -314,11 +305,41 @@ func (a *App) filesTap(id string) Action {
 	return ActNone
 }
 
+// openRow abre um arquivo da lista: o gerenciado ou um que dá para adicionar.
+func (a *App) openRow(kind, arg string) {
+	f := &a.files
+	var text string
+	var err error
+	switch {
+	case kind == "new":
+		text, err = a.Repo.Current(arg)
+	case a.ID() == "status":
+		text, err = a.Repo.Diff(arg)
+	case a.ID() == "source":
+		text, err = a.Repo.SourceContent(arg)
+	default:
+		text, err = a.Repo.Content(arg)
+	}
+	a.showText(arg, text, err)
+	f.file, f.keep, f.note = arg, "", ""
+	switch {
+	case kind == "new":
+		f.keep = "add"
+	case a.ID() == "status" && err == nil:
+		if a.Repo.CanReAdd(arg) {
+			f.keep = "readd"
+		} else {
+			f.note = a.D.M("readd_no")
+		}
+	}
+}
+
 // filesBack fecha o detalhe ou a pasta; false se já está na lista.
 func (a *App) filesBack() bool {
 	f := &a.files
 	switch {
-	case f.open != "":
+	// em duas colunas o arquivo acompanha o destaque: voltar só fecha o resultado do git
+	case f.open != "" && (!a.splitFiles() || strings.HasPrefix(f.open, "git ")):
 		f.open, f.text = "", nil
 		if !a.splitFiles() {
 			f.cursor, a.scroll = 0, 0
@@ -359,6 +380,9 @@ func (a *App) filesKey(k Key) Action {
 	case KDown, KTab:
 		f.cursor = min(f.cursor+1, max(n-1, 0))
 	case KEnter, KSpace:
+		if k.Kind == KSpace && a.ID() == "status" && f.open == "" && f.cursor < len(rows) {
+			return a.filesTap(markID(rows[f.cursor].id))
+		}
 		if f.open == "" && f.cursor < len(rows) {
 			return a.filesTap(rows[f.cursor].id)
 		}
@@ -366,12 +390,15 @@ func (a *App) filesKey(k Key) Action {
 			return a.filesTap("keep:")
 		}
 	case KRune:
-		if a.ID() == "sync" && k.R == 'a' {
+		if a.ID() == "status" && k.R == 'a' {
 			return a.filesTap("syncapply")
 		}
-		if a.ID() == "sync" && k.R == 'd' {
+		if a.ID() == "status" && k.R == 'd' {
 			return a.filesTap("syncdiff")
 		}
 	}
 	return ActNone
 }
+
+// markID troca o id de abrir pelo de marcar.
+func markID(id string) string { return "mark:" + strings.TrimPrefix(id, "file:") }

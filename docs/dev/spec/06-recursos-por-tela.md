@@ -27,13 +27,14 @@ Baixar, Salvar, Enviar e Histórico, em cima da lista.
 
 ## Lista e arquivo lado a lado (tablet)
 
-Status, Ger., Fonte e Sync, com 80 colunas ou mais.
+Status, Ger. e Fonte, com 80 colunas ou mais.
 
 **Código:** `internal/ui/filesplit.go`; a lista vem de `fileListPage` (`files.go`) e o arquivo de `viewDetail` (`detail.go`).
 
 - `viewFilesSplit` desenha a lista com a largura da esquerda (`listWidth`), depois o arquivo no resto, e junta com `columns`.
 - `pane` tem a própria rolagem (`files.peek`) e desloca as áreas de toque para a direita.
-- O destaque fica sempre na lista. Deslizar sobre o arquivo rola o texto (`splitKey`).
+- O destaque fica sempre na lista, e a direita o acompanha (`followFiles`); numa pasta, mostra o que há dentro. Deslizar sobre o arquivo rola o texto (`splitKey`).
+- `codePane` desenha a caixa; as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
 
 **Ao mexer:** toda tela nova em duas colunas precisa deslocar o `x` das áreas de toque.
 

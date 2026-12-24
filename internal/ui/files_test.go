@@ -42,8 +42,14 @@ func TestAbasDeArquivos(t *testing.T) {
 	if a.ID() != "managed" || a.files.folder != "" {
 		t.Fatal("Voltar sobe um passo de cada vez")
 	}
-	a.activate("sync")
-	tapOn(t, a, "~/.bashrc")
+	a.activate("status")
+	a.View()
+	for _, z := range a.zones {
+		if z.id == "mark:.bashrc" {
+			a.tap(z.id)
+			break
+		}
+	}
 	a.D.Msg["menu_apply"], a.D.Msg["confirm_btn"] = "Aplicar", "Confirmar?"
 	if tapOn(t, a, "Aplicar") != ActNone {
 		t.Fatal("aplicar pede o 2º toque")
@@ -142,5 +148,22 @@ func TestGuardarEAdicionar(t *testing.T) {
 	tapOn(t, a, "Confirmar?")
 	if strings.Join(kept, ",") != "readd .bashrc,add .tmux.conf" {
 		t.Fatal(kept)
+	}
+}
+
+// No Status, espaço marca e desmarca; Enter continua abrindo.
+func TestStatusMarcaComEspaco(t *testing.T) {
+	for _, size := range [][2]int{{46, 40}, {120, 34}} {
+		a := newApp(size[0], size[1])
+		a.Repo = fakeRepo{}
+		a.activate("status")
+		a.Update(Key{Kind: KSpace})
+		if !a.files.marked[".bashrc"] || a.files.open != "" {
+			t.Fatal(size, "espaço deveria só marcar")
+		}
+		a.Update(Key{Kind: KSpace})
+		if len(a.marked()) != 0 {
+			t.Fatal(size, "o 2º espaço desmarca")
+		}
 	}
 }

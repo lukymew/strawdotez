@@ -101,7 +101,7 @@ func TestConfigPreviaELogo(t *testing.T) {
 	a.TermColors = func() map[string]string {
 		return map[string]string{"background": "#000000", "foreground": "#ffffff", "color1": "#ff0000"}
 	}
-	a.show(7)
+	a.show(tabIndex("config"))
 	view := plain(a.View())
 	if !strings.Contains(view, "PRÉVIA") || !strings.Contains(view, "echo \"olá\"") {
 		t.Fatalf("sem a prévia:\n%s", view)

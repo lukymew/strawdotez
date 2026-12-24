@@ -36,7 +36,7 @@ type App struct {
 	fullH  int // maior altura já vista nesta largura (tela sem o teclado)
 	Tab    int
 	Cursor int    // botão da aba Início
-	Tools  *Model // nil até a aba Ferr. ser aberta
+	Tools  *Model // nil até a Loja ser aberta
 	Open   string // o que abrir fora do menu (quando Update devolve ActOpen)
 
 	// NewTools cria a lista de ferramentas; nil faz a aba abrir fora do menu.
@@ -55,10 +55,11 @@ type App struct {
 	read           readCache // o que já foi lido dos arquivos
 	Catalog        Catalog   // nil: Loja, Perfis e Scripts abrem o menu antigo
 	cat            catalogPane
-	cursorAt       int    // item escolhido nas abas Ferr. e Mais
+	cursorAt       int    // item escolhido em Ferramentas e Mais
 	sub            string // tela aberta por cima da aba: profiles, scripts ou addons
+	over           string // Ferramentas, que se abre por dentro da aba Mais
 	shop           storePane
-	Repo           Repo // nil: Status, Ger., Fonte e Sync ficam vazias
+	Repo           Repo // nil: Status, Ger. e Fonte ficam vazias
 	files          filesPane
 	lists          map[string][]app.File               // listas do chezmoi já lidas
 	scroll         int                                 // primeira linha da página mostrada
@@ -83,8 +84,13 @@ type App struct {
 	TourDone       func() error // grava que já foi vista
 }
 
-// ID devolve a aba atual.
-func (a *App) ID() string { return appTabs[a.Tab].ID }
+// ID devolve a tela atual: a aba, ou Ferramentas quando aberta por cima de Mais.
+func (a *App) ID() string {
+	if a.over != "" {
+		return a.over
+	}
+	return appTabs[a.Tab].ID
+}
 
 func (a *App) inTools() bool { return a.ID() == "store" && a.sub == "" && a.Tools != nil }
 
@@ -133,6 +139,7 @@ func (a *App) show(i int) {
 		}
 	}
 	a.opened = time.Now()
+	a.over = ""
 	a.Tab, a.sub, a.confirm, a.read, a.free = i, "", "", readCache{}, false
 	switch id := a.ID(); {
 	case id == "store" && a.Tools == nil && a.NewTools != nil:
@@ -151,9 +158,10 @@ func (a *App) show(i int) {
 
 // reload relê a tela atual, depois de rodar algo fora do menu.
 func (a *App) reload() {
-	sub := a.sub
+	sub, over := a.sub, a.over
 	a.lists = nil // o que rodou pode ter mudado os arquivos
 	a.show(a.Tab)
+	a.over = over
 	if sub != "" {
 		a.open(sub)
 	}

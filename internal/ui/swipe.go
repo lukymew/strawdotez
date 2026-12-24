@@ -8,7 +8,7 @@ var swipeAreas = []struct{ id, key string }{
 
 // swipeArea é a escolha que vale na tela atual.
 func (a *App) swipeArea() string {
-	if isFiles(a.ID()) { // Status, Ger., Fonte e Sync andam juntas
+	if isFiles(a.ID()) { // Status, Ger. e Fonte andam juntas
 		return "files"
 	}
 	return a.ID()

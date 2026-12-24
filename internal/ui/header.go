@@ -13,7 +13,7 @@ import "strings"
 
 var screenKeys = map[string]string{
 	"status": "title_status", "managed": "title_managed", "source": "title_source",
-	"store": "title_store", "sync": "title_sync", "tools": "title_tools", "config": "title_config",
+	"store": "title_store", "tools": "title_tools", "config": "title_config",
 	"backup": "title_backup", "more": "title_more",
 	"profiles": "menu_profiles", "scripts": "menu_scripts", "addons": "title_addons",
 	"uninstall": "more_uninstall",
