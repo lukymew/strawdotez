@@ -5,14 +5,14 @@
 | Quero | Documento |
 |---|---|
 | Instalar | [README](../README.pt-BR.md) ([English](../README.md)) |
-| Saber o que tem no menu | [Menu `straw`](MENU.md) |
+| Saber o que tem no menu | [Menu `straw`](MENU.md) ([English](MENU.en.md)) |
 | Resolver um problema | [Solução de problemas](TROUBLESHOOTING.pt-BR.md) ([English](TROUBLESHOOTING.md)) |
 | Entender a segurança | [Segurança](SECURITY.md) |
 
 ## Para quem contribui
 
 1. [Contribuindo](CONTRIBUTING.md)
-2. [Arquitetura](dev/ARCHITECTURE.md): as partes e como se ligam
+2. [Arquitetura](dev/ARCHITECTURE.md) ([English](dev/ARCHITECTURE.en.md)): as partes e como se ligam
 3. [Mapa do código](dev/CODIGO.md): o que cada arquivo faz
 4. [Especificações](dev/spec/README.md): como cada recurso funciona
 5. [Checklist antes do push](dev/CHECKLIST.md)

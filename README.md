@@ -112,7 +112,7 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | Backup | create, inspect and restore copies |
 | More | diagnosis, help and uninstall |
 
-The menu never sends anything to GitHub. See the [menu guide](docs/MENU.md) and the [architecture](docs/dev/ARCHITECTURE.md) (both in Portuguese).
+The menu never sends anything to GitHub. See the [menu guide](docs/MENU.en.md) and the [architecture](docs/dev/ARCHITECTURE.en.md).
 
 ## Day to day
 
@@ -123,7 +123,7 @@ The menu never sends anything to GitHub. See the [menu guide](docs/MENU.md) and 
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw` | touch menu (Go): home, status, files, scripts, store, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
+| `straw` | touch menu (Go): home, status, files, scripts, store, config, backup and more ([guide](docs/MENU.en.md)) |
 | `straw menu` | the previous text menu (fzf), kept as a fallback |
 | `straw profiles` | package profiles: the project's, your own and create |
 | `straw store` | shell addons: turn on and off, your own and create |

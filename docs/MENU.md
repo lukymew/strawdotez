@@ -1,5 +1,7 @@
 # Menu `straw`
 
+English: [MENU.en.md](MENU.en.md)
+
 Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e Enter).
 
 ## Abas

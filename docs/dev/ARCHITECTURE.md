@@ -1,5 +1,7 @@
 # Arquitetura
 
+English: [ARCHITECTURE.en.md](ARCHITECTURE.en.md)
+
 Como o strawdotez está organizado. O que cada arquivo faz está no [mapa do código](CODIGO.md).
 
 ## Visão geral
