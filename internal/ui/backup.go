@@ -15,10 +15,12 @@ type Backups interface {
 	Remove(id string) error
 	Contents(id string) ([]app.BackupFile, error)
 	Read(id, name string) ([]app.DiffRow, []string, error)
+	Export(id string) (string, error)
+	Import() (string, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,
-// para cada cópia, Restaurar, Limpar e Ver arquivos.
+// para cada cópia, Restaurar, Limpar e Ver arquivos; no fim, Exportar e Importar.
 type backupPane struct {
 	before  int // destaque de antes do 1º toque, para o Cancelar
 	list    []app.Backup
@@ -60,7 +62,7 @@ func (a *App) done(err error, ok string) {
 		a.bkp.msg = a.D.M("bkp_fail", err.Error())
 	}
 	a.reloadBackups()
-	a.bkp.cursor = min(a.bkp.cursor, 3*len(a.bkp.list))
+	a.bkp.cursor = min(a.bkp.cursor, a.bkp.last())
 }
 
 // chooseBackup age sobre o item. Restaurar e Limpar pedem um segundo toque.
@@ -81,6 +83,10 @@ func (a *App) chooseBackup(i int) {
 	n, kind := (i-1)/3, (i-1)%3
 	if p.cancels(i) {
 		p.cancel()
+		return
+	}
+	if i > 3*len(p.list) {
+		a.chooseTransfer(i, before)
 		return
 	}
 	if n >= len(p.list) {
@@ -135,7 +141,7 @@ func (a *App) updateBackup(k Key) {
 		case view > 0 && p.cursor == view && p.file < rows:
 			p.file++
 			a.follow()
-		case p.cursor < 3*len(p.list):
+		case p.cursor < p.last():
 			p.cursor, p.file = p.cursor+1, 0
 		}
 		p.confirm = 0
@@ -278,5 +284,6 @@ func (a *App) backupList(top int) []string {
 		}
 		p.text(" " + a.Th.c("90", "╰"+strings.Repeat("─", w-2)+"╯"))
 	}
+	a.transferRow(p, focused)
 	return a.window(p, top)
 }

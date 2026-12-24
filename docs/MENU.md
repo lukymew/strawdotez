@@ -14,7 +14,7 @@ São oito.
 | Scripts | Os scripts do projeto e os seus: rodar e criar |
 | Loja | Pacotes (busca, áreas, prévia antes de instalar) e perfis de pacotes |
 | Config | Aparência, comportamento, emojis, arrastar, opções avançadas e extras do shell |
-| Backup | Criar, ver, restaurar e apagar cópias dos dotfiles |
+| Backup | Criar, ver, restaurar e apagar cópias dos dotfiles; exportar e importar |
 | Mais | Diagnóstico, Atualizar, extras do shell, Como usar, Ajuda e Desinstalar |
 
 ## Início
@@ -69,6 +69,16 @@ Nome e e-mail do git, e as outras opções, também mudam no terminal com `straw
 Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados e das escolhas; as 10 mais novas ficam, no próprio aparelho. **Ver arquivos** mostra o que cada cópia guarda, com as abas Mudanças e Conteúdo. Restaurar e Limpar pedem um segundo toque.
 
 O backup não leva arquivos que o chezmoi não gerencia, como o `local.sh`, os seus addons e os seus scripts. Ao trocar de aparelho, copie-os à parte.
+
+### Levar para outro aparelho
+
+No fim da aba Backup:
+
+1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
+2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**.
+
+O arquivo tem seus dotfiles, inclusive nome e e-mail do git: apague-o de Downloads depois. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
 
 ## Tela larga
 

@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Export and Import on the Backup tab, to move a backup to another device as a single file, without GitHub.
+
 ### Changed
 - Documentation updated to match the current menu, with the architecture and a file-by-file map.
 

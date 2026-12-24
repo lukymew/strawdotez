@@ -17,6 +17,8 @@
 
 **Backup.** `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última e guarda 10. `Restore` salva o estado atual antes.
 
+**Exportar e importar.** `Export` copia a cópia para Downloads; `Import` lê o arquivo mais novo, recusa caminho fora da HOME ou através de atalho do próprio arquivo, e só acrescenta à lista.
+
 **Ver arquivos.** `Read` devolve as diferenças e o texto guardado numa leitura só; a última cópia aberta fica na memória. `Context` acrescenta 2 linhas iguais em volta de cada mudança.
 
 **Arquivos.** `Add` usa `chezmoi add --secrets=error`; `ReAdd` não vale para templates (`.tmpl`). Nomes que parecem segredo não são oferecidos.

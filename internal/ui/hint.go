@@ -35,6 +35,10 @@ func (a *App) hintKey() string {
 			return "hint_bkp_file"
 		case p.cursor == 0:
 			return "hint_bkp_create"
+		case p.cursor == p.last()-1:
+			return "hint_bkp_export"
+		case p.cursor == p.last():
+			return "hint_bkp_import"
 		}
 		return [...]string{"hint_bkp_restore", "hint_bkp_delete", "hint_bkp_view"}[(p.cursor-1)%3]
 	case "status", "managed":

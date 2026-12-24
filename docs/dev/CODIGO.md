@@ -32,6 +32,7 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 - `backup.go`: `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última; guarda `Keep` (10). `Restore` salva o estado atual antes e não apaga arquivos criados depois.
 - `chezmoi.go`: leitura para Status e Ger. Não grava nada.
 - `catalog.go`: addons, perfis e scripts; quem executa é o bash.
+- `export.go`: exportar e importar uma cópia (um arquivo em Downloads), com conferência antes de aceitar.
 - `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
 - `diff.go`: lê um arquivo de um backup, compara e põe as linhas em volta.
 - `logos.go`: os logos próprios e o editor.
@@ -70,6 +71,7 @@ Telas:
 - `store.go`: Loja (pacotes e a entrada dos perfis). `model.go`: lista de pacotes (busca, marcas, instalação).
 - `more.go`: Mais. A aba Scripts é o catálogo (`catalog.go`) como aba.
 - `config.go`, `preview.go`: Config e prévia de cores.
+- `transfer.go`: Exportar e Importar, no fim da aba Backup.
 - `backup.go`: Backup. `bkpfiles.go`: a lista de arquivos de uma cópia (pastas, destaque, prévia em tela larga). `diff.go`: o arquivo aberto.
 - `hint.go`: linha de dica e Cancelar. `keep.go`: adicionar e guardar. `tour.go`: apresentação. `logos.go`: lista de logos. `prefetch.go`: Status em segundo plano.
 - `uninstall.go`: desinstalar (os botões trocam de lugar na segunda confirmação).
