@@ -250,6 +250,8 @@ func home() int {
 			return editLogo(cfg, current, "")
 		case "ssh":
 			return sshKey(current, cfg)
+		case "my-github":
+			return myGitHub(current, env.Key)
 		}
 		return open(current, id)
 	}

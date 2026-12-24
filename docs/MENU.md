@@ -13,7 +13,7 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |
-| Mais | Comandos do straw e do chezmoi, doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
+| Mais | Guardar no meu GitHub, comandos do straw e do chezmoi, doctor, atualizar, scripts, chave SSH, extras, versão e desinstalar |
 
 ## Config
 

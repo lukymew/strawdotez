@@ -59,6 +59,7 @@ Base:
 Telas:
 
 - `home.go`: Início. Também o `HomeItems` do menu numerado.
+- `app/mygithub.go`: os passos de "Guardar no meu GitHub".
 - `conflict.go`: aplicar pelo menu e a pergunta de sobrescrever.
 - `codebox.go`: a caixa onde o código aparece, com número e cores.
 - `filestap.go`: o que cada toque nas listas faz, e a leitura (uma vez) do arquivo tocado.

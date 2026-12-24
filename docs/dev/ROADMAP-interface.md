@@ -72,7 +72,8 @@ Pronto quando: no celular, dá para ver o que muda, aplicar e voltar atrás sem 
 
 Na ordem combinada:
 
-- [ ] "Guardar no meu GitHub": conferir o login (guiando, sem guardar senha), criar um repositório privado da pessoa, apontar o Enviar para ele e manter o projeto como fonte das atualizações. Fork de projeto público é sempre público, por isso o repositório novo.
+- [x] "Guardar no meu GitHub": conferir o login (guiando, sem guardar senha), criar um repositório privado da pessoa, apontar o Enviar para ele e manter o projeto como fonte das atualizações. Fork de projeto público é sempre público, por isso o repositório novo.
 - [ ] Busca nas listas.
 - [ ] Atualizar e o Aplicar com script rodando dentro do menu.
 - [ ] Modo somente leitura, para servidor.
+- [ ] Manutenção: passar mais do bash para o Go, um arquivo por tela, sem código repetido.
