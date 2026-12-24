@@ -10,7 +10,7 @@ Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e 
 | Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles; arquivo mudado no aparelho pergunta antes |
 | Ger. | Arquivos gerenciados, por pasta |
 | Scripts | Os scripts do projeto e os seus: rodar e criar |
-| Loja | Pacotes (busca, áreas, prévia antes de instalar), projetos do GitHub e perfis de pacotes |
+| Loja | Pacotes (busca, áreas, prévia antes de instalar) e perfis de pacotes |
 | Config | Aparência, comportamento e extras do shell |
 | Backup | Cria, restaura e apaga cópias dos dotfiles |
 | Mais | Doctor, atualizar, extras, versão e desinstalar |

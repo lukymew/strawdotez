@@ -3,11 +3,9 @@ package ui
 import (
 	"strconv"
 	"strings"
-
-	"github.com/lukymew/strawdotez/internal/app"
 )
 
-// A Loja, como no protótipo: Pacotes (busca, áreas e caixas) e Projetos do GitHub.
+// A Loja, como no protótipo: os pacotes (busca, áreas e caixas), com os Perfis ao lado.
 
 // Jeitos de mostrar os pacotes (escolhido em Config, nesta ordem).
 const (
@@ -31,26 +29,19 @@ func (a *App) storeView() int {
 }
 
 type storePane struct {
-	projects bool
-	preview  bool   // pacotes marcados esperando Confirmar
-	url      string // projeto por URL
-	clone    string // projeto esperando Confirmar (endereço)
-	cursor   int    // projeto escolhido
+	preview bool // pacotes marcados esperando Confirmar
 }
 
 // packages diz se a tela é a de Pacotes.
-func (a *App) packages() bool { return a.inTools() && !a.shop.projects }
+func (a *App) packages() bool { return a.inTools() }
 
 func (a *App) segments(p *page) {
-	list := []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}, {"seg:proj", "🌐 " + a.D.M("seg_projects")}}
+	list := []struct{ id, text string }{{"seg:pkg", "📦 " + a.D.M("seg_packages")}}
 	selected := 0
-	if a.shop.projects {
-		selected = 1
-	}
 	if a.Catalog != nil {
 		list = append(list, struct{ id, text string }{"seg:prof", "🎭 " + a.D.M("tab_profiles")})
 		if a.sub == "profiles" {
-			selected = 2
+			selected = 1
 		}
 	}
 	w := (a.W - 2) / len(list)
@@ -72,10 +63,6 @@ func (a *App) viewStore(top int) []string {
 	p := &page{}
 	if !a.searchMode() {
 		a.segments(p)
-	}
-	if a.shop.projects {
-		a.viewProjects(p)
-		return a.window(p, top)
 	}
 	a.viewPackages(p)
 	if a.fixedPreview() {
@@ -247,41 +234,6 @@ func (a *App) confirmPanel(p *page, command string) {
 	p.blocks[len(p.blocks)-1].focus = true
 }
 
-func (a *App) viewProjects(p *page) {
-	var body []string
-	for _, l := range wrap(a.D.M("proj_hint"), a.W-6) {
-		body = append(body, a.Th.c("2", fill(l, a.W-6)))
-	}
-	p.add(block{lines: a.panel("🌐 "+a.D.M("proj_title"), body)})
-	for i, pr := range app.Projects {
-		icon, who := "🌍 ", a.D.M("community")
-		if pr.Owner {
-			icon, who = "👤 ", a.D.M("owner")
-		}
-		url := "proj:" + strconv.Itoa(i)
-		a.card(p, url, i == a.shop.cursor, icon+pr.Name, who+" · "+a.D.M("download"))
-	}
-	field := a.shop.url
-	if field == "" {
-		field = "https://github.com/…"
-	}
-	a.card(p, "url", a.shop.cursor == len(app.Projects), "🔗 "+a.D.M("by_url"), field)
-	if a.shop.url != "" {
-		a.buttons(p, button{"urlgo", "👁 " + a.D.M("preview_title"), "36"})
-	}
-	if a.shop.clone != "" {
-		a.confirmPanel(p, "git clone "+a.shop.clone)
-	}
-}
-
-// askClone pede a confirmação para baixar, se o endereço valer.
-func (a *App) askClone(url string) {
-	a.shop.clone = ""
-	if app.CloneTarget("/", url) != "" {
-		a.shop.clone, a.free = url, false
-	}
-}
-
 // storeTap trata os toques da Loja.
 func (a *App) storeTap(id string) Action {
 	m := a.Tools
@@ -289,7 +241,7 @@ func (a *App) storeTap(id string) Action {
 	n, _ := strconv.Atoi(arg)
 	switch kind {
 	case "seg":
-		a.sub, a.scroll, a.free, a.shop = "", 0, false, storePane{projects: arg == "proj"}
+		a.sub, a.scroll, a.free, a.shop = "", 0, false, storePane{}
 		if arg == "prof" {
 			a.open("profiles")
 		}
@@ -311,23 +263,10 @@ func (a *App) storeTap(id string) Action {
 			a.shop.preview, a.free = true, false
 		}
 	case "cancel":
-		a.shop.preview, a.shop.clone, m.Custom = false, "", ""
+		a.shop.preview, m.Custom = false, ""
 	case "ok":
-		if a.shop.clone != "" {
-			a.Run = app.Choice{Clone: a.shop.clone}
-			a.shop.clone = ""
-			return ActRun
-		}
 		a.shop.preview = false
 		return ActInstall
-	case "proj":
-		a.shop.cursor = n
-		a.askClone("https://github.com/" + app.Projects[n].Name)
-	case "url":
-		a.shop.cursor = len(app.Projects)
-		m.Keyboard = true
-	case "urlgo":
-		a.askClone(a.shop.url)
 	}
 	return ActNone
 }
@@ -343,29 +282,6 @@ func (a *App) enterPackages() Action {
 // storeKey trata o teclado na Loja.
 func (a *App) storeKey(k Key) Action {
 	m := a.Tools
-	if a.shop.projects {
-		switch {
-		case k.Kind == KWheelUp || k.Kind == KWheelDown:
-			a.shop.clone = ""
-			a.swipe(&a.shop.cursor, len(app.Projects)+1, k) // +1: o cartão "por URL"
-		case k.Kind == KRune:
-			a.shop.url += string(k.R)
-		case k.Kind == KBackspace && a.shop.url != "":
-			r := []rune(a.shop.url)
-			a.shop.url = string(r[:len(r)-1])
-		case k.Kind == KCtrlU:
-			a.shop.url = ""
-		case k.Kind == KUp:
-			a.shop.cursor = max(a.shop.cursor-1, 0)
-		case k.Kind == KDown:
-			a.shop.cursor = min(a.shop.cursor+1, len(app.Projects))
-		case k.Kind == KEnter && a.shop.cursor < len(app.Projects):
-			a.askClone("https://github.com/" + app.Projects[a.shop.cursor].Name)
-		case k.Kind == KEnter:
-			a.askClone(a.shop.url)
-		}
-		return ActNone
-	}
 	if k.Kind == KEnter {
 		if a.shop.preview {
 			return a.storeTap("ok")

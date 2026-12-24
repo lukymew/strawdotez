@@ -15,9 +15,8 @@ type Choice struct {
 	Key  string   // mensagem do botão (sem o prefixo straw_)
 	Args []string // subcomando do straw em bash
 	Pkgs []string // ou pacotes para instalar
-	// ou arquivos para aplicar, ou um projeto para baixar
+	// ou arquivos para aplicar
 	Files []string
-	Clone string
 	Safe  bool // não muda nada sozinha: dispensa o 2º toque
 	Quiet bool // roda sem sair do menu; o terminal só em erro ou pergunta
 }

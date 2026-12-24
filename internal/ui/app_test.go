@@ -9,7 +9,7 @@ import (
 
 func appData() *data.Data {
 	return &data.Data{Msg: map[string]string{
-		"tab_status": "Status", "tab_managed": "Ger.", "tab_sync": "Sync", "pkg_count": "%d pacotes %d marcados %s", "preview": "Prévia %d", "seg_packages": "Pacotes", "seg_projects": "Projetos", "tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
+		"tab_status": "Status", "tab_managed": "Ger.", "tab_sync": "Sync", "pkg_count": "%d pacotes %d marcados %s", "preview": "Prévia %d", "seg_packages": "Pacotes", "tab_home": "Início", "tab_tools": "Ferr.", "tab_store": "Loja", "tab_profiles": "Perfis",
 		"tab_scripts": "Scripts", "tab_config": "Config", "tab_more": "Mais", "tab_backup": "Backup", "btn_tools": "Pacotes", "more_doctor": "Diagnóstico", "home_tagline": "tudo em um comando", "home_system": "Sistema", "home_profile": "perfil", "home_device": "aparelho", "btn_about": "Ajuda",
 		"sub_update": "baixa e aplica", "sub_diff": "chezmoi diff", "sub_apply": "com cópia antes", "sub_undo": "última cópia", "bkp_create": "Criar backup", "bkp_none": "Nenhum backup",
 		"menu_tools": "Ferramentas", "menu_diff": "Ver o que muda", "menu_update": "Atualizar", "menu_apply": "Aplicar", "menu_undo": "Desfazer", "confirm_btn": "Confirmar?",

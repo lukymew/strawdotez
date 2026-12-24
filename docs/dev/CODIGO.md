@@ -35,7 +35,6 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 - `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
 - `diff.go`: lê um arquivo de um backup, compara e põe as linhas em volta.
 - `logos.go`: os logos próprios e o editor.
-- `projects.go`: lista de projetos e validação do endereço (só GitHub por HTTPS).
 - `uninstall.go`: backup em `~/straw-backup` e remoção de `programFiles`.
 
 ## `internal/ui` (só desenha e interpreta)

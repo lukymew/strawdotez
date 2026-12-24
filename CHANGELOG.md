@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - The Source tab gave its place to Scripts, which left the More tab.
 
 ### Removed
+- The GitHub projects segment of the Store.
 - The tool commands screen: it repeated entries that More and the tabs already have.
 - Entries that opened the old bash menu: All settings and Text menu in More, and Name and email in Config. `straw menu` and `straw config` still work in the terminal.
 
