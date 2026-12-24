@@ -23,6 +23,8 @@ Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e 
 
 Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
 
+Ao abrir um arquivo, o texto aparece numa caixa com número de linha e cores.
+
 Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. Com o perfil aberto, tocar num pacote mostra o que ele é e, se faltar, o botão para instalar só ele. No **Backup**, **Ver arquivos** lista o que cada cópia guarda. As pastas abrem e fecham no toque (as que têm mudança já vêm abertas), com o tamanho e as linhas de cada arquivo. O arquivo tocado fica destacado. No que mudou há as abas Mudanças (só o que mudou, com as linhas em volta, o antigo primeiro) e Conteúdo. Em tela larga (tablet) a lista fica à esquerda e o arquivo à direita.
 
 Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir. **Carregar antes** (também desligado) consulta o Status em segundo plano assim que o menu abre; vale na próxima abertura.
@@ -45,7 +47,11 @@ Mudam só as telas do `straw`, não o terminal: Protótipo (padrão), Terminal, 
 
 ## GitHub
 
-Na aba **Fonte**: **Baixar** traz as mudanças, **Salvar** guarda as suas no aparelho e **Enviar** manda ao GitHub. Salvar e Enviar mostram antes o que vai e pedem um segundo toque. Para enviar é preciso estar logado no GitHub, e o que vai para um repositório público qualquer pessoa vê.
+Na aba **Fonte**: **Baixar** traz as mudanças e **Histórico** mostra o que já foi salvo. **Salvar** (guarda no aparelho) e **Enviar** (manda ao GitHub) ficam escondidos até serem ligados em Config, Avançado. Os dois mostram antes o que vai e pedem um segundo toque, e o que vai para um repositório público qualquer pessoa vê.
+
+**Guardar no meu GitHub** (em Mais) guia o login, cria um repositório privado seu e já liga os dois. O `straw update` passa a trazer também as novidades do projeto; se brigarem com as suas mudanças, nada é alterado.
+
+**O que vai para o repositório:** só o que você manda. Opções do menu, `~/Scripts` e `local.sh` ficam no aparelho.
 
 Em tela larga (tablet), Status, Ger. e Fonte mostram a lista à esquerda e, à direita, o item destacado numa caixa com o código em cores.
 
@@ -59,9 +65,15 @@ Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três con
 
 Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de novo.
 
+## Aplicar
+
+O Aplicar do Início e do Status roda dentro do menu. Arquivo mudado no aparelho mostra a diferença e oferece Sobrescrever, Pular, Sobrescrever todos e Cancelar. Script pendente e erro seguem pelo terminal.
+
 ## Emojis
 
 Desligados por padrão. Ligue em **Config > Extras**.
+
+## Uso geral
 
 **Levar mudanças para os dotfiles:** em Ger., **Adicionar arquivo** começa a gerenciar um ajuste do aparelho; em Status, **Guardar no dotfiles** leva a versão do aparelho (modelos `.tmpl` não). Nada é enviado ao GitHub.
 

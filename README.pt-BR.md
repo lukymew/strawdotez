@@ -24,7 +24,9 @@ Shell, pacotes, tema, fonte e atalhos, para celular e tablet. Também funciona n
 - **Personalizável** por perguntas na instalação: idioma, nome, e-mail, perfil, logo e cabeçalho, e mensagem de boas-vindas do Termux.
 - **Scripts e perfis:** rode scripts prontos ou seus e guarde seus perfis de pacotes, tudo pelo menu `straw`, com toque.
 - **Backup e restauração** dos seus dotfiles pelo menu.
-- **GitHub pelo menu:** baixar, salvar, enviar e ver o histórico dos dotfiles.
+- **GitHub pelo menu:** guarde seus dotfiles num repositório privado seu, baixe novidades e veja o histórico. Salvar e Enviar ligam para quem é dono do repositório.
+- **Aplicar sem sair do menu:** em arquivo mudado no aparelho, mostra a diferença e pergunta antes de sobrescrever.
+- **Pronto para tablet:** lista à esquerda e, à direita, o código em cores dentro de uma caixa.
 - **Debian, Ubuntu e Alpine** (proot-distro ou nativo) ganham os mesmos aliases, funções, prompt e zsh.
 - **Sem segredos** no repositório.
 
@@ -106,7 +108,7 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `termux-modo-tablet` | ativa o perfil de tablet |
 | `termux-modo-celular` | ativa o perfil de celular |
 | `crb` | restaura o `bash.bashrc` do Termux se ele for corrompido |
-| `straw` | menu com toque (Go): status, arquivos, loja, sync, config, backup e mais ([guia](docs/MENU.md)) |
+| `straw` | menu com toque (Go): status, arquivos, fonte, loja, config, backup e mais ([guia](docs/MENU.md)) |
 | `straw menu` | o menu de texto anterior (fzf), mantido como plano B |
 | `straw profiles` | perfis de pacotes: do projeto, seus e criar |
 | `straw store` | addons do shell: ligar e desligar, seus e criar |
@@ -115,7 +117,7 @@ Depois ele instala os pacotes, baixa os plugins do zsh e aplica as configuraçõ
 | `straw install` | instala pacotes pelo nome |
 | `straw tools [busca]` | navegador interativo: busca ao vivo, marca várias e instala (Go); com um termo, só lista os resultados |
 | `straw doctor` | diagnostica o ambiente e as listas de pacotes (Go) |
-| `straw update` | baixa e aplica as novidades |
+| `straw update` | baixa e aplica as novidades (as suas e as do projeto) |
 
 `straw tools` e `straw doctor` rodam no binário `straw`, em Go, que o `install.sh` baixa da última release (com conferência de sha256). Se o download falhar, o resto segue funcionando em bash. Para compilar você mesmo:
 
@@ -125,6 +127,12 @@ go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw
 ```
 
 `STRAW_PLAIN=1` desliga os emojis do menu.
+
+## Guardar as suas configurações
+
+No menu, **Mais, Guardar no meu GitHub** faz o login pelo `gh`, cria um repositório **privado** seu e liga **Salvar** e **Enviar** na aba Fonte. As novidades do projeto continuam chegando pelo `straw update`; se brigarem com as suas mudanças, nada é alterado.
+
+Vai para lá só o que você manda: um arquivo mudado com **Guardar no dotfiles** (Status), um novo com **Adicionar arquivo** (Ger.), depois **Salvar** e **Enviar** (Fonte). Opções do menu, seus scripts em `~/Scripts` e o `local.sh` ficam no aparelho.
 
 ## Store, scripts e perfis
 

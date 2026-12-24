@@ -24,7 +24,9 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
 - **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from the `straw` touch menu.
 - **Backup and restore** of your dotfiles from the menu.
-- **GitHub from the menu:** pull, commit, push and see the history of your dotfiles.
+- **GitHub from the menu:** save your dotfiles to a private repository of your own, pull and see the history. Commit and push are turned on for repository owners.
+- **Apply without leaving the menu:** for a file changed on the device, it shows the difference and asks before overwriting.
+- **Tablet ready:** list on the left, colored code in a box on the right.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 
@@ -106,7 +108,7 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw` | touch menu (Go): status, files, store, sync, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
+| `straw` | touch menu (Go): status, files, source, store, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
 | `straw menu` | the previous text menu (fzf), kept as a fallback |
 | `straw profiles` | package profiles: the project's, your own and create |
 | `straw store` | shell addons: turn on and off, your own and create |
@@ -115,7 +117,7 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `straw install` | installs packages by name |
 | `straw tools [search]` | interactive tool browser: live search, mark several, install (Go); with a search term it just lists matches |
 | `straw doctor` | diagnoses the environment and package lists (Go) |
-| `straw update` | pulls and applies the latest changes |
+| `straw update` | pulls and applies the latest changes (yours and the project's) |
 
 `straw tools` and `straw doctor` run in the Go `straw` binary, which `install.sh` downloads from the latest release (sha256 checked). If the download fails, the rest keeps working in bash. To build it yourself:
 
@@ -125,6 +127,12 @@ go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw
 ```
 
 `STRAW_PLAIN=1` turns the menu emojis off.
+
+## Keeping your own settings
+
+In the menu, **More, Save to my GitHub** logs you in with `gh`, creates a **private** repository of your own and turns **Commit** and **Push** on in the Source tab. Project updates keep arriving through `straw update`; if they conflict with your changes, nothing is changed.
+
+Only what you send goes there: a changed file with **Save to dotfiles** (Status), a new one with **Add a file** (Files), then **Commit** and **Push** (Source). Menu options, your scripts in `~/Scripts` and `local.sh` stay on the device.
 
 ## Store, scripts and profiles
 
