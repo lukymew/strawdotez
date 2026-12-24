@@ -5,13 +5,15 @@
 | **Situação** | Implementado |
 | **Módulos** | `internal/ui` |
 | **Fontes principais** | `app_run.go`, `app_update.go`, `app_view.go`, `page.go`, `bkpfiles.go` |
-| **Conferido com** | commit `f4a54b7`, 2026-12-23 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 ## Para que serve
 
 Usar tudo pelo toque, num celular em pé, sem tela cheia e sem som.
 
 ## Como funciona
+
+**Abas** (8): Início, Status, Ger., Scripts, Loja, Config, Backup e Mais. A aba Scripts é o próprio catálogo: Voltar leva ao Início.
 
 1. `loop` desenha com `App.View` e espera tecla ou toque.
 2. Cada tela registra áreas tocáveis (`zone`); `App.tap` decide pelo `id`.
@@ -45,4 +47,4 @@ Em tela baixa (menos de 24 linhas) a dica só aparece para cancelar; a barra de 
 
 ## O que falta
 
-Busca nas listas, modo somente leitura, ligar extras com aviso de "aplicando".
+modo somente leitura, ligar extras com aviso de "aplicando".

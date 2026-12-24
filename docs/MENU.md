@@ -1,66 +1,98 @@
 # Menu `straw`
 
+English: [MENU.en.md](MENU.en.md)
+
 Rode `straw`. Tudo funciona com toque (tocar e deslizar) e com teclado (setas e Enter).
 
 ## Abas
 
+São oito.
+
 | Aba | O que faz |
 |---|---|
-| Início | Atualizar, ver o que muda, aplicar e desfazer |
-| Status | Arquivos diferentes do que o chezmoi guarda; marque com a bolinha e aplique só eles; arquivo mudado no aparelho pergunta antes |
-| Ger. | Arquivos gerenciados, por pasta |
+| Início | Os botões do dia a dia (abaixo) |
+| Status | Arquivos diferentes do que o chezmoi guarda: ver a diferença, marcar e aplicar |
+| Ger. | Arquivos gerenciados, por pasta; ver o conteúdo e adicionar um arquivo seu |
 | Scripts | Os scripts do projeto e os seus: rodar e criar |
 | Loja | Pacotes (busca, áreas, prévia antes de instalar) e perfis de pacotes |
-| Config | Aparência, comportamento e extras do shell |
-| Backup | Cria, restaura e apaga cópias dos dotfiles |
-| Mais | Doctor, atualizar, extras, versão e desinstalar |
+| Config | Aparência, comportamento, emojis, arrastar, opções avançadas e extras do shell |
+| Backup | Criar, ver, restaurar e apagar cópias dos dotfiles; exportar e importar |
+| Mais | Diagnóstico, Atualizar, extras do shell, Como usar, Ajuda e Desinstalar |
+
+## Início
+
+| Botão | O que faz |
+|---|---|
+| Atualizar | Baixa a versão nova do projeto e aplica |
+| Ver o que muda | Só mostra o que seria alterado |
+| Aplicar | Põe os arquivos do projeto na sua HOME |
+| Desfazer | Volta à última cópia de segurança |
+| Pacotes | Abre a Loja |
+| Ajuda | Versão e ajuda |
+| Sair | Fecha o menu |
+
+Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. Eles só mexem nos arquivos gerenciados pelo chezmoi: o `~/.config/strawdotez/local.sh` fica como está.
+
+## Status e Ger.
+
+- Com 8 arquivos ou mais aparece **Buscar arquivo** (ou a tecla `/`): digite parte do nome. No Ger. a busca olha todas as pastas; **Limpar** (ou Esc) volta à lista.
+- Em **Status**, a bolinha marca o arquivo (Espaço no teclado). Com algo marcado, **Prévia** e **Aplicar** aparecem no alto.
+- Arquivo mudado no aparelho não é sobrescrito sem perguntar: **Sobrescrever**, **Pular**, **Sobrescrever todos** ou **Cancelar**, com a diferença na tela.
+- Ao abrir um arquivo mudado no Status, **Guardar no dotfiles** leva a versão do aparelho para a cópia dos dotfiles (modelos `.tmpl` não).
+- Em **Ger.**, **Adicionar arquivo** passa a gerenciar um ajuste seu. A lista oferece arquivos de texto ocultos da HOME e de `~/.config`, e deixa de fora o que parece senha ou chave.
+
+Nada disso é enviado ao GitHub: fica na cópia dos dotfiles deste aparelho.
 
 ## Config
 
-Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes.
+Toque num botão para passar ao próximo valor e em **Aplicar** para gravar. Uma cópia é feita antes. Nos temas e na fonte, as setas **‹** e **›** voltam e avançam.
 
-Nos temas (do Termux e do menu) e na fonte, as setas **‹** e **›** voltam e avançam.
-
-Abrindo o grupo **Arrastar em cada aba** você escolhe o que o dedo faz em cada uma: move a seleção ou só rola a tela. O Backup já vem só rolando; as outras movem a seleção.
-
-Nos **Perfis**, ✔ marca um perfil todo instalado e ◐ um instalado em parte. Com o perfil aberto, tocar num pacote mostra o que ele é e, se faltar, o botão para instalar só ele. No **Backup**, **Ver arquivos** lista o que cada cópia guarda. As pastas abrem e fecham no toque (as que têm mudança já vêm abertas), com o tamanho e as linhas de cada arquivo. O arquivo tocado fica destacado. No que mudou há as abas Mudanças (só o que mudou, com as linhas em volta, o antigo primeiro) e Conteúdo. Em tela larga (tablet) a lista fica à esquerda e o arquivo à direita.
-
-Em **Opções avançadas**, **Indicadores** (desligado por padrão) mostra no rodapé a RAM do menu e o tempo que a aba levou para abrir. **Carregar antes** (também desligado) consulta o Status em segundo plano assim que o menu abre; vale na próxima abertura.
-
-- **Aparência:** shell, tema do Termux, fonte, logo (com editor para o logo próprio), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
+- **Aparência:** shell, tema do Termux, fonte, logo (com editor para o seu), prompt, idioma, perfil (celular ou tablet), tema do menu e jeito de mostrar a Loja.
 - **Comportamento:** banner, boas-vindas do Termux e teclado ao abrir (vale quando o Termux for fechado e aberto de novo).
-- **Extras:** emojis, nome e e-mail, e os addons do shell.
+- **Extras:** emojis (desligados por padrão).
+- **Arrastar em cada aba:** o dedo move a seleção ou só rola. O Backup já vem só rolando.
+- **Opções avançadas:** **Indicadores** mostra no rodapé a RAM e o tempo de abertura da aba; **Carregar antes** consulta o Status em segundo plano (vale na próxima abertura). Os dois vêm desligados.
+- **Extras do shell:** ligar e desligar grupos de funções.
 
 O tema do menu, a Loja e os emojis valem na hora. No Debian, Ubuntu e Alpine aparecem só as opções que fazem sentido lá.
 
-### Temas do menu
+Nome e e-mail do git, e as outras opções, também mudam no terminal com `straw config`.
 
-Mudam só as telas do `straw`, não o terminal: Protótipo (padrão), Terminal, Argonaut, Dracula, Gruvbox (escuro e claro), Nord, Solarized (escuro e claro), Tomorrow Night, Material, Zenburn, Ubuntu e Matrix.
+**Temas do menu** (não mudam o terminal): Protótipo (padrão), Terminal, Argonaut, Dracula, Gruvbox (escuro e claro), Nord, Solarized (escuro e claro), Tomorrow Night, Material, Zenburn, Ubuntu e Matrix.
 
-### Loja
+**Logos:** tocar em **Logo** abre a lista com a prévia. **Novo logo** abre o editor; salvar vazio apaga. A escolha vale depois de **Aplicar**.
 
-- **Lista** (padrão): sem caixas, com a descrição de cada pacote.
-- **Lista curta:** a descrição só no pacote destacado.
-- **Caixas:** uma caixa por pacote.
+## Loja
 
-Em tela larga (tablet), Status e Ger. mostram a lista à esquerda e, à direita, o item destacado numa caixa com o código em cores.
+- **Pacotes:** busca, áreas, marcar vários e **Prévia** antes de instalar. Três jeitos de mostrar: lista (padrão), lista curta e caixas.
+- **Perfis:** ✔ marca um perfil todo instalado e ◐ um instalado em parte. Com o perfil aberto, tocar num pacote mostra o que ele é e permite instalar só ele.
 
 ## Backup
 
-Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados. As 10 mais novas ficam guardadas. Restaurar e Limpar pedem um segundo toque.
+Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados e das escolhas; as 10 mais novas ficam, no próprio aparelho. **Ver arquivos** mostra o que cada cópia guarda, com as abas Mudanças e Conteúdo. Restaurar e Limpar pedem um segundo toque.
+
+O backup não leva arquivos que o chezmoi não gerencia, como o `local.sh`, os seus addons e os seus scripts. Ao trocar de aparelho, copie-os à parte.
+
+### Levar para outro aparelho
+
+No fim da aba Backup:
+
+1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
+2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**.
+
+O arquivo tem seus dotfiles, inclusive nome e e-mail do git: apague-o de Downloads depois. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
+
+## Tela larga
+
+No tablet, Status, Ger. e Backup mostram a lista à esquerda e, à direita, o arquivo destacado, com o código em cores.
 
 ## Desinstalar
 
-Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Sai o comando `straw` e o menu; as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar o strawdotez não são recuperados.
+Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Saem o comando `straw` e o menu; as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar não são recuperados.
 
 Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de novo.
 
-## Emojis
+## Ajuda na tela
 
-Desligados por padrão. Ligue em **Config > Extras**.
-
-**Levar mudanças para os dotfiles:** em Ger., **Adicionar arquivo** começa a gerenciar um ajuste do aparelho; em Status, **Guardar no dotfiles** leva a versão do aparelho (modelos `.tmpl` não). Nada é enviado ao GitHub.
-
-A linha acima do rodapé diz o que o toque faz (em tela com 24 linhas ou mais); esperando confirmação, vira **Cancelar**. Na primeira abertura há uma apresentação de 3 telas, pulável; ela volta em Mais → Como usar.
-
-**Logos:** em Config, tocar em **Logo** abre a lista com a prévia. **Novo logo** abre o seu editor (cole o desenho e salve); salvar vazio apaga. A escolha vale depois de **Aplicar**.
+A linha acima do rodapé diz o que o toque faz (em tela com 24 linhas ou mais); esperando confirmação, vira **Cancelar**. A apresentação de 3 telas aparece na primeira abertura e volta em Mais → Como usar.

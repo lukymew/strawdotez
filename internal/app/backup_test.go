@@ -1,8 +1,11 @@
 package app
 
 import (
+	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -90,5 +93,62 @@ func TestRemoveSoApagaDaLista(t *testing.T) {
 	}
 	if list, _ = b.List(); len(list) != 0 {
 		t.Fatal("continua na lista")
+	}
+}
+
+func TestExportarEImportar(t *testing.T) {
+	a, _, _ := setup(t)
+	if _, err := a.Create(); err != nil {
+		t.Fatal(err)
+	}
+	list, _ := a.List()
+	downloads := filepath.Join(a.Home, "storage", "downloads")
+	os.MkdirAll(downloads, 0o755)
+	to, err := a.Export(list[0].ID)
+	if err != nil || !strings.HasPrefix(to, "~/storage/downloads/strawdotez-backup-") {
+		t.Fatal(to, err)
+	}
+	if _, err := a.Import(); !errors.Is(err, ErrImported) {
+		t.Fatal("a mesma cópia não entra duas vezes:", err)
+	}
+
+	// outro aparelho: só recebe o arquivo
+	b, put, get := setup(t)
+	if _, err := b.Import(); !errors.Is(err, ErrNoExport) {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(filepath.Join(downloads, filepath.Base(to)))
+	put(filepath.Base(to), string(data))
+	put(".bashrc", "do tablet")
+	if _, err := b.Import(); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := b.List()
+	if len(got) != 1 || get(".bashrc") != "do tablet" {
+		t.Fatal("importar só acrescenta à lista", got)
+	}
+	if err := b.Restore(got[0].ID); err != nil || get(".bashrc") != "um" {
+		t.Fatal(err, get(".bashrc"))
+	}
+}
+
+// Um arquivo recebido não pode escrever através de um atalho que ele mesmo cria.
+func TestImportarRecusaArmadilhas(t *testing.T) {
+	for _, entries := range [][]entry{
+		{{name: "x", link: "/tmp"}, {name: "x/fora", mode: 0o600, data: []byte("a")}},
+		{{name: "../fora", mode: 0o600, data: []byte("a")}},
+	} {
+		b, _, _ := setup(t)
+		var buf bytes.Buffer
+		if err := write(&buf, entries); err != nil {
+			t.Fatal(err)
+		}
+		os.WriteFile(filepath.Join(b.Home, exportPrefix+"x"+suffix), buf.Bytes(), 0o600)
+		if _, err := b.Import(); err == nil {
+			t.Fatal("deveria recusar", entries[0].name)
+		}
+		if list, _ := b.List(); len(list) != 0 {
+			t.Fatal("nada deveria entrar na lista")
+		}
 	}
 }

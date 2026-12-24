@@ -53,6 +53,5 @@ Antes de dar `git push`, confira o que a mudança toca.
 
 ## Fechou uma fase ou lançou versão
 - [ ] CHANGELOG com data e número
-- [ ] Tag: `git tag -a vX.Y.Z -m "..."` e `git push origin vX.Y.Z`
-- [ ] `gh release create vX.Y.Z --notes-file CHANGELOG.md` (o workflow Release anexa o `straw` e o `SHA256SUMS`; confira em `gh release view vX.Y.Z`)
-- [ ] CLAUDE.md: atualizar "Estado atual"
+- [ ] O dono publica: `gh release create vX.Y.Z --target main --title vX.Y.Z --notes "..."` (cria a tag; o workflow anexa os binários; confira em `gh release view vX.Y.Z`)
+- [ ] CLAUDE.md e GUIA-IA: atualizar o estado atual

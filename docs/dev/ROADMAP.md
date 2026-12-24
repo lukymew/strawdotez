@@ -45,7 +45,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [ ] Configuração do tmux
 - [ ] Configuração do neovim
 - [ ] Configuração do lazygit e extras do git (aliases, ignore global)
-- [x] Ajuda para chaves SSH (gerar e cadastrar no GitHub)
+- [ ] ~~Ajuda para chaves SSH no menu~~ (removida em 2026-12-24, junto com as ferramentas do GitHub)
 - [ ] Integração com Termux:API (bateria, notificações, área de transferência)
 - [ ] Scripts de inicialização com Termux:Boot e atalhos com Termux:Widget
 - [ ] Configuração do Termux:Styling

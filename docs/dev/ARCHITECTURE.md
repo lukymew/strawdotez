@@ -1,83 +1,73 @@
 # Arquitetura
 
-Como o strawdotez está organizado. O `straw` está passando do bash para o Go; cada passo só entra com os testes verdes.
+English: [ARCHITECTURE.en.md](ARCHITECTURE.en.md)
+
+Como o strawdotez está organizado. O que cada arquivo faz está no [mapa do código](CODIGO.md).
+
+## Visão geral
+
+```text
+                 GitHub (repositório e releases)
+                    |                     |
+          install.sh / straw update   binário straw
+                    v                     |
+   chezmoi: templates + .chezmoidata      |
+      |                  |                |
+      v                  v                v
+ ~/.bashrc, ~/.zshrc,  straw.json  ->  straw em Go (menu)
+ ~/.termux/            messages.sh ->  straw em bash (plano B)
+```
+
+São três partes:
+
+1. **A configuração do shell:** templates que o chezmoi transforma nos arquivos da HOME.
+2. **O `straw` em Go:** o menu e os comandos `doctor` e `tools`.
+3. **O `straw` em bash:** instala, atualiza, roda scripts, perfis e addons, e faz o trabalho quando não há binário.
 
 ## Princípios
 
-1. **O chezmoi manda nos nomes da raiz.** Arquivos como `dot_*`, `private_dot_*`, `.chezmoiscripts/`, `.chezmoidata/`, `.chezmoitemplates/` e `.chezmoiexternal.toml.tmpl` precisam ficar onde estão.
-2. **O que não é do chezmoi organizamos como quisermos.** Código em Go, scripts do desenvolvedor, testes e documentação.
-3. **Instalação fica em bash para sempre.** `install.sh` e os scripts do chezmoi rodam antes de qualquer coisa estar instalada.
-4. **O `straw` vira um binário único em Go.** O bash fica congelado como plano B: só correção de bug, sem recurso novo.
-5. **Quem usa não precisa saber de chezmoi.** O `straw` é a porta de entrada.
+1. **O chezmoi manda nos nomes da raiz.** `dot_*`, `private_dot_*`, `.chezmoiscripts/`, `.chezmoidata/`, `.chezmoitemplates/` e `.chezmoiexternal.toml.tmpl` ficam onde estão.
+2. **Instalação em bash.** `install.sh` e os scripts do chezmoi rodam antes de haver qualquer coisa instalada.
+3. **Recurso novo só em Go.** O bash recebe correção de bug.
+4. **Quem usa não precisa saber de chezmoi.** O `straw` é a porta de entrada.
+5. **O menu não envia nada ao GitHub.** Ele só baixa versões novas.
 
-## Estrutura
+## Camadas do menu
 
-| Parte | Onde fica | Linguagem |
-|-------|-----------|-----------|
-| Instalador | `install.sh` | bash |
-| Configuração do chezmoi | `.chezmoi*`, `dot_*`, `private_dot_*` | templates e bash |
-| Menu `straw` | `cmd/straw`, `internal/ui`, `internal/app`, `internal/cli` | Go |
-| `straw doctor` e `straw tools` | `cmd/straw`, `internal/{cli,doctor,tools,pm,data}` | Go |
-| Plano B e o que ainda não foi portado | `dot_local/bin/executable_straw` | bash |
-| Scripts para quem usa | `dot_local/share/strawdotez/scripts/` | bash |
-| Ferramentas de desenvolvimento | `scripts/` | bash e Python |
-| Testes | `tests/*.bats` e `*_test.go` | bats e Go |
-| Documentação | `docs/` (índice em `docs/README.md`) | Markdown |
-| CI e release | `.github/workflows/` | YAML |
+```text
+cmd/straw        monta as dependências e executa o que a tela pede
+    |
+internal/ui      desenha e interpreta toque e tecla
+    |  (interfaces: Backups, Repo, Settings, Catalog, Uninstaller)
+internal/app     lê e grava no aparelho, chama o chezmoi
+    |
+internal/proc    único lugar que roda programas
+```
 
-### Camadas
+- A tela não roda comando nem grava arquivo; por isso os testes usam versões falsas.
+- Toda mudança passa por um backup antes e, na tela, por um segundo toque.
+- A interface não reimplementa o chezmoi: chama `diff`, `apply` e `update`.
+- Sem dependências externas em Go.
+- A tela só redesenha o que mudou, sem loop.
 
-`ui` chama `app`, e só `app` mexe no sistema. A tela nunca roda um comando nem escreve um arquivo direto; `cmd/straw` liga as duas.
+## Como um toque vira ação
 
-Regras:
+1. Ao desenhar, cada tela registra áreas tocáveis (`zone`).
+2. O toque chega como tecla (`keys.go`), e `App.Update` decide pelo `id` da área.
+3. `Update` devolve uma `Action`; o laço (`app_run.go`) executa, mostrando o terminal só quando é preciso.
 
-- **Uma porta para escrever.** Toda mudança passa por uma função de `app`, depois de um backup. A confirmação é pedida na tela. O modo somente leitura ainda não existe.
-- **A interface não reimplementa o chezmoi.** Ela chama `diff`, `apply` e `update`.
-- **Programas rodam só pelo `proc`,** que evita o `faccessat2`, bloqueado em alguns Androids.
-- **Sem dependências externas.**
-- **Testes com um sistema falso,** sem tocar no aparelho.
-- **Sem loop de atualização:** redesenhar só quando algo muda.
+## Dados
 
-Em `internal/ui` há um arquivo por aba, e o estado, o toque e o desenho ficam em `app.go`, `app_update.go` e `app_view.go`.
+A fonte é `.chezmoidata/`. O chezmoi gera o `straw.json` (para o Go) e os `.tsv` e `messages.sh` (para o bash). Não usamos `go:embed`, porque os dados são YAML e a biblioteca padrão não lê YAML.
 
-### Dados do `straw`
+O menu lê os dados **instalados**: texto novo só aparece depois de `chezmoi update`. Binário e dados precisam ser da mesma versão, e o `straw update` traz os dois.
 
-A fonte é única: `.chezmoidata/`. O chezmoi gera o `straw.json`, e o Go lê esse arquivo. Não usamos `go:embed` para os YAML, porque a biblioteca padrão do Go não lê YAML.
+## Publicação
 
-O `straw.json` leva um número de versão do formato. Se o binário encontrar uma versão que não entende, avisa e pede para atualizar, em vez de ler errado.
-
-### O fallback em bash
-
-`dot_local/bin/executable_straw` continua existindo, com esta regra:
-
-1. se o binário `straw` em Go existir, o script chama o binário;
-2. se não existir (download falhou, sistema sem binário), o bash faz o trabalho;
-3. o bash não ganha recurso novo. Recurso novo entra só em Go.
-
-### Interface (UI)
-
-- Uma coluna só, itens grandes, fáceis de tocar.
-- Telas e fases em `docs/dev/ROADMAP-interface.md`. Os addons aparecem como "Extras do shell", dentro de Config.
-- Toque e teclado. Um painel em tela estreita, dois em tela larga.
-- O botão de voltar fica sempre no mesmo lugar.
-- Prévia antes de aplicar: tema e fonte no `config`, e "o que vai mudar" (`chezmoi diff`) em linguagem simples.
-- Cores e ícones seguem o tema escolhido; emojis desligados por padrão, com opção de ligar.
+O dono cria a release com `gh release create`; o workflow anexa `straw-linux-amd64`, `straw-linux-arm64`, `install.sh` e `SHA256SUMS`, com atestado de origem. O `straw update` baixa o binário da última release e confere o sha256.
 
 ## O que falta migrar
 
-- `update` como subcomando do binário `straw`;
-- Perfis, Scripts e addons ainda rodam pelo bash;
-- com o binário único, o bash deixa de ser requisito no Alpine.
-
-## O que não muda
-
-- `install.sh` e os scripts do chezmoi continuam em bash.
-- Segredos nunca entram no repositório.
-- `allow-external-apps` continua `false`.
-- Releases com sha256 e atestação de proveniência.
-
-## Decisões (2026-11-30)
-
-- **Documentação em `docs/`** (revisto em 2026-12-22): o que é para quem usa fica em `docs/`, o que é para quem desenvolve em `docs/dev/`.
-- **Dados lidos do `straw.json`** (revisto em 2026-12-22): substitui a ideia de embutir os dados com `go:embed`. A origem continua sendo `.chezmoidata/`.
-- **Nome do binário: `straw`.** O binário fica em `~/.local/share/strawdotez/bin/straw`, e o script bash (também `straw`) chama esse caminho.
+- `update` como subcomando do binário.
+- Scripts, perfis e addons ainda são executados pelo bash.
+- Com o binário único, o bash deixa de ser requisito no Alpine.

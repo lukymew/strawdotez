@@ -9,6 +9,7 @@ import (
 )
 
 type fakeBkp struct {
+	exported string
 	list     []app.Backup
 	restored string
 	removed  string
@@ -213,5 +214,42 @@ func TestPastasEPrevia(t *testing.T) {
 				t.Fatal("sobre a prévia o dedo não muda o destaque")
 			}
 		}
+	}
+}
+
+func (f *fakeBkp) Export(id string) (string, error) {
+	f.exported = id
+	return "~/storage/downloads/x.tar.gz", nil
+}
+func (f *fakeBkp) Import() (string, error)     { return "", app.ErrNoExport }
+func (*treeBkp) Export(string) (string, error) { return "", nil }
+func (*treeBkp) Import() (string, error)       { return "", nil }
+
+// Exportar pede o segundo toque; Importar, sem arquivo, explica.
+func TestExportarPedeConfirmacao(t *testing.T) {
+	f := &fakeBkp{}
+	f.Create()
+	a := newApp(46, 60)
+	a.Backups = f
+	a.show(tabIndex("backup"))
+	a.View()
+	export := a.bkp.last() - 1
+	a.chooseBackup(export)
+	if f.exported != "" {
+		t.Fatal("o 1º toque só pergunta")
+	}
+	a.chooseBackup(export)
+	if f.exported == "" || !strings.Contains(a.bkp.msg, "x.tar.gz") && a.bkp.msg != "bkp_exported" {
+		t.Fatal(f.exported, a.bkp.msg)
+	}
+	a.chooseBackup(a.bkp.last())
+	if !strings.Contains(a.bkp.msg, "bkp_import_none") && a.bkp.msg == "" {
+		t.Fatal(a.bkp.msg)
+	}
+	for range 20 {
+		a.Update(Key{Kind: KDown})
+	}
+	if a.bkp.cursor != a.bkp.last() {
+		t.Fatal("o destaque vai até Importar e para", a.bkp.cursor)
 	}
 }

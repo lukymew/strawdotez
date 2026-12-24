@@ -75,7 +75,7 @@ func screen(fd int, m *Model, d *data.Data, th Theme) (Action, error) {
 		},
 		func() string { return View(m, d, th) },
 		m.Update,
-		keyboardPause(m, time.Now),
+		keyboardPause(&m.Keyboard, time.Now),
 		th.screenColor)
 }
 
@@ -85,16 +85,16 @@ type OpenFunc func(item string) error
 
 // keyboardPause desliga o toque por um instante depois do toque na busca, o bastante
 // para o Android abrir o teclado, e religa sozinho.
-func keyboardPause(m *Model, now func() time.Time) func() bool {
+func keyboardPause(wanted *bool, now func() time.Time) func() bool {
 	var since time.Time
 	return func() bool {
-		if m.Keyboard && since.IsZero() {
+		if *wanted && since.IsZero() {
 			since = now()
 		}
-		if m.Keyboard && now().Sub(since) < time.Second {
+		if *wanted && now().Sub(since) < time.Second {
 			return false
 		}
-		m.Keyboard, since = false, time.Time{}
+		*wanted, since = false, time.Time{}
 		return true
 	}
 }

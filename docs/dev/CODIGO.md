@@ -12,7 +12,7 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 |---|---|
 | `ActOpen` | `main.open` roda o que está em `App.Open` (diff, apply, update, doctor...) |
 | `ActApply` | `app.Config.Apply(App.Changes)` |
-| `ActRun` | `Exec(App.Run)`: clonar, aplicar arquivos, instalar pacotes ou chamar o bash |
+| `ActRun` | `Exec(App.Run)`: aplicar arquivos, instalar pacotes ou chamar o bash |
 | `ActInstall` | instala os pacotes marcados na Loja |
 | `ActUninstall` | remove o programa e sai |
 | `ActQuit`, `ActExit` | fecha o menu |
@@ -32,9 +32,11 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 - `backup.go`: `tar.gz` dos arquivos gerenciados e do `chezmoi.toml`. Não repete cópia igual à última; guarda `Keep` (10). `Restore` salva o estado atual antes e não apaga arquivos criados depois.
 - `chezmoi.go`: leitura para Status e Ger. Não grava nada.
 - `catalog.go`: addons, perfis e scripts; quem executa é o bash.
+- `export.go`: exportar e importar uma cópia (um arquivo em Downloads), com conferência antes de aceitar.
 - `add.go`: adicionar um arquivo e guardar a mudança no dotfiles.
 - `diff.go`: lê um arquivo de um backup, compara e põe as linhas em volta.
 - `logos.go`: os logos próprios e o editor.
+- `localtime.go`: o fuso certo no Android (pergunta ao `date`).
 - `uninstall.go`: backup em `~/straw-backup` e remoção de `programFiles`.
 
 ## `internal/ui` (só desenha e interpreta)
@@ -42,6 +44,8 @@ Como cada parte funciona, por assunto: [especificações](spec/README.md).
 Base:
 
 - `app.go`: estado (`App`), tamanho, troca de aba, detecção do teclado aberto.
+- `cache.go`: o que a tela lê do disco, uma vez por aba.
+- `highlight.go`: as cores do código.
 - `app_run.go`: liga o menu ao programa e trata cada ação.
 - `app_update.go`: teclas, toques e o botão Voltar.
 - `app_view.go`: monta abas, título, conteúdo e rodapé.
@@ -57,18 +61,22 @@ Base:
 Telas:
 
 - `home.go`: Início. Também o `HomeItems` do menu numerado.
+- `profiles.go`: os perfis dentro da Loja.
+- `swipe.go`: o que o dedo faz em cada aba.
 - `conflict.go`: aplicar pelo menu e a pergunta de sobrescrever.
 - `codebox.go`: a caixa onde o código aparece, com número e cores.
 - `filestap.go`: o que cada toque nas listas faz, e a leitura (uma vez) do arquivo tocado.
+- `search.go`: a busca por nome no Status e no Ger.
 - `files.go`, `detail.go`: Status (com a marcação para aplicar), Ger. e o conteúdo de um arquivo.
 - `filesplit.go`: lista e arquivo lado a lado em tela larga.
-- `store.go`: Loja. `model.go`: lista de pacotes (busca, marcas, instalação).
+- `store.go`: Loja (pacotes e a entrada dos perfis). `model.go`: lista de pacotes (busca, marcas, instalação).
 - `more.go`: Mais. A aba Scripts é o catálogo (`catalog.go`) como aba.
 - `config.go`, `preview.go`: Config e prévia de cores.
+- `transfer.go`: Exportar e Importar, no fim da aba Backup.
 - `backup.go`: Backup. `bkpfiles.go`: a lista de arquivos de uma cópia (pastas, destaque, prévia em tela larga). `diff.go`: o arquivo aberto.
 - `hint.go`: linha de dica e Cancelar. `keep.go`: adicionar e guardar. `tour.go`: apresentação. `logos.go`: lista de logos. `prefetch.go`: Status em segundo plano.
 - `uninstall.go`: desinstalar (os botões trocam de lugar na segunda confirmação).
-- `catalog.go`, `list.go`: perfis, scripts e addons.
+- `catalog.go`, `list.go`: a aba Scripts, os extras do shell e a base dos perfis.
 
 ## Outros pacotes
 
@@ -78,8 +86,46 @@ Telas:
 | `data` | lê o `straw.json` e detecta o ambiente |
 | `doctor` | checagens do ambiente e dos pacotes |
 | `pm` | instalar, listar e buscar pacotes (valida o nome antes) |
-| `proc` | roda programas sem usar `faccessat2` |
+| `proc` | roda programas sem usar `faccessat2`; `memory.go` mede a RAM |
 | `tools` | catálogo de pacotes, filtro e lista em texto |
+
+## Raiz do repositório
+
+| Arquivo | O que faz |
+|---|---|
+| `install.sh` | instalação em uma linha: instala git e chezmoi, aplica e baixa o binário |
+| `go.mod` | módulo Go, sem dependências |
+| `README.md`, `README.pt-BR.md` | apresentação, em inglês e português |
+| `CHANGELOG.md` | o que mudou em cada versão |
+| `CLAUDE.md`, `AGENTS.md` | regras para assistentes de IA |
+| `LICENSE`, `.gitignore` | licença e o que não entra no git |
+| `.githooks/pre-commit` | bloqueia commit com cara de segredo |
+| `.github/` | CI, release e modelos de issue e de pull request |
+
+## Arquivos que vão para a HOME
+
+| Arquivo | Vira |
+|---|---|
+| `dot_bashrc.tmpl`, `dot_zshrc.tmpl` | `~/.bashrc` e `~/.zshrc` |
+| `private_dot_termux/` | `~/.termux/`: propriedades (celular e tablet), cores e fonte |
+| `private_dot_gitconfig` | `~/.gitconfig` |
+| `create_private_dot_gitconfig-local.tmpl` | `~/.gitconfig-local` (nome e e-mail; só é criado) |
+| `empty_dot_hushlogin` | desliga as boas-vindas do Termux |
+
+## Peças do shell (`.chezmoitemplates/`)
+
+| Peça | O que tem |
+|---|---|
+| `env_common` | variáveis de ambiente |
+| `aliases_common`, `aliases_termux` | atalhos |
+| `functions_termux`, `functions_utils_termux`, `functions_net_termux`, `functions_ai_termux` | funções por assunto |
+| `shell_common_termux` | junta funções e atalhos |
+| `shell_tools_termux` | fzf e zoxide |
+| `addons_user` | carrega os seus addons e o `local.sh` |
+| `bashrc_termux`, `bashrc_linux` | o que é só do bash |
+| `bash.bashrc_termux`, `cnf_body_termux` | cabeçalho do bash e aviso de comando ausente |
+| `zsh_opts_termux`, `zsh_compat_termux`, `zsh_prompt_termux`, `zsh_plugins_termux`, `zsh_logo_termux` | o que é só do zsh |
+| `t` | traduz uma mensagem |
 
 ## chezmoi
 
@@ -97,6 +143,8 @@ Telas:
 ## Testes, scripts e release
 
 - `*_test.go`: telas testadas sem terminal, com dependências falsas.
-- `tests/*.bats`: templates, instalador e `straw` em bash.
+- `tests/*.bats`, um por assunto: `config`, `functions`, `install`, `logo`, `profiles`, `properties`, `scripts`, `store`, `straw`, `targets` e `update`.
+- `scripts/simular.sh` (com `simular-menu.py`): instala numa pasta temporária e usa o menu.
+- `scripts/setup-dev.sh`: prepara o clone de desenvolvimento. `check-fonts.py`: confere fontes e temas.
 - `scripts/testar.sh`: formatação, vet, testes e medidas. `ci-check.sh`: renderiza os templates. `check-i18n.py`: pt e en iguais. `bench.sh`: abertura do shell.
 - `.github/workflows/release.yml`: ao publicar uma release, anexa `straw`, `install.sh` e `SHA256SUMS`, com atestado de origem.

@@ -5,7 +5,6 @@ import (
 	"archive/tar"
 	"bytes"
 	"compress/gzip"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -176,12 +175,7 @@ func (b *Backups) create() (bool, error) {
 	if len(entries) == 0 {
 		return false, errors.New("nenhum arquivo para copiar")
 	}
-	h := sha256.New()
-	for _, e := range entries {
-		fmt.Fprintf(h, "%q %q %o %d\n", e.name, e.link, e.mode, len(e.data))
-		h.Write(e.data)
-	}
-	sum := fmt.Sprintf("%x", h.Sum(nil))[:12]
+	sum := checksum(entries)
 	old, err := b.List()
 	if err != nil {
 		return false, err
@@ -189,24 +183,29 @@ func (b *Backups) create() (bool, error) {
 	if len(old) > 0 && old[0].sum == sum {
 		return false, nil
 	}
+	return true, b.store(entries, sum)
+}
+
+// store grava a cópia na pasta de backups.
+func (b *Backups) store(entries []entry, sum string) error {
 	// 0700/0600: os dotfiles podem ter dados pessoais
 	if err := os.MkdirAll(b.Dir, 0o700); err != nil {
-		return false, err
+		return err
 	}
 	tmp, err := os.CreateTemp(b.Dir, "tmp-*")
 	if err != nil {
-		return false, err
+		return err
 	}
 	defer os.Remove(tmp.Name())
 	if err := write(tmp, entries); err != nil {
 		tmp.Close()
-		return false, err
+		return err
 	}
 	if err := tmp.Close(); err != nil {
-		return false, err
+		return err
 	}
 	name := fmt.Sprintf("%s_%d_%s%s", b.Now().Format(stamp), len(entries), sum, suffix)
-	return true, os.Rename(tmp.Name(), filepath.Join(b.Dir, name))
+	return os.Rename(tmp.Name(), filepath.Join(b.Dir, name))
 }
 
 func write(w io.Writer, entries []entry) error {
@@ -247,7 +246,12 @@ func (b *Backups) load(id string) ([]entry, error) {
 		return nil, err
 	}
 	defer f.Close()
-	gz, err := gzip.NewReader(f)
+	return decode(f)
+}
+
+// decode lê o conteúdo de uma cópia e recusa caminhos fora da HOME.
+func decode(r io.Reader) ([]entry, error) {
+	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return nil, err
 	}

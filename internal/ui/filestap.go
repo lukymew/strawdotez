@@ -32,9 +32,17 @@ func (a *App) filesTap(id string) Action {
 		a.closeAsk()
 	}
 	switch kind {
+	case "search":
+		a.startSearch()
+		f.keyboard = true
+	case "unsearch":
+		a.clearSearch()
 	case "dir":
 		f.folder, f.cursor, a.scroll = arg, 0, 0
 	case "file", "new":
+		if !a.splitFiles() {
+			f.typing = false
+		}
 		a.openRow(kind, arg)
 		f.followed = id
 	case "pick":

@@ -197,6 +197,13 @@ func (a *App) Update(k Key) Action {
 		}
 	}
 	a.free = false
+	if a.typeSearch(k) {
+		return ActNone
+	}
+	if isFiles(a.ID()) && a.sub == "" && a.files.open == "" && k.Kind == KRune && k.R == '/' && a.searchable() {
+		a.startSearch()
+		return ActNone
+	}
 	if a.compactStore() {
 		return a.compactKey(k)
 	}

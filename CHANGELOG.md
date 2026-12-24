@@ -5,6 +5,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- Search by name in the Status and Files lists.
+- Export and Import on the Backup tab, to move a backup to another device as a single file, without GitHub.
+
+### Changed
+- Documentation updated to match the current menu, with the architecture and a file-by-file map.
+
+## [1.11.5] - 2026-12-24
+
 ### Changed
 - The Source tab gave its place to Scripts, which left the More tab.
 

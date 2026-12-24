@@ -21,10 +21,9 @@ Shell, packages, theme, font and shortcuts, for phone and tablet. Also works on 
 - **Fast:** bash opens in about 15ms and zsh in about 30ms (measured on a phone).
 - **bash and zsh** share the same aliases and functions, written once.
 - **Screen profiles** for phone and tablet, switched with a command.
-- **Customizable** through install questions: language, name, email, profile, logo and header, and the Termux welcome message.
+- **Customizable** through install questions: language, name, email, profile, shell, logo and header, and the Termux welcome message.
 - **Scripts and profiles:** run ready-made or your own scripts and keep your own package profiles, all from the `straw` touch menu.
 - **Backup and restore** of your dotfiles from the menu.
-- **GitHub from the menu:** pull, commit, push and see the history of your dotfiles.
 - **Debian and Ubuntu** (proot-distro or native) get the same aliases, functions, prompt and zsh.
 - **No secrets** in the repository.
 
@@ -83,6 +82,7 @@ It asks a few questions (Enter accepts each default):
 | Name for git | becomes git's `user.name` (optional) |
 | Email for git | becomes git's `user.email` (optional) |
 | Termux profile | `cell` (phone) or `tablet` |
+| Shell | `bash` or `zsh` as the default shell |
 | Logo and header | shows the logo when the terminal opens, or not |
 | Termux welcome message | turns off the default message (`.hushlogin`) |
 
@@ -97,6 +97,23 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 - **Handy functions:** `extract`, `genpasswd`, `his`, `xtop`, `mkcd`, network and file utilities.
 - **Termux:** extra keys, colors, font and two interface profiles.
 
+## The menu
+
+`straw` opens a touch menu with eight tabs:
+
+| Tab | What for |
+|---|---|
+| Home | update, see what changes, apply and undo |
+| Status | review and apply only what you mark |
+| Files | managed files, and adding one of yours |
+| Scripts | run and create scripts |
+| Store | packages and package profiles |
+| Config | shell, theme, font, prompt, language and extras |
+| Backup | create, inspect and restore copies |
+| More | diagnosis, help and uninstall |
+
+The menu never sends anything to GitHub. See the [menu guide](docs/MENU.en.md) and the [architecture](docs/dev/ARCHITECTURE.en.md).
+
 ## Day to day
 
 | Command | What it does |
@@ -106,7 +123,7 @@ Then it installs the packages, downloads the zsh plugins and applies the setting
 | `termux-modo-tablet` | enables the tablet profile |
 | `termux-modo-celular` | enables the phone profile |
 | `crb` | restores Termux's `bash.bashrc` if it gets corrupted |
-| `straw` | touch menu (Go): status, files, store, sync, config, backup and more ([guide, in Portuguese](docs/MENU.md)) |
+| `straw` | touch menu (Go): home, status, files, scripts, store, config, backup and more ([guide](docs/MENU.en.md)) |
 | `straw menu` | the previous text menu (fzf), kept as a fallback |
 | `straw profiles` | package profiles: the project's, your own and create |
 | `straw store` | shell addons: turn on and off, your own and create |
@@ -126,13 +143,13 @@ go build -o ~/.local/share/strawdotez/bin/straw ./cmd/straw
 
 `STRAW_PLAIN=1` turns the menu emojis off.
 
-## Store, scripts and profiles
+## Shell extras, scripts and profiles
 
-All three have the same three parts: the project's own, **yours**, and **create**.
+All three have the same three parts: the project's own, **yours**, and **create**. In the menu, shell extras are in Config and profiles are in the Store tab, which also installs packages.
 
 | | Project | Yours | Create |
 |---|---|---|---|
-| **Store** (`straw store`) | addons `utils`, `net` and `ai` (shell functions) | `~/.config/strawdotez/addons/NAME.sh`, loaded by bash and zsh | `straw store new NAME` |
+| **Shell extras** (`straw store`) | addons `utils`, `net` and `ai` (shell functions) | `~/.config/strawdotez/addons/NAME.sh`, loaded by bash and zsh | `straw store new NAME` |
 | **Scripts** (`straw scripts`) | `sysinfo`, `ports`, `cleanup`, `backup-config` | files in `~/Scripts` (`.sh`, `.py` or executable) | `straw scripts new NAME` |
 | **Profiles** (`straw profiles`) | minimal, standard, developer and more | `~/.config/strawdotez/profiles/NAME.txt`: one package per line, `@module` includes a project module | `straw profiles new NAME` |
 

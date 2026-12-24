@@ -4,7 +4,7 @@
 |---|---|
 | **Situação** | Implementado |
 | **Módulos** | `internal/ui`, `internal/app` |
-| **Conferido com** | versão 1.11.3 e o que está em Unreleased, 2026-12-24 |
+| **Conferido com** | versão 1.11.5, 2026-12-24 |
 
 Para cada recurso: o que se vê, onde está o código, como funciona e o que conferir ao mexer.
 
@@ -21,6 +21,20 @@ Status e Ger., com 80 colunas ou mais.
 - A caixa está em `codebox.go` e vale também no celular (`viewDetail`); as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
 
 **Ao mexer:** toda tela nova em duas colunas precisa deslocar o `x` das áreas de toque.
+
+## Aba Scripts
+
+**Código:** `catalog.go` (ui) e `app/catalog.go`; a aba está em `tabs.go`.
+
+- `show` abre o catálogo assim que a aba é escolhida.
+- A lista junta os scripts seus (`~/Scripts`) e os do projeto; os seus têm prioridade no mesmo nome.
+- Rodar e criar são feitos pelo bash, no terminal.
+
+## Loja
+
+**Código:** `store.go`, `model.go`, `profiles.go`.
+
+- Dois segmentos: Pacotes e Perfis. A prévia mostra o comando antes de instalar.
 
 ## Arquivos de um backup
 
