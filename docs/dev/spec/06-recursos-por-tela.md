@@ -34,7 +34,7 @@ Status, Ger. e Fonte, com 80 colunas ou mais.
 - `viewFilesSplit` desenha a lista com a largura da esquerda (`listWidth`), depois o arquivo no resto, e junta com `columns`.
 - `pane` tem a própria rolagem (`files.peek`) e desloca as áreas de toque para a direita.
 - O destaque fica sempre na lista, e a direita o acompanha (`followFiles`); numa pasta, mostra o que há dentro. Deslizar sobre o arquivo rola o texto (`splitKey`).
-- `codePane` desenha a caixa; as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
+- A caixa está em `codebox.go` e vale também no celular (`viewDetail`); as cores vêm de `highlight.go`. Diferenças mantêm verde e vermelho.
 
 **Ao mexer:** toda tela nova em duas colunas precisa deslocar o `x` das áreas de toque.
 

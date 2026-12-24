@@ -1,7 +1,6 @@
 package ui
 
 import (
-	"strconv"
 	"strings"
 )
 
@@ -72,36 +71,21 @@ func (a *App) codePane(top int, off *int) []string {
 	zero := 0
 	out := a.pane(head, top, &zero)
 
-	w := a.W - 5 // margem e, de cada lado, borda e folga
-	diff := isDiff(f.text)
 	var body []string
-	for i, l := range f.text {
-		l = noWideEmoji(l)
-		if diff {
-			body = append(body, a.codeLine(clip(l, w), true))
-			continue
-		}
-		width := cells(strconv.Itoa(i+1) + " ")
-		for _, part := range numbered("", i+1, l, w) {
-			r := []rune(part)
-			n := min(width, len(r))
-			body = append(body, a.Th.c("90", string(r[:n]))+a.Th.highlight(string(r[n:])))
-		}
+	for _, l := range a.codeLines(f.text, a.codeWidth()) {
+		body = append(body, l...)
 	}
 	high := max(rows-len(out)-2, 1)
 	*off = min(max(*off, 0), max(len(body)-high, 0))
-	title := clip(f.open, a.W-7)
-	edge := a.Th.c("36", "│")
-	out = append(out, " "+a.Th.c("36", "╭─")+a.Th.c("1;36", " "+title+" ")+
-		a.Th.c("36", strings.Repeat("─", max(a.W-6-cells(title), 0))+"╮"))
+	out = append(out, a.boxTop(f.open))
 	for i := range high {
 		line := ""
 		if *off+i < len(body) {
 			line = body[*off+i]
 		}
-		out = append(out, " "+edge+" "+line+strings.Repeat(" ", max(w-shown(line), 0))+" "+edge)
+		out = append(out, a.boxLine(line))
 	}
-	return append(out, " "+a.Th.c("36", "╰"+strings.Repeat("─", a.W-3)+"╯"))
+	return append(out, a.boxBottom())
 }
 
 // pane mostra a coluna da direita a partir de *off; os toques valem na posição dela.

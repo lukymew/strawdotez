@@ -17,3 +17,17 @@ func TestCoresNaoMudamOTexto(t *testing.T) {
 		t.Error("lista yaml não é diferença")
 	}
 }
+
+// No celular o arquivo aberto também fica dentro da caixa, sem passar da largura.
+func TestCaixaNoCelular(t *testing.T) {
+	a := newApp(46, 40)
+	a.Repo = fakeRepo{}
+	a.activate("status")
+	tapOn(t, a, "~/.bashrc")
+	v := a.View()
+	for _, s := range []string{"╭─ ", "│ +novo", "╰───"} {
+		if !strings.Contains(v, s) {
+			t.Fatalf("falta %q:\n%s", s, v)
+		}
+	}
+}

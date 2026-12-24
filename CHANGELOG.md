@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- Phones also show an opened file inside the box, with line numbers and long lines wrapped.
 - The menu has eight tabs: Sync became the marks on Status (tap the dot, then Apply) and Tools moved into More.
 - Wide screens (tablet): the file on the right comes in a box with colored code and follows the highlighted item, folders included.
 

@@ -4,14 +4,18 @@ import "strings"
 
 // O detalhe de um arquivo: conteúdo ou diferenças.
 
-// viewDetail mostra o conteúdo ou as diferenças de um arquivo.
+// viewDetail mostra o conteúdo ou as diferenças de um arquivo, dentro de uma caixa.
 func (a *App) viewDetail(p *page) {
-	a.hint(p, a.files.open)
 	a.keepButtons(p)
-	diff := isDiff(a.files.text)
-	for i, l := range a.files.text {
-		p.add(block{lines: []string{" " + a.codeLine(clip(l, a.W-2), diff)}, focus: !a.splitFiles() && i == a.files.cursor})
+	p.text(a.boxTop(a.files.open))
+	for i, lines := range a.codeLines(a.files.text, a.codeWidth()) {
+		var boxed []string
+		for _, l := range lines {
+			boxed = append(boxed, a.boxLine(l))
+		}
+		p.add(block{lines: boxed, focus: i == a.files.cursor})
 	}
+	p.text(a.boxBottom())
 }
 
 // showText abre o detalhe; texto de fora não pode trazer comandos para o terminal.
