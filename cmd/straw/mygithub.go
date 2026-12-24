@@ -56,7 +56,9 @@ func myGitHub(d *data.Data, env string) error {
 		}
 	}
 	fmt.Println("\n" + d.M("hub_user", user))
-	if !hub.Mine(user) {
+	if hub.Mine(user) { // o dono do projeto: nada é criado, e o repositório pode ser público
+		fmt.Println("\n" + d.M("hub_mine"))
+	} else {
 		name := ask(d.M("hub_name", defaultRepo))
 		if name == "" {
 			name = defaultRepo
