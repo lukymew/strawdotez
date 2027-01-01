@@ -8,6 +8,7 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 |---|---|
 | Foco no Termux; Debian, Ubuntu e Alpine são extras | o dono usa só o celular e o tablet |
 | Dotfiles de PC são outro projeto | manter este enxuto |
+| Tradução de documentos pausada (2027-01-01) | economizar; mensagens seguem nos dois idiomas |
 | Sem Fedora (2027-01-01) | fora do suporte definido |
 | Não dividir tudo por sistema: só os dados e o que existe num sistema só | proteger o Termux |
 | Sem nome, e-mail ou segredo no repositório | é público |
@@ -21,6 +22,7 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 |---|---|
 | Menu em Go (antes se pensou em Rust) | velocidade e gasto de bateria no celular |
 | Interface própria, sem biblioteca externa | binário pequeno e build rápido |
+| Outra linguagem além de bash e Go só se for claramente melhor (2027-01-01) | explicar antes o motivo e o que instalar no Termux |
 | O bash fica como plano B, sem recurso novo | o sistema continua usável sem o binário |
 | Camadas `ui` → `app` → sistema | tela testável sem tocar no aparelho |
 | O Go lê `straw.json`, sem `go:embed` | os dados são YAML, e a origem continua em `.chezmoidata/` |

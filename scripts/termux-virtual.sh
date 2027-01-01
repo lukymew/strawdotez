@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# strawdotez: instala no Termux da imagem oficial termux/termux-docker e troca tema e fonte com e sem
-# internet. Só para contêiner: apaga e troca arquivos da HOME. Uso (no CI):
+# strawdotez: instala no Termux da imagem oficial termux/termux-docker troca tema e fonte com e sem
+# internet e confere os dados de quem usa. Só para contêiner: apaga e troca arquivos da HOME. Uso (no CI):
 #   docker run --rm -v "$PWD:/src:ro" termux/termux-docker:x86_64 bash /src/scripts/termux-virtual.sh
 set -euo pipefail
 
@@ -46,5 +46,22 @@ for troca in "theme dracula" "font hack"; do
     [ "$(soma)" = "$antes" ] || falha "$troca mudou arquivos"
     chezmoi apply --no-tty || falha "o apply seguinte ficou quebrado"
 done
+
+passo "dados: nome com #, backup antes de mudar e desinstalação"
+mkdir -p "$HOME/Scripts" "$HOME/.config/strawdotez"
+echo 'echo oi' >"$HOME/Scripts/meu.sh"
+echo 'alias a=b' >"$HOME/.config/strawdotez/local.sh"
+bash "$STRAW" config set name 'Ana #1'
+[ "$(cd "$HOME" && git config --global --includes user.name)" = 'Ana #1' ] || falha "o nome no git"
+ultima=""
+for f in "$HOME"/.local/share/strawdotez/backups/*.tar.gz; do ultima="$f"; done
+conteudo="$(tar -tzf "$ultima")"
+for f in Scripts/meu.sh .config/strawdotez/local.sh .config/chezmoi/chezmoi.toml .bashrc; do
+    grep -qxF "$f" <<<"$conteudo" || falha "fora do backup: $f"
+done
+: >"$HOME/.config/strawdotez/uninstalled"
+rm "$STRAW"
+chezmoi apply --no-tty </dev/null || falha "apply depois de desinstalar"
+[ ! -e "$STRAW" ] || falha "o apply trouxe o straw de volta"
 
 echo; echo "TERMUX VIRTUAL OK"

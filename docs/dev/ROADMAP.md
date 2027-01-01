@@ -17,15 +17,19 @@ Feito:
 - [x] Importação testada pelo dono no tablet (2027-01-01): ida e volta aceita, arquivo de fora ignorado; restaurar a cópia importada também, numa HOME separada no tablet
 
 A fazer:
-1. [ ] Backup antes de mudar uma opção também no `straw` em bash
-2. [ ] Backup e exportação com os arquivos do usuário (`~/.config/strawdotez`, `~/Scripts`)
-3. [ ] Não perder edições no `bash.bashrc`; nome com `#` no git; desinstalação que o `chezmoi apply` desfaz
+1. [x] Backup antes de mudar uma opção também no `straw` em bash
+2. [x] Backup e exportação com os arquivos do usuário (`~/.config/strawdotez`, `~/Scripts`). A parte em Go depende de release
+3. [ ] Não perder edições no `bash.bashrc`. Já feito: nome com `#` no git; mudar nome e e-mail no `straw config`; desinstalação que o `chezmoi apply` desfazia (depende de release)
 4. [ ] Falha de pacote não pode passar como sucesso
 5. [ ] Rodar o instalador de novo atualizar ou trocar de versão
 6. [ ] Tirar do Linux o que é só do Termux
 7. [ ] Juntar os dados dos gerenciadores de pacote
 8. [ ] Separar o script de pacotes, com o Termux igual
 9. [ ] Renomear os `*_termux` que valem nos dois (antes, testar se o chezmoi roda de novo um script renomeado)
+
+Pendência: traduzir para o inglês o README e os documentos mudados desde 2027-01-01 (pausado para economizar).
+
+A decidir: a importação aceitar `~/Scripts` e `~/.config/strawdotez` (hoje ficam de fora; são código que o shell roda).
 
 A decidir: ao importar em outro aparelho, os arquivos incluídos com "Adicionar arquivo" ficam de fora, porque o chezmoi de lá não os gerencia.
 
