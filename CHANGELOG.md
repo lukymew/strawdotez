@@ -5,10 +5,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.13.0] - 2027-01-01
+
 ### Added
 - The installer saves your existing files to `~/straw-backup/antes-da-instalacao` before the first apply, with a `restaurar.sh` to bring them back.
 
 ### Fixed
+- The package store on Linux shows the right install command (`apt install` or `apk add`).
 - When a download fails during install, the message now says so instead of blaming the backup.
 - Importing a backup only accepts the files a backup should have; from `chezmoi.toml` only the choices, keeping this device's profile.
 - Changing theme or font without internet no longer deletes the current one: the change is undone.

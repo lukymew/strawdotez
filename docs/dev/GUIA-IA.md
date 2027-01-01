@@ -74,7 +74,7 @@ E siga o [CHECKLIST.md](CHECKLIST.md). Teste o patch num clone limpo.
 
 ## Estado em 2027-01-01
 
-- Última release: **v1.12.0**, com o menu enxuto: 8 abas, sem ferramentas do GitHub, sem a tela de comandos e sem os projetos da Loja.
+- Última release: **v1.13.0**, com o menu enxuto: 8 abas, sem ferramentas do GitHub, sem a tela de comandos e sem os projetos da Loja.
 - O menu não foi conferido por completo no aparelho.
 - O "Teclado ao abrir" e os templates alterados não foram testados com um chezmoi real no ambiente de desenvolvimento.
 - O PR #14 ("Guardar no meu GitHub") ficou sem juntar, por decisão do dono. Não juntar.

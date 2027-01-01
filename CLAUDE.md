@@ -113,7 +113,7 @@ Ver a seção "Inspirações" do README.
 
 ## Estado atual (2027-01-01)
 
-- Última release: v1.12.0. A ordem do que vem está em `docs/dev/ROADMAP.md`. O protótipo em `docs/prototipo/` é a referência visual, não a lista de recursos. O straw-ui foi aposentado.
+- Última release: v1.13.0. A ordem do que vem está em `docs/dev/ROADMAP.md`. O protótipo em `docs/prototipo/` é a referência visual, não a lista de recursos. O straw-ui foi aposentado.
 - O menu está descrito em `docs/MENU.md`; o que falta está em `docs/dev/ROADMAP.md` e `docs/dev/ROADMAP-interface.md`.
 - Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; o Alpine só no CI.
 - Ajustes de quem usa: `~/.config/strawdotez/{addons,profiles}`, `~/Scripts` e `~/.config/strawdotez/local.sh` (nunca sobrescrito).
