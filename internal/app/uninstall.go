@@ -60,6 +60,14 @@ func (u *Uninstaller) Backup() (string, error) {
 
 // Remove apaga os arquivos do programa e as pastas que ficarem vazias.
 func (u *Uninstaller) Remove() error {
+	// a marca vem antes: sem ela o próximo apply traria o programa de volta
+	mark := filepath.Join(u.Home, uninstalledMark)
+	if err := os.MkdirAll(filepath.Dir(mark), 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(mark, nil, 0o644); err != nil {
+		return err
+	}
 	var failed []error
 	for _, f := range programFiles {
 		if err := os.Remove(filepath.Join(u.Home, f)); err != nil && !errors.Is(err, fs.ErrNotExist) {

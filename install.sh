@@ -242,6 +242,9 @@ elif [ "$rc" != 0 ]; then
     exit 1
 fi
 
+# rodar o instalador é querer o programa de volta, mesmo depois de desinstalar pelo menu
+rm -f "$HOME/.config/strawdotez/uninstalled"
+
 if [ "$com_tty" = 1 ]; then chezmoi apply </dev/tty; else chezmoi apply; fi
 
 rc=0; get_straw || rc=$?

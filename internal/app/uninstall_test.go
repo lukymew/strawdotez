@@ -33,6 +33,9 @@ func TestDesinstalarSoTiraOPrograma(t *testing.T) {
 			t.Error("ficou:", f)
 		}
 	}
+	if _, err := os.Stat(filepath.Join(home, uninstalledMark)); err != nil {
+		t.Error("sem a marca, o apply traz o programa de volta:", err)
+	}
 	for _, f := range append(keep, strings.TrimPrefix(path, home+"/")) {
 		if _, err := os.Stat(filepath.Join(home, f)); err != nil {
 			t.Error("sumiu:", f)

@@ -26,3 +26,19 @@ tests/
 .termux
 .hushlogin
 {{- end }}
+{{- /* desinstalado pelo menu: o apply não traz o programa de volta (a lista é a de internal/app/uninstall.go) */}}
+{{- if stat (joinPath .chezmoi.homeDir ".config/strawdotez/uninstalled") }}
+.local/bin/straw
+.local/share/strawdotez/messages.sh
+.local/share/strawdotez/straw.json
+.local/share/strawdotez/addons.tsv
+.local/share/strawdotez/fonts.tsv
+.local/share/strawdotez/modules.tsv
+.local/share/strawdotez/profiles.tsv
+.local/share/strawdotez/themes.tsv
+.local/share/strawdotez/theme-colors.tsv
+.local/share/strawdotez/scripts/backup-config.sh
+.local/share/strawdotez/scripts/cleanup.sh
+.local/share/strawdotez/scripts/ports.sh
+.local/share/strawdotez/scripts/sysinfo.sh
+{{- end }}

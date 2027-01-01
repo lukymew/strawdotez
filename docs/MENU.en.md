@@ -72,6 +72,6 @@ On a tablet, Status, Files and Backup show the list on the left and the highligh
 
 ## Uninstall
 
-At the end of **More**. It backs up to `~/straw-backup` and asks three times. It removes the `straw` command and menu; Termux settings, logos, theme, font and backups stay. Files you had before installing are not recovered.
+At the end of **More**. It backs up to `~/straw-backup` and asks three times. It removes the `straw` command and menu, and `chezmoi apply` does not bring them back (run the installer again to reinstall); Termux settings, logos, theme, font and backups stay. Files you had before installing are not recovered.
 
 To come back: `chezmoi apply` then `straw update`, or run the installer again.

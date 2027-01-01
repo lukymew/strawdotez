@@ -89,7 +89,7 @@ No tablet, Status, Ger. e Backup mostram a lista à esquerda e, à direita, o ar
 
 ## Desinstalar
 
-Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Saem o comando `straw` e o menu; as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar não são recuperados.
+Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Saem o comando `straw` e o menu, e o `chezmoi apply` não os traz de volta (para reinstalar, rode o instalador de novo); as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar não são recuperados.
 
 Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de novo.
 
