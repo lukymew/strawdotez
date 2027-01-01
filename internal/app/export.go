@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -25,6 +26,10 @@ var (
 	ErrNoExport = errors.New("nenhum arquivo exportado")
 	// ErrImported: o conteúdo já está na lista.
 	ErrImported = errors.New("cópia já importada")
+	// ErrExportPartial: exportou, mas sem os Scripts e ajustes (passaria do limite).
+	ErrExportPartial = errors.New("exportado sem os arquivos do usuário")
+	// ErrExportTooBig: nem sem eles o arquivo poderia ser importado.
+	ErrExportTooBig = errors.New("cópia grande demais para exportar")
 )
 
 // exportDir é a pasta de downloads do Android, quando o Termux tem acesso a ela
@@ -37,18 +42,43 @@ func (b *Backups) exportDir() string {
 	return b.Home
 }
 
-// Export copia a cópia id para a pasta de downloads e devolve onde ficou.
+// Export copia a cópia id para a pasta de downloads e devolve onde ficou. Um arquivo
+// que Import recusaria pelo tamanho não é gravado: vai sem os arquivos do usuário
+// (ErrExportPartial, com o caminho) ou não vai (ErrExportTooBig).
 func (b *Backups) Export(id string) (string, error) {
 	data, err := os.ReadFile(filepath.Join(b.Dir, filepath.Base(id)+suffix))
 	if err != nil {
 		return "", err
+	}
+	var partial error
+	if len(data) > maxImport {
+		if data, err = b.withoutUserFiles(id); err != nil {
+			return "", err
+		}
+		partial = ErrExportPartial
 	}
 	when, _, _ := strings.Cut(id, "_")
 	p := filepath.Join(b.exportDir(), exportPrefix+when+suffix)
 	if err := os.WriteFile(p, data, 0o600); err != nil {
 		return "", err
 	}
-	return b.short(p), nil
+	return b.short(p), partial
+}
+
+func (b *Backups) withoutUserFiles(id string) ([]byte, error) {
+	entries, err := b.load(id)
+	if err != nil {
+		return nil, err
+	}
+	entries = slices.DeleteFunc(entries, func(e entry) bool { return isUserFile(e.name) })
+	var buf bytes.Buffer
+	if err := write(&buf, entries); err != nil {
+		return nil, err
+	}
+	if buf.Len() > maxImport {
+		return nil, ErrExportTooBig
+	}
+	return buf.Bytes(), nil
 }
 
 func (b *Backups) short(p string) string {

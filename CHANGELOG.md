@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- Backups now include `~/.config/strawdotez` (with `local.sh`) and `~/Scripts`. Export warns and leaves them out when the copy is over 20 MB.
+
 ## [1.13.0] - 2027-01-01
 
 ### Added

@@ -29,7 +29,7 @@ Run `straw`. Everything works by touch (tap and swipe) and by keyboard (arrows a
 | Help | Version and help |
 | Quit | Closes the menu |
 
-Update, Apply and Undo ask for a second tap and make a backup first. They only touch files managed by chezmoi: `~/.config/strawdotez/local.sh` is left alone.
+Update, Apply and Undo ask for a second tap and make a backup first. Update and Apply only touch files managed by chezmoi. Undo restores the whole copy, including `~/Scripts` and `~/.config/strawdotez`.
 
 ## Status and Files
 
@@ -56,13 +56,13 @@ Tap a button to cycle its value, then **Apply**. A backup is made first. Themes 
 
 Every change made from the menu first copies the managed files and your choices; the 10 newest are kept on the device. Restore and Delete ask for a second tap.
 
-The backup does not include files chezmoi does not manage, such as `local.sh`, your addons and your scripts.
+The backup also includes `~/.config/strawdotez` (addons, profiles, logo and `local.sh`) and `~/Scripts`. **Restore** brings them back to the copy's version; the current state is saved first, and files created later are not deleted.
 
 ### Moving to another device
 
 1. On the source device, tap **Export** at the bottom of the Backup tab (second tap required). The latest copy becomes a `strawdotez-backup-DATE.tar.gz` file in Downloads (run `termux-setup-storage` once; otherwise it stays in HOME).
 2. Send the file to the other device and put it in Downloads.
-3. There, **Import** adds it to the list. Nothing changes until you tap **Restore**. Only the files a backup has are accepted; others are ignored, and the device keeps its phone or tablet profile. Import only files you exported yourself.
+3. There, **Import** adds it to the list. Nothing changes until you tap **Restore**. Only the files a backup has are accepted; others are ignored, including `~/Scripts` and `~/.config/strawdotez` (copy those separately), and the device keeps its phone or tablet profile. Import only files you exported yourself.
 
 The file holds your dotfiles, including your git name and e-mail: delete it from Downloads afterwards. The device profile (phone or tablet) travels too; change it in Config if needed.
 

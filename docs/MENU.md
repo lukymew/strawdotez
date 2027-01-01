@@ -31,7 +31,7 @@ São oito.
 | Ajuda | Versão e ajuda |
 | Sair | Fecha o menu |
 
-Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. Eles só mexem nos arquivos gerenciados pelo chezmoi: o `~/.config/strawdotez/local.sh` fica como está.
+Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. Atualizar e Aplicar só mexem nos arquivos gerenciados pelo chezmoi; Desfazer volta a cópia inteira, inclusive `~/Scripts` e `~/.config/strawdotez`.
 
 ## Status e Ger.
 
@@ -71,7 +71,7 @@ Nome e e-mail do git, e as outras opções, também mudam no terminal com `straw
 
 Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados e das escolhas; as 10 mais novas ficam, no próprio aparelho. **Ver arquivos** mostra o que cada cópia guarda, com as abas Mudanças e Conteúdo. Restaurar e Limpar pedem um segundo toque.
 
-O backup não leva arquivos que o chezmoi não gerencia, como o `local.sh`, os seus addons e os seus scripts. Ao trocar de aparelho, copie-os à parte.
+O backup leva também a pasta `~/.config/strawdotez` (addons, perfis, logo e `local.sh`) e a `~/Scripts`. **Restaurar** volta esses arquivos à versão da cópia; o estado atual é guardado antes, e arquivos criados depois não são apagados.
 
 ### Levar para outro aparelho
 
@@ -79,9 +79,9 @@ No fim da aba Backup:
 
 1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
 2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
-3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. Só entram os arquivos que um backup tem; os outros são ignorados, e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. Só entram os arquivos gerenciados e as escolhas; os outros são ignorados, inclusive `~/Scripts` e `~/.config/strawdotez` (ao trocar de aparelho, copie-os à parte), e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
 
-O arquivo tem seus dotfiles, inclusive nome e e-mail do git: apague-o de Downloads depois. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
+O arquivo tem seus dotfiles (inclusive nome e e-mail do git), `~/Scripts` e `~/.config/strawdotez`, que podem ter senhas: apague-o de Downloads depois. Se passar de 20 MB, o menu avisa e exporta sem essas duas pastas. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
 
 ## Tela larga
 

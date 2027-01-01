@@ -168,7 +168,11 @@ func (b *Backups) create() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	entries, err := b.read(names)
+	own, err := userFiles(b.Home)
+	if err != nil {
+		return false, err
+	}
+	entries, err := b.read(append(slices.Clone(names), own...))
 	if err != nil {
 		return false, err
 	}
