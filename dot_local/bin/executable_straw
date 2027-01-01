@@ -379,8 +379,50 @@ cfg_list() {
     done
 }
 
+# Tema e fonte são apagados antes do apply, que precisa baixar o novo. Guarda o arquivo e o
+# chezmoi.toml para devolver se não der certo (sem internet, Ctrl+C).
+CFG_ARQ=""    # arquivo do Termux em jogo; vazio = nada para desfazer
+CFG_TINHA=0   # o arquivo existia?
+
+cfg_guarda() { # chave
+    CFG_ARQ=""
+    case "$1" in
+        theme) CFG_ARQ="$HOME/.termux/colors.properties" ;;
+        font)  CFG_ARQ="$HOME/.termux/font.ttf" ;;
+        *)     return 0 ;;
+    esac
+    cp -p "$CFG" "$CFG.antes" || return 1
+    CFG_TINHA=0
+    [ -e "$CFG_ARQ" ] || [ -L "$CFG_ARQ" ] || return 0
+    CFG_TINHA=1
+    rm -f "$CFG_ARQ.antes"
+    cp -P -p "$CFG_ARQ" "$CFG_ARQ.antes"
+}
+
+cfg_solta() { # apaga as cópias: deu certo, ou nada chegou a mudar
+    [ -n "$CFG_ARQ" ] || return 0
+    rm -f "$CFG.antes" "$CFG_ARQ.antes"
+    CFG_ARQ=""
+    trap - INT TERM HUP
+}
+
+cfg_desfaz() {
+    trap - INT TERM HUP
+    mv -f "$CFG.antes" "$CFG"
+    if [ "$CFG_TINHA" = 1 ]; then mv -f "$CFG_ARQ.antes" "$CFG_ARQ"; else rm -f "$CFG_ARQ"; fi
+    CFG_ARQ=""
+    # com a opção antiga de volta, o que já tinha sido aplicado volta junto (já está em cache)
+    chezmoi apply --no-tty >/dev/null 2>&1 || true
+    if command -v termux-reload-settings >/dev/null 2>&1; then termux-reload-settings || true; fi
+    say "${M_cfg_reverted:-Could not apply; nothing changed. / Não consegui aplicar; nada mudou.}" >&2
+}
+
 cfg_change() { # chave valor: grava e aplica
-    cfg_set "$1" "$2" || return $?
+    if [ "${STRAW_NO_APPLY:-0}" != 1 ] && [ -f "$CFG" ]; then
+        cfg_guarda "$1" || { cfg_solta; say "$M_cfg_noapply" >&2; return 1; }
+    fi
+    cfg_set "$1" "$2" || { local rc=$?; cfg_solta; return "$rc"; }
+    [ -z "${CFG_ARQ:-}" ] || trap 'cfg_desfaz; exit 130' INT TERM HUP
     fmt "$M_cfg_saved" "$1=$2"
     if [ "$1" = prompt ] && [ "$2" = starship ] && ! command -v starship >/dev/null 2>&1; then
         fmt "$M_installing" starship
@@ -400,7 +442,9 @@ cfg_change() { # chave valor: grava e aplica
         font)  rm -f "$HOME/.termux/font.ttf" ;;
     esac
     # sem tela (menu): uma pergunta do chezmoi vira erro, e o menu repete no terminal
-    if chezmoi apply ${STRAW_QUIET:+--no-tty}; then say "$M_cfg_restart"; else say "$M_cfg_noapply" >&2; return 1; fi
+    if chezmoi apply ${STRAW_QUIET:+--no-tty}; then cfg_solta; say "$M_cfg_restart"
+    elif [ -n "$CFG_ARQ" ]; then cfg_desfaz; return 1
+    else say "$M_cfg_noapply" >&2; return 1; fi
 }
 
 cfg_menu() {

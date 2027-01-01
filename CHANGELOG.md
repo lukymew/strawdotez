@@ -8,6 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 - Search by name in the Status and Files lists.
 - Export and Import on the Backup tab, to move a backup to another device as a single file, without GitHub.
+- Changing theme or font without internet no longer deletes the current one: the change is undone.
 - The installer saves your existing files to `~/straw-backup/antes-da-instalacao` before the first apply, with a `restaurar.sh` to bring them back.
 
 ### Changed

@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -113,7 +114,11 @@ func RunApp(d *data.Data, info AppInfo, th Theme, h AppHooks) int {
 		case ActApply:
 			fmt.Println(d.M("cfg_applying"))
 			if err := h.Apply(a.Changes); err != nil {
-				fmt.Println(d.M("cfg_noapply"))
+				msg := "cfg_noapply"
+				if errors.Is(err, app.ErrReverted) {
+					msg = "cfg_reverted"
+				}
+				fmt.Println(d.M(msg))
 				fmt.Println(err)
 			} else {
 				fmt.Println(d.M("cfg_restart"))
