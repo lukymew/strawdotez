@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Backups now include `~/.config/strawdotez` (with `local.sh`) and `~/Scripts`. Export warns and leaves them out when the copy is over 20 MB.
 - `straw config` in the terminal makes a backup before changing an option; without a backup nothing changes.
 - After uninstalling from the menu, `chezmoi apply` no longer brings the program back.
+- A git name or e-mail with `#` or `;` is no longer cut.
 
 ## [1.13.0] - 2027-01-01
 

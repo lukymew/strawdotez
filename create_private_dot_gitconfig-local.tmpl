@@ -1,9 +1,9 @@
 {{- if or .name .email }}
 [user]
 {{- if .name }}
-    name = {{ .name }}
+    name = "{{ .name | replace "\\" "\\\\" | replace "\"" "\\\"" }}"
 {{- end }}
 {{- if .email }}
-    email = {{ .email }}
+    email = "{{ .email | replace "\\" "\\\\" | replace "\"" "\\\"" }}"
 {{- end }}
 {{- end }}
