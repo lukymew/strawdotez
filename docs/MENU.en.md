@@ -64,7 +64,7 @@ The backup also includes `~/.config/strawdotez` (addons, profiles, logo and `loc
 2. Send the file to the other device and put it in Downloads.
 3. There, **Import** adds it to the list. Nothing changes until you tap **Restore**. Only the files a backup has are accepted; others are ignored, including `~/Scripts` and `~/.config/strawdotez` (copy those separately), and the device keeps its phone or tablet profile. Import only files you exported yourself.
 
-The file holds your dotfiles, including your git name and e-mail: delete it from Downloads afterwards. The device profile (phone or tablet) travels too; change it in Config if needed.
+The file holds your dotfiles (including your git name and e-mail), `~/Scripts` and `~/.config/strawdotez`, which may contain passwords: delete it from Downloads afterwards. Over 20 MB, the menu warns you and exports without those two folders. The device profile (phone or tablet) travels too; change it in Config if needed.
 
 ## Wide screens
 

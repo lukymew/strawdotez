@@ -20,6 +20,12 @@ setup() {
     command -v chezmoi >/dev/null 2>&1 || skip "chezmoi não instalado"
     export STRAW_DIR="$BATS_FILE_TMPDIR/data" HOME="$BATS_TEST_TMPDIR" STRAW_ENV=termux STRAW_NO_APPLY=1
     export STRAW_CONFIG="$BATS_TEST_TMPDIR/chezmoi.toml"
+    # o backup pergunta ao chezmoi o que guardar; aqui só há um .bashrc
+    mkdir -p "$BATS_TEST_TMPDIR/stub"
+    printf '#!/bin/sh\n[ "$1" = managed ] && echo .bashrc\nexit 0\n' > "$BATS_TEST_TMPDIR/stub/chezmoi"
+    chmod +x "$BATS_TEST_TMPDIR/stub/chezmoi"
+    export PATH="$BATS_TEST_TMPDIR/stub:$PATH"
+    echo velho > "$HOME/.bashrc"
     cat > "$STRAW_CONFIG" <<'T'
 [data]
     lang = "en"
@@ -126,7 +132,7 @@ T
 @test "prompt starship instala o pacote quando falta" {
     # PATH só com o necessário (sem starship de verdade) e um pkg falso
     mkdir -p "$BATS_TEST_TMPDIR/bin"
-    for c in bash awk sed grep cat cut head id tr; do
+    for c in bash awk sed grep cat cut head id tr chezmoi mkdir mktemp rm mv chmod find sort tar gzip sha256sum date wc printf; do
         p="$(command -v "$c")" && ln -sf "$p" "$BATS_TEST_TMPDIR/bin/$c"
     done
     printf '#!/bin/sh\necho "$@" >> "$BATS_TEST_TMPDIR/pkg.log"\n' > "$BATS_TEST_TMPDIR/bin/pkg"
@@ -180,4 +186,47 @@ T
     run bash "$STRAW" config set logo custom
     [ "$status" -eq 0 ]
     [ -s "$HOME/.config/strawdotez/logo.txt" ]
+}
+
+copias() { ls "$HOME/.local/share/strawdotez/backups" 2>/dev/null | grep -c '\.tar\.gz$' || true; }
+ultima() { ls "$HOME"/.local/share/strawdotez/backups/*.tar.gz | tail -n 1; }
+
+@test "backup antes de mudar: guarda o valor antigo, os Scripts e o local.sh" {
+    mkdir -p "$HOME/Scripts" "$HOME/.config/strawdotez" "$HOME/.config/chezmoi"
+    echo 'echo oi' > "$HOME/Scripts/meu script.sh"
+    echo 'alias a=b' > "$HOME/.config/strawdotez/local.sh"
+    cp "$STRAW_CONFIG" "$HOME/.config/chezmoi/chezmoi.toml"
+    export STRAW_CONFIG="$HOME/.config/chezmoi/chezmoi.toml"
+    run bash "$STRAW" config set lang pt
+    [ "$status" -eq 0 ]
+    [ "$(copias)" -eq 1 ]
+    mkdir "$BATS_TEST_TMPDIR/x"; tar -C "$BATS_TEST_TMPDIR/x" -xzf "$(ultima)"
+    grep -q 'lang = "en"' "$BATS_TEST_TMPDIR/x/.config/chezmoi/chezmoi.toml"
+    [ -f "$BATS_TEST_TMPDIR/x/.bashrc" ]
+    [ -f "$BATS_TEST_TMPDIR/x/Scripts/meu script.sh" ]
+    [ -f "$BATS_TEST_TMPDIR/x/.config/strawdotez/local.sh" ]
+}
+
+@test "backup: valor inválido não cria cópia" {
+    run bash "$STRAW" config set shell fish
+    [ "$status" -eq 2 ]
+    [ "$(copias)" -eq 0 ]
+}
+
+@test "backup: se não der para copiar, a opção não muda" {
+    printf '#!/bin/sh\nexit 1\n' > "$BATS_TEST_TMPDIR/stub/chezmoi"
+    cp "$STRAW_CONFIG" "$BATS_TEST_TMPDIR/antes"
+    run bash "$STRAW" config set lang pt
+    [ "$status" -eq 1 ]
+    cmp "$STRAW_CONFIG" "$BATS_TEST_TMPDIR/antes"
+}
+
+@test "backup: ficam só as 10 cópias mais novas" {
+    for i in $(seq 1 13); do
+        echo "$i" > "$HOME/.bashrc"
+        bash "$STRAW" config set lang pt >/dev/null
+    done
+    [ "$(copias)" -eq 10 ]
+    mkdir "$BATS_TEST_TMPDIR/x"; tar -C "$BATS_TEST_TMPDIR/x" -xzf "$(ultima)"
+    [ "$(cat "$BATS_TEST_TMPDIR/x/.bashrc")" = 13 ]
 }
