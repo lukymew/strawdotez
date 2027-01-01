@@ -339,9 +339,9 @@ cfg_get() {
     printf '%s\n' "$v"
 }
 
-# grava uma opção no [data]; valida a chave e o valor
-cfg_set() {
-    local k="$1" v="$2" lit out opts
+# confere a chave e o valor, sem gravar
+cfg_valid() {
+    local k="$1" v="$2" opts
     cfg_has_key "$k" || { fmt "$M_cfg_unknown" "$k" >&2; return 2; }
     [ -f "$CFG" ] || { say "$M_cfg_nofile" >&2; return 1; }
     opts="$(cfg_opts "$k")"
@@ -350,6 +350,13 @@ cfg_set() {
     else
         case "$v" in *\"*|*\\*|*[[:cntrl:]]*) fmt "$M_cfg_invalid" "$k" >&2; return 2 ;; esac
     fi
+    return 0
+}
+
+# grava uma opção no [data]
+cfg_set() {
+    local k="$1" v="$2" lit out
+    cfg_valid "$k" "$v" || return
     case "$k" in
         banner|hushlogin) lit="$v" ;;
         *)                lit="\"$v\"" ;;
@@ -360,6 +367,71 @@ cfg_set() {
         out="$(awk -v k="$k" -v v="$lit" '{ print } /^\[data\]/ && !d { print "    " k " = " v; d=1 }' "$CFG")"
     fi
     printf '%s\n' "$out" > "$CFG"
+}
+
+# ---- backup antes de mudar uma opção, no mesmo formato e pasta das cópias do menu (internal/app)
+BKP_DIR="$HOME/.local/share/strawdotez/backups"
+BKP_KEEP=10
+BKP_MAX=$((20 * 1024 * 1024))   # maior que isto, o menu não exporta a cópia inteira
+
+cfg_backup() {
+    local tmp rc=0
+    (umask 077; mkdir -p "$BKP_DIR") || return 1
+    tmp="$(mktemp -d "$BKP_DIR/tmp-XXXXXX")" || return 1
+    bkp_write "$tmp" || rc=1
+    rm -rf "$tmp"
+    return "$rc"
+}
+
+# arquivos do chezmoi, as escolhas e as pastas de quem usa, um por linha
+bkp_names() {
+    local d
+    chezmoi managed --include=files,symlinks --exclude=externals || return 1
+    printf '%s\n' .config/chezmoi/chezmoi.toml
+    for d in .config/strawdotez Scripts; do
+        [ -d "$HOME/$d" ] || continue
+        # a barra no fim segue a pasta que é um atalho
+        (cd "$HOME" && find "$d/" \( -type f -o -type l \)) || return 1
+    done
+}
+
+bkp_write() { # pasta temporária
+    local tmp="$1" f n=0 sum stamp ms=0 old last="" hard=()
+    bkp_names >"$tmp/todos" || return 1
+    : >"$tmp/lista"
+    while IFS= read -r f; do
+        [ "$f" = .config/strawdotez/uninstalled ] && continue
+        if [ -L "$HOME/$f" ] || [ -f "$HOME/$f" ]; then printf '%s\n' "$f" >>"$tmp/lista"; n=$((n + 1)); fi
+    done < <(sed 's|//*|/|g' "$tmp/todos" | LC_ALL=C sort -u)
+    [ "$n" -gt 0 ] || return 1
+    # sem isto o tar do GNU guarda o segundo nome de um hardlink como atalho
+    tar --hard-dereference -cf /dev/null -T /dev/null >/dev/null 2>&1 && hard=(--hard-dereference)
+    tar "${hard[@]+"${hard[@]}"}" -C "$HOME" -cf "$tmp/c.tar" -T "$tmp/lista" || return 1
+    sum="$(sha256sum "$tmp/c.tar" | cut -c1-12)"
+    for old in "$BKP_DIR"/*_*_*.tar.gz; do
+        [ -f "$old" ] && last="$old"
+    done
+    case "$last" in *"_$sum.tar.gz") return 0 ;; esac   # nada mudou desde a última
+    gzip -c "$tmp/c.tar" >"$tmp/c.tar.gz" || return 1
+    chmod 600 "$tmp/c.tar.gz" || return 1
+    # o menu grava em UTC no Termux (o Go não acha o fuso no Android); o nome precisa seguir a mesma ordem
+    if [ "$KEY" = termux ]; then stamp="$(date -u +%Y%m%d-%H%M%S)"; else stamp="$(date +%Y%m%d-%H%M%S)"; fi
+    for old in "$BKP_DIR/$stamp".*; do
+        [ -f "$old" ] || continue
+        old="${old##*/}"; old="${old#*.}"; old="${old%%_*}"
+        [ "$((10#$old))" -lt "$ms" ] || ms=$((10#$old + 1))
+    done
+    mv "$tmp/c.tar.gz" "$BKP_DIR/$stamp.$(printf '%03d' "$ms")_${n}_$sum.tar.gz" || return 1
+    [ "$(wc -c <"$BKP_DIR/$stamp.$(printf '%03d' "$ms")_${n}_$sum.tar.gz")" -le "$BKP_MAX" ] || say "$M_cfg_bkp_big" >&2
+    bkp_prune
+}
+
+bkp_prune() {
+    local f todos=() i
+    for f in "$BKP_DIR"/*_*_*.tar.gz; do
+        [ -f "$f" ] && todos+=("$f")
+    done
+    for ((i = 0; i < ${#todos[@]} - BKP_KEEP; i++)); do rm -f "${todos[i]}"; done
 }
 
 cfg_label() { local n="M_cfg_$1"; printf '%s' "${!n}"; }
@@ -417,12 +489,37 @@ cfg_desfaz() {
     say "${M_cfg_reverted:-Could not apply; nothing changed. / Não consegui aplicar; nada mudou.}" >&2
 }
 
+# nome e e-mail ficam no ~/.gitconfig-local: o chezmoi só o cria (create_), nunca regrava
+cfg_git() { # name|email valor
+    local f="$HOME/.gitconfig-local" rc=0 agora
+    command -v git >/dev/null 2>&1 || return 1
+    [ -f "$f" ] || (umask 077; : >"$f") || return 1
+    if [ -n "$2" ]; then
+        git config -f "$f" --replace-all "user.$1" "$2" || return 1
+    else
+        git config -f "$f" --unset-all "user.$1" || rc=$?
+        [ "$rc" = 0 ] || [ "$rc" = 5 ] || return 1   # 5: já não existia
+    fi
+    # outro arquivo pode valer mais (um [user] no ~/.gitconfig, por exemplo): avisa
+    agora="$(git config --global --includes --get "user.$1" 2>/dev/null)"
+    [ "$agora" = "$2" ] || fmt "$M_cfg_git_other" "${agora:--}" >&2
+    return 0
+}
+
 cfg_change() { # chave valor: grava e aplica
+    cfg_valid "$1" "$2" || return
+    # sem backup, não muda nada
+    if [ -f "$CFG" ]; then
+        cfg_backup || { say "$M_cfg_nobackup" >&2; return 1; }
+    fi
     if [ "${STRAW_NO_APPLY:-0}" != 1 ] && [ -f "$CFG" ]; then
         cfg_guarda "$1" || { cfg_solta; say "$M_cfg_noapply" >&2; return 1; }
     fi
     cfg_set "$1" "$2" || { local rc=$?; cfg_solta; return "$rc"; }
     [ -z "${CFG_ARQ:-}" ] || trap 'cfg_desfaz; exit 130' INT TERM HUP
+    case "$1" in
+        name|email) cfg_git "$1" "$2" || { say "$M_cfg_git_fail" >&2; return 1; } ;;
+    esac
     [ -n "${CFG_ARQ:-}" ] || fmt "$M_cfg_saved" "$1=$2"   # tema e fonte: só depois de aplicar
     if [ "$1" = prompt ] && [ "$2" = starship ] && ! command -v starship >/dev/null 2>&1; then
         fmt "$M_installing" starship

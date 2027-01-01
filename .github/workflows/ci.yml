@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Mudou o Termux de propósito? Cole aqui o código que o teste mostrar, no mesmo PR.
-      TERMUX_ACEITO: "40853d799feb3ba4"
+      TERMUX_ACEITO: "a08a3f64aa148bb8"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,11 +76,11 @@ jobs:
           [ "$rc" = 1 ] || { echo "o teste devia ter acusado (saída 1) e devolveu $rc"; exit 1; }
 
   termux-virtual:
-    name: Termux virtual (tema e fonte)
+    name: Termux virtual (tema, fonte e dados)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Instalar e trocar tema e fonte no termux-docker
+      - name: Instalar, trocar tema e fonte e conferir os dados no termux-docker
         run: docker run --rm --security-opt seccomp:unconfined -v "$PWD:/src:ro" termux/termux-docker:x86_64 bash /src/scripts/termux-virtual.sh
 
   containers:
@@ -107,6 +107,11 @@ jobs:
             STRAW_SRC=/work bash install.sh --defaults
             bash -n "$HOME/.bashrc"
             bash -i -c "straw version" 2>&1 | grep -q strawdotez
+            export PATH="$HOME/.local/bin:$PATH"   # onde o instalador oficial deixa o chezmoi
+            mkdir -p "$HOME/Scripts"; echo oi >"$HOME/Scripts/meu.sh"
+            STRAW_NO_APPLY=1 bash "$HOME/.local/bin/straw" config set name "Ana #1"
+            tar -tzf "$HOME"/.local/share/strawdotez/backups/*.tar.gz | grep -qx Scripts/meu.sh
+            [ "$(cd "$HOME" && git config --global --includes user.name)" = "Ana #1" ]
             test -f "$HOME/.local/share/strawdotez/straw.json"
           '
 

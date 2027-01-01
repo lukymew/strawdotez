@@ -109,7 +109,7 @@ Ver a seção "Inspirações" do README.
 - O idioma vem da chave `lang` (pergunta no `chezmoi init`). Mensagens de execução ficam em `.chezmoidata/i18n.yaml`, sempre nos dois idiomas, e entram nos templates com `{{ template "t" (list . "chave") }}`. Se faltar a chave no idioma escolhido, a peça `.chezmoitemplates/t` usa o inglês, depois o português, e por fim mostra o nome da chave (nada quebra). Rode `python scripts/check-i18n.py` para ver o que falta.
 - As perguntas da instalação ficam dentro de `.chezmoi.toml.tmpl` (o init não enxerga `.chezmoidata`).
 - Texto de pergunta não pode ter vírgula nem `=` (as flags `--promptString` usam o texto como chave).
-- README.md é em inglês e README.pt-BR.md em português: ao mudar um, mude o outro.
+- README.md é em inglês e README.pt-BR.md em português. A tradução de README e documentos está pausada (2027-01-01): mude só o português e deixe a pendência no ROADMAP. Mensagens do menu e do instalador continuam nos dois idiomas.
 
 ## Estado atual (2027-01-01)
 
@@ -140,7 +140,7 @@ Regra do dono (2027-01-01). Vale para qualquer assistente de IA.
 - Um PR por vez. Em mudança arriscada, mostre o plano antes de alterar.
 - Dotfiles novos precisam funcionar com o binário antigo (`straw update` puxa o `main`; o binário vem da última release).
 - Avise o dono quando ele precisar testar no aparelho.
-- Nada novo em Python e não introduzir linguagem nova; a migração do bash para Go continua como meta.
+- Linguagem: o padrão é bash e Go, e a migração do bash para Go continua como meta. Outra linguagem só se for claramente melhor, explicando antes ao dono o motivo e o que instalar no Termux.
 - Autonomia: a ordem e a solução de PRs pequenos, dentro da meta e da prioridade acima, são suas (merge e release: regra acima). Pergunte antes de mudar o rumo.
 - O dono usa só o celular e o tablet (Termux). Trabalhe com comandos curtos, um passo por vez, e peça a saída de cada um.
 - Arquivos grandes: envie como arquivo para baixar. Colar heredocs longos no Termux quebra.

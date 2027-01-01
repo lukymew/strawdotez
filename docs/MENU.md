@@ -31,7 +31,7 @@ São oito.
 | Ajuda | Versão e ajuda |
 | Sair | Fecha o menu |
 
-Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. Eles só mexem nos arquivos gerenciados pelo chezmoi: o `~/.config/strawdotez/local.sh` fica como está.
+Atualizar, Aplicar e Desfazer pedem um segundo toque e fazem uma cópia antes. Atualizar e Aplicar só mexem nos arquivos gerenciados pelo chezmoi; Desfazer volta a cópia inteira, inclusive `~/Scripts` e `~/.config/strawdotez`.
 
 ## Status e Ger.
 
@@ -71,17 +71,19 @@ Nome e e-mail do git, e as outras opções, também mudam no terminal com `straw
 
 Cada mudança feita pelo menu guarda antes uma cópia dos arquivos gerenciados e das escolhas; as 10 mais novas ficam, no próprio aparelho. **Ver arquivos** mostra o que cada cópia guarda, com as abas Mudanças e Conteúdo. Restaurar e Limpar pedem um segundo toque.
 
-O backup não leva arquivos que o chezmoi não gerencia, como o `local.sh`, os seus addons e os seus scripts. Ao trocar de aparelho, copie-os à parte.
+O backup leva também a pasta `~/.config/strawdotez` (addons, perfis, logo e `local.sh`) e a `~/Scripts`. **Restaurar** volta esses arquivos à versão da cópia; o estado atual é guardado antes, e arquivos criados depois não são apagados.
 
 ### Levar para outro aparelho
 
 No fim da aba Backup:
 
-1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
-2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
-3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. Só entram os arquivos que um backup tem; os outros são ignorados, e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
+1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em `~/straw-backup`, que só o seu usuário lê.
+2. Copie o arquivo para fora (por exemplo, para Downloads, depois de `termux-setup-storage`), mande para o outro aparelho e deixe-o lá em Downloads, na HOME ou em `~/straw-backup`:
 
-O arquivo tem seus dotfiles, inclusive nome e e-mail do git: apague-o de Downloads depois. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
+       cp ~/straw-backup/strawdotez-backup-*.tar.gz ~/storage/downloads/
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. A importação pega o arquivo mais novo que não seja uma cópia deste aparelho. Só entram os arquivos gerenciados e as escolhas; os outros são ignorados, inclusive `~/Scripts` e `~/.config/strawdotez` (ao trocar de aparelho, copie-os à parte), e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
+
+O arquivo tem seus dotfiles (inclusive nome e e-mail do git), `~/Scripts` e `~/.config/strawdotez`, que podem ter senhas: se copiou para Downloads, apague de lá depois (outros apps leem essa pasta). Se passar de 20 MB, o menu avisa e exporta sem essas duas pastas. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
 
 ## Tela larga
 
@@ -89,7 +91,7 @@ No tablet, Status, Ger. e Backup mostram a lista à esquerda e, à direita, o ar
 
 ## Desinstalar
 
-Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Saem o comando `straw` e o menu; as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar não são recuperados.
+Em **Mais**, no fim da lista. Faz um backup em `~/straw-backup` e pede três confirmações. Saem o comando `straw` e o menu, e o `chezmoi apply` não os traz de volta (para reinstalar, rode o instalador de novo); as configurações do Termux, os logos, o tema, a fonte e os backups ficam. Os arquivos que você tinha antes de instalar não são recuperados.
 
 Para voltar: `chezmoi apply` e depois `straw update`, ou rode o instalador de novo.
 

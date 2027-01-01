@@ -59,9 +59,14 @@ func (a *App) chooseTransfer(i, before int) {
 	}
 	p.confirm = 0
 	to, err := a.Backups.Export(p.list[0].ID)
-	if err != nil {
+	switch {
+	case errors.Is(err, app.ErrExportPartial):
+		p.msg = a.D.M("bkp_export_partial", to)
+	case errors.Is(err, app.ErrExportTooBig):
+		p.msg = a.D.M("bkp_export_too_big")
+	case err != nil:
 		p.msg = a.D.M("bkp_fail", err.Error())
-		return
+	default:
+		p.msg = a.D.M("bkp_exported", to)
 	}
-	p.msg = a.D.M("bkp_exported", to)
 }
