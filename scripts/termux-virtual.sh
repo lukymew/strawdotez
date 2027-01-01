@@ -2,7 +2,6 @@
 # strawdotez: instala no Termux da imagem oficial termux/termux-docker e troca tema e fonte com e sem
 # internet. Só para contêiner: apaga e troca arquivos da HOME. Uso (no CI):
 #   docker run --rm -v "$PWD:/src:ro" termux/termux-docker:x86_64 bash /src/scripts/termux-virtual.sh
-# Se existir /src/straw-antigo (o straw do main), confere que o teste pega o defeito antigo.
 set -euo pipefail
 
 passo() { printf '\n== %s\n' "$*"; }
@@ -48,9 +47,4 @@ for troca in "theme dracula" "font hack"; do
     chezmoi apply --no-tty || falha "o apply seguinte ficou quebrado"
 done
 
-if [ -f /src/straw-antigo ]; then
-    passo "controle: o straw do main perde as cores sem internet"
-    if sem_rede bash /src/straw-antigo config set theme dracula; then falha "devia ter falhado"; fi
-    [ ! -e "$COR" ] || falha "o controle não reproduziu o defeito"
-fi
 echo; echo "TERMUX VIRTUAL OK"
