@@ -14,7 +14,7 @@ Feito:
 - [x] Tema e fonte sem internet não apagam o que estava; teste no `termux-docker` (#23). A parte em Go depende de release
 - [x] Importar backup aceita só os arquivos que um backup deve ter (#26). Depende de release
 - [x] Aviso certo no instalador quando um download falha (#28)
-- [x] Importação testada pelo dono no tablet (2027-01-01): ida e volta aceita, arquivo de fora ignorado; restaurar a cópia importada não foi testado no aparelho
+- [x] Importação testada pelo dono no tablet (2027-01-01): ida e volta aceita, arquivo de fora ignorado; restaurar a cópia importada também, numa HOME separada no tablet
 
 A fazer:
 1. [ ] Backup antes de mudar uma opção também no `straw` em bash
