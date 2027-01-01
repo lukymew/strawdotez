@@ -31,7 +31,7 @@ func Run(version string, args []string, home func() int) int {
 			return 1
 		}
 		quick := len(args) > 1 && args[1] == "--quick"
-		env := data.DetectEnv(os.Getenv, os.ReadFile)
+		env := d.Env(os.Getenv)
 		rs := doctor.Run(d, env, doctor.Real{}, !quick)
 		color := os.Getenv("NO_COLOR") == "" && IsTTY()
 		return doctor.Print(os.Stdout, d, rs, color)
@@ -83,7 +83,7 @@ func RunTools(args []string) int {
 		fmt.Fprintln(os.Stderr, "straw:", err)
 		return 1
 	}
-	env := data.DetectEnv(os.Getenv, os.ReadFile)
+	env := d.Env(os.Getenv)
 	all := tools.Build(d, env.Key)
 	plain := Plain()
 	inst := func(p string) bool { return pm.Installed(env.Key, p) }

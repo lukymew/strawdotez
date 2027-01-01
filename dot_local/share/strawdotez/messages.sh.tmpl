@@ -4,3 +4,7 @@
 M_{{ trimPrefix "straw_" $k }}={{ index $.i18n $.lang $k | default (index $.i18n "en" $k) | default (index $.i18n "pt" $k) | default $k | quote }}
 {{ end -}}
 {{- end -}}
+{{ "" }}
+{{- /* o sistema é detectado uma vez, pelo chezmoi: o straw só lê */}}
+STRAW_DATA_TARGET={{ index . "target" | default "termux" | quote }}
+STRAW_DATA_OS={{ index (index .chezmoi "osRelease" | default dict) "id" | default "" | quote }}

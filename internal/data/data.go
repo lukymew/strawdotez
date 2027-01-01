@@ -1,4 +1,4 @@
-// Package data lê o straw.json gerado pelo chezmoi e detecta o ambiente.
+// Package data lê o straw.json gerado pelo chezmoi, que diz o ambiente.
 package data
 
 import (
@@ -29,6 +29,8 @@ type Profile struct {
 // Data é o conteúdo do straw.json.
 type Data struct {
 	Lang     string            `json:"lang"`
+	Target   string            `json:"target"` // termux, debian ou alpine
+	OS       string            `json:"os"`     // ID do /etc/os-release
 	Msg      map[string]string `json:"msg"`
 	Tools    map[string]string `json:"tools"`
 	Modules  []Module          `json:"modules"`
@@ -84,40 +86,30 @@ type Env struct {
 	Name string // nome para mostrar
 }
 
-// DetectEnv usa STRAW_ENV, o PREFIX do Termux e o /etc/os-release.
-func DetectEnv(getenv func(string) string, readFile func(string) ([]byte, error)) Env {
+// Env diz o ambiente que o chezmoi detectou. STRAW_ENV força um valor.
+// straw.json antigo (sem target) só é reconhecido no Termux, pelo PREFIX.
+func (d *Data) Env(getenv func(string) string) Env {
 	if k := getenv("STRAW_ENV"); k != "" {
 		return Env{Key: k, Name: k}
 	}
-	if strings.HasPrefix(getenv("PREFIX"), "/data/data/com.termux") {
+	target := d.Target
+	if target == "" && strings.HasPrefix(getenv("PREFIX"), "/data/data/com.termux") {
+		target = "termux"
+	}
+	switch target {
+	case "termux":
 		return Env{Key: "termux", Name: "Termux"}
+	case "debian":
+		return Env{Key: "apt", Name: orDefault(d.OS, "apt")}
+	case "alpine":
+		return Env{Key: "apk", Name: orDefault(d.OS, "alpine")}
 	}
-	b, err := readFile("/etc/os-release")
-	if err != nil {
-		return Env{}
-	}
-	var id, like string
-	for _, ln := range strings.Split(string(b), "\n") {
-		switch {
-		case strings.HasPrefix(ln, "ID="):
-			id = strings.Trim(strings.TrimPrefix(ln, "ID="), `"`)
-		case strings.HasPrefix(ln, "ID_LIKE="):
-			like = strings.Trim(strings.TrimPrefix(ln, "ID_LIKE="), `"`)
-		}
-	}
-	all := id + " " + like
-	switch {
-	case strings.Contains(all, "alpine"):
-		return Env{Key: "apk", Name: orDefault(id, "alpine")}
-	case strings.Contains(all, "debian"), strings.Contains(all, "ubuntu"), strings.Contains(all, "kali"):
-		return Env{Key: "apt", Name: orDefault(id, "apt")}
-	}
-	return Env{Name: id}
+	return Env{}
 }
 
-func orDefault(s, d string) string {
+func orDefault(s, def string) string {
 	if s == "" {
-		return d
+		return def
 	}
 	return s
 }
