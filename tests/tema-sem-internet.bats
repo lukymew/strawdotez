@@ -41,6 +41,7 @@ tudo_igual() {
     echo "$output"
     [ "$status" -ne 0 ]
     [[ "$output" == *"Nothing changed"* ]]
+    [[ "$output" != *"Saved:"* ]]
     tudo_igual
 }
 
@@ -57,6 +58,7 @@ tudo_igual() {
     echo "$output"
     [ "$status" -eq 0 ]
     grep -q 'theme = "nord"' "$CFG"
+    [[ "$output" == *"Saved: theme=nord"* ]]
     [ ! -e "$CFG.antes" ] && [ ! -e "$COR.antes" ]
 }
 

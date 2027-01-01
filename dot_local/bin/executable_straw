@@ -423,7 +423,7 @@ cfg_change() { # chave valor: grava e aplica
     fi
     cfg_set "$1" "$2" || { local rc=$?; cfg_solta; return "$rc"; }
     [ -z "${CFG_ARQ:-}" ] || trap 'cfg_desfaz; exit 130' INT TERM HUP
-    fmt "$M_cfg_saved" "$1=$2"
+    [ -n "${CFG_ARQ:-}" ] || fmt "$M_cfg_saved" "$1=$2"   # tema e fonte: só depois de aplicar
     if [ "$1" = prompt ] && [ "$2" = starship ] && ! command -v starship >/dev/null 2>&1; then
         fmt "$M_installing" starship
         pm_install starship || say "$M_failed starship" >&2
@@ -442,7 +442,9 @@ cfg_change() { # chave valor: grava e aplica
         font)  rm -f "$HOME/.termux/font.ttf" ;;
     esac
     # sem tela (menu): uma pergunta do chezmoi vira erro, e o menu repete no terminal
-    if chezmoi apply ${STRAW_QUIET:+--no-tty}; then cfg_solta; say "$M_cfg_restart"
+    if chezmoi apply ${STRAW_QUIET:+--no-tty}; then
+        [ -z "$CFG_ARQ" ] || fmt "$M_cfg_saved" "$1=$2"
+        cfg_solta; say "$M_cfg_restart"
     elif [ -n "$CFG_ARQ" ]; then cfg_desfaz; return 1
     else say "$M_cfg_noapply" >&2; return 1; fi
 }
