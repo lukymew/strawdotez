@@ -108,19 +108,19 @@ func TestExportarEImportar(t *testing.T) {
 	if err != nil || !strings.HasPrefix(to, "~/storage/downloads/strawdotez-backup-") {
 		t.Fatal(to, err)
 	}
-	if _, err := a.Import(); !errors.Is(err, ErrImported) {
+	if _, _, err := a.Import(); !errors.Is(err, ErrImported) {
 		t.Fatal("a mesma cópia não entra duas vezes:", err)
 	}
 
 	// outro aparelho: só recebe o arquivo
 	b, put, get := setup(t)
-	if _, err := b.Import(); !errors.Is(err, ErrNoExport) {
+	if _, _, err := b.Import(); !errors.Is(err, ErrNoExport) {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(filepath.Join(downloads, filepath.Base(to)))
 	put(filepath.Base(to), string(data))
 	put(".bashrc", "do tablet")
-	if _, err := b.Import(); err != nil {
+	if _, _, err := b.Import(); err != nil {
 		t.Fatal(err)
 	}
 	got, _ := b.List()
@@ -144,7 +144,7 @@ func TestImportarRecusaArmadilhas(t *testing.T) {
 			t.Fatal(err)
 		}
 		os.WriteFile(filepath.Join(b.Home, exportPrefix+"x"+suffix), buf.Bytes(), 0o600)
-		if _, err := b.Import(); err == nil {
+		if _, _, err := b.Import(); err == nil {
 			t.Fatal("deveria recusar", entries[0].name)
 		}
 		if list, _ := b.List(); len(list) != 0 {

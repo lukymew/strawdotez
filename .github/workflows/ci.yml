@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Mudou o Termux de propósito? Cole aqui o código que o teste mostrar, no mesmo PR.
-      TERMUX_ACEITO: "e01de772dfe260ca"
+      TERMUX_ACEITO: "40853d799feb3ba4"
     steps:
       - uses: actions/checkout@v4
         with:

@@ -79,7 +79,7 @@ No fim da aba Backup:
 
 1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
 2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
-3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**.
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. Só entram os arquivos que um backup tem; os outros são ignorados, e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
 
 O arquivo tem seus dotfiles, inclusive nome e e-mail do git: apague-o de Downloads depois. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
 

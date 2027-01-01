@@ -221,9 +221,9 @@ func (f *fakeBkp) Export(id string) (string, error) {
 	f.exported = id
 	return "~/storage/downloads/x.tar.gz", nil
 }
-func (f *fakeBkp) Import() (string, error)     { return "", app.ErrNoExport }
-func (*treeBkp) Export(string) (string, error) { return "", nil }
-func (*treeBkp) Import() (string, error)       { return "", nil }
+func (f *fakeBkp) Import() (string, int, error) { return "", 0, app.ErrNoExport }
+func (*treeBkp) Export(string) (string, error)  { return "", nil }
+func (*treeBkp) Import() (string, int, error)   { return "", 0, nil }
 
 // Exportar pede o segundo toque; Importar, sem arquivo, explica.
 func TestExportarPedeConfirmacao(t *testing.T) {
@@ -251,5 +251,21 @@ func TestExportarPedeConfirmacao(t *testing.T) {
 	}
 	if a.bkp.cursor != a.bkp.last() {
 		t.Fatal("o destaque vai até Importar e para", a.bkp.cursor)
+	}
+}
+
+type skipBkp struct{ fakeBkp }
+
+func (*skipBkp) Import() (string, int, error) { return "~/x.tar.gz", 3, nil }
+
+// O menu avisa quantos arquivos do importado ficaram de fora.
+func TestImportarAvisaIgnorados(t *testing.T) {
+	a := newApp(46, 60)
+	a.Backups = &skipBkp{}
+	a.show(tabIndex("backup"))
+	a.View()
+	a.chooseTransfer(a.bkp.last(), 0)
+	if !strings.Contains(a.bkp.msg, a.D.M("bkp_import_skipped", 3)) {
+		t.Fatal(a.bkp.msg)
 	}
 }
