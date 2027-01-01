@@ -25,6 +25,9 @@ cp -r /src "$HOME/work"
 STRAW_SRC="$HOME/work" LANG=en_US.UTF-8 bash "$HOME/work/install.sh" --defaults </dev/null
 B="$HOME/straw-backup/antes-da-instalacao"
 [ "$(cat "$B/arquivos/.bashrc")" = "meu bashrc" ] || falha "o backup do .bashrc"
+# o bash.bashrc de fábrica é reconhecido: gravado sem perguntar, com cópia
+cmp -s "$PREFIX/etc/bash.bashrc" "$HOME/.local/share/strawdotez/bashrc.applied" || falha "o bash.bashrc não foi aplicado"
+ls "$HOME"/straw-backup/copias/bash.bashrc.* >/dev/null || falha "sem cópia do bash.bashrc"
 
 CFG="$HOME/.config/chezmoi/chezmoi.toml"
 COR="$HOME/.termux/colors.properties"

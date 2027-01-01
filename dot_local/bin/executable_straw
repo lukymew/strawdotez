@@ -15,18 +15,15 @@ say() { printf '%s\n' "$1"; }
 fmt() { printf '%s\n' "${1//%s/$2}"; }
 
 # ---- ambiente: termux, apt (Debian, Ubuntu, Kali) ou apk (Alpine)
+# Quem detecta é o chezmoi (.chezmoi.toml.tmpl); aqui só se lê o que ele gravou. STRAW_ENV força um valor.
 KEY="${STRAW_ENV:-}"
 ENVNAME=""
 if [ -z "$KEY" ]; then
-    case "${PREFIX:-}" in /data/data/com.termux*) KEY=termux ;; esac
-fi
-if [ -z "$KEY" ] && [ -r /etc/os-release ]; then
-    id="$(sed -n 's/^ID=//p' /etc/os-release | tr -d '"')"
-    like="$(sed -n 's/^ID_LIKE=//p' /etc/os-release | tr -d '"')"
-    ENVNAME="$id"
-    case "$id $like" in
-        *alpine*)                    KEY=apk ;;
-        *debian*|*ubuntu*|*kali*)    KEY=apt ;;
+    ENVNAME="${STRAW_DATA_OS:-}"
+    case "${STRAW_DATA_TARGET:-termux}" in
+        termux) KEY=termux ;;
+        debian) KEY=apt ;;
+        alpine) KEY=apk ;;
     esac
 fi
 case "$KEY" in
@@ -80,9 +77,9 @@ install_pkgs() {
     if [ "${#falhou[@]}" -gt 0 ]; then
         printf '\n\033[33m%s\033[0m\n' "$M_failed"
         printf '  - %s\n' "${falhou[@]}"
-    else
-        say "$M_done"
+        return 1
     fi
+    say "$M_done"
 }
 
 col() { # arquivo id coluna
@@ -135,8 +132,10 @@ menu_tools() {
         # shellcheck disable=SC2206
         pkgs+=($m)
     done <<< "$sel"
-    install_pkgs "${pkgs[@]}"
+    local rc=0
+    install_pkgs "${pkgs[@]}" || rc=$?
     pause
+    return "$rc"
 }
 
 profiles_project() {
@@ -156,8 +155,10 @@ profiles_project() {
         pkgs+=($mp)
     done
     if [ "${#pkgs[@]}" -eq 0 ]; then say "$M_nothing_to_install"; pause; return 0; fi
-    install_pkgs "${pkgs[@]}"
+    local rc=0
+    install_pkgs "${pkgs[@]}" || rc=$?
     pause
+    return "$rc"
 }
 
 # ---- perfis seus: arquivos NOME.txt em PROFILES_DIR (um pacote por linha; @modulo usa um módulo do projeto)

@@ -28,13 +28,38 @@ setup() {
     [ "$(cat "$HOME/.termux/termux.properties")" = "perfil-cell" ]
 }
 
-@test "edição manual é guardada em .bak" {
+# responde à pergunta num terminal falso
+responde() { printf '%s\n' "$1" | script -qec "bash $T/s.sh" /dev/null; }
+
+@test "edição manual aceita: guarda em .bak e em straw-backup, e grava" {
+    command -v script >/dev/null 2>&1 || skip "script (util-linux) não instalado"
     echo "minha-edicao" > "$HOME/.termux/termux.properties"
-    run bash "$T/s.sh"
+    run responde s
+    echo "$output"
     [ "$status" -eq 0 ]
     [[ "$output" == *"bak"* ]]
     [ "$(cat "$HOME/.termux/termux.properties.bak")" = "minha-edicao" ]
+    [ "$(cat "$HOME"/straw-backup/copias/termux.properties.*)" = "minha-edicao" ]
     [ "$(cat "$HOME/.termux/termux.properties")" = "perfil-cell" ]
+}
+
+@test "edição manual recusada ou sem terminal: o arquivo fica como está" {
+    echo "minha-edicao" > "$HOME/.termux/termux.properties"
+    run bash "$T/s.sh"
+    [ "$status" -eq 0 ]
+    [ "$(cat "$HOME/.termux/termux.properties")" = "minha-edicao" ]
+    if command -v script >/dev/null 2>&1; then
+        run responde n
+        [ "$(cat "$HOME/.termux/termux.properties")" = "minha-edicao" ]
+    fi
+}
+
+@test "o termux.properties só com comentários não conta como edição, e tem cópia" {
+    printf '# padrao do Termux\n\n' > "$HOME/.termux/termux.properties"
+    run bash "$T/s.sh"
+    [ "$status" -eq 0 ]
+    [ "$(cat "$HOME/.termux/termux.properties")" = "perfil-cell" ]
+    grep -q "padrao do Termux" "$HOME"/straw-backup/copias/termux.properties.*
 }
 
 @test "rodar duas vezes seguidas não gera aviso" {

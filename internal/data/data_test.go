@@ -1,7 +1,6 @@
 package data
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -39,29 +38,25 @@ func TestLoadErrors(t *testing.T) {
 	}
 }
 
-func TestDetectEnv(t *testing.T) {
-	none := func(string) ([]byte, error) { return nil, errors.New("sem arquivo") }
-	osr := func(s string) func(string) ([]byte, error) {
-		return func(string) ([]byte, error) { return []byte(s), nil }
-	}
+func TestEnv(t *testing.T) {
 	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	termux := map[string]string{"PREFIX": "/data/data/com.termux/files/usr"}
 	cases := []struct {
-		name string
-		get  func(string) string
-		rf   func(string) ([]byte, error)
-		want string
+		name       string
+		d          Data
+		env        map[string]string
+		key, shown string
 	}{
-		{"override", env(map[string]string{"STRAW_ENV": "apk"}), none, "apk"},
-		{"termux", env(map[string]string{"PREFIX": "/data/data/com.termux/files/usr"}), none, "termux"},
-		{"debian", env(nil), osr("ID=debian\n"), "apt"},
-		{"ubuntu-like", env(nil), osr("ID=pop\nID_LIKE=\"ubuntu debian\"\n"), "apt"},
-		{"alpine", env(nil), osr("ID=alpine\n"), "apk"},
-		{"desconhecido", env(nil), osr("ID=arch\n"), ""},
-		{"sem os-release", env(nil), none, ""},
+		{"override", Data{Target: "debian"}, map[string]string{"STRAW_ENV": "apk"}, "apk", "apk"},
+		{"termux", Data{Target: "termux"}, nil, "termux", "Termux"},
+		{"debian", Data{Target: "debian", OS: "ubuntu"}, nil, "apt", "ubuntu"},
+		{"alpine sem ID", Data{Target: "alpine"}, nil, "apk", "alpine"},
+		{"json antigo no Termux", Data{}, termux, "termux", "Termux"},
+		{"json antigo fora do Termux", Data{}, nil, "", ""},
 	}
 	for _, c := range cases {
-		if got := DetectEnv(c.get, c.rf).Key; got != c.want {
-			t.Errorf("%s: veio %q, esperava %q", c.name, got, c.want)
+		if got := c.d.Env(env(c.env)); got.Key != c.key || got.Name != c.shown {
+			t.Errorf("%s: veio %+v, esperava %q %q", c.name, got, c.key, c.shown)
 		}
 	}
 }

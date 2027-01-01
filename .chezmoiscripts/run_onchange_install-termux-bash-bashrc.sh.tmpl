@@ -3,13 +3,38 @@
 set -euo pipefail
 
 target="${PREFIX}/etc/bash.bashrc"
+estado="$HOME/.local/share/strawdotez"
+aplicado="$estado/bashrc.applied"   # o que gravamos da última vez
+novo="$estado/bash.bashrc.novo"
+
+{{ template "termux_guarda" . }}
+# igual ao que veio no pacote bash: ninguém editou
+de_fabrica() {
+    local md5
+    md5="$(dpkg-query -W -f='${Conffiles}\n' bash 2>/dev/null | awk -v f="$target" '$1 == f { print $2 }')" || return 1
+    [ -n "$md5" ] && [ "$(md5sum "$target" | cut -d' ' -f1)" = "$md5" ]
+}
+
+mkdir -p "$estado"
+cat > "$novo" <<'STRAW_BASHRC_EOF'
+{{ template "bash.bashrc_termux" . }}
+STRAW_BASHRC_EOF
+
+if [ -f "$target" ] && ! cmp -s "$novo" "$target"; then
+    if ! { [ -f "$aplicado" ] && cmp -s "$aplicado" "$target"; } && ! de_fabrica; then
+        if ! pergunta "$target"; then
+            printf '{{ template "t" (list . "edit_kept") }}\n' "$target" "$novo"
+            exit 0
+        fi
+    fi
+    guarda "$target"
+fi
 
 # backup unico (a funcao crb usa este arquivo para restaurar)
 if [ -f "$target" ] && [ ! -f "${target}.bkp" ]; then
     cp "$target" "${target}.bkp"
 fi
 
-cat > "$target" <<'STRAW_BASHRC_EOF'
-{{ template "bash.bashrc_termux" . }}
-STRAW_BASHRC_EOF
+cp "$novo" "$target"
+mv -f "$novo" "$aplicado"
 {{- end }}

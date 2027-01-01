@@ -17,4 +17,4 @@
 {{- range $id, $p := .straw.profiles -}}
 {{- $profs = append $profs (dict "id" $id "desc" (index $p $.lang | default $p.en) "modules" $p.modules "only" (index $p "only" | default (list))) -}}
 {{- end -}}
-{{ dict "lang" .lang "msg" $msg "tools" $tools "modules" $mods "profiles" $profs | toPrettyJson }}
+{{ dict "lang" .lang "target" (index . "target" | default "termux") "os" (index (index .chezmoi "osRelease" | default dict) "id" | default "") "msg" $msg "tools" $tools "modules" $mods "profiles" $profs | toPrettyJson }}

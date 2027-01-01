@@ -1,7 +1,6 @@
 package pm
 
 import (
-	"errors"
 	"testing"
 
 	"github.com/lukymew/strawdotez/internal/data"
@@ -20,22 +19,13 @@ func TestLabel(t *testing.T) {
 	}
 }
 
-// Do /etc/os-release ao texto que a Loja mostra: o erro antigo estava entre os dois.
-func TestLabelFromOSRelease(t *testing.T) {
+// Do alvo gravado no straw.json ao texto que a Loja mostra: o erro antigo estava entre os dois.
+func TestLabelFromTarget(t *testing.T) {
 	noEnv := func(string) string { return "" }
-	for _, c := range []struct{ name, osRelease, want string }{
-		{"debian", "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nID=debian\n", "apt install"},
-		{"ubuntu", "ID=ubuntu\nID_LIKE=debian\n", "apt install"},
-		{"alpine", "ID=alpine\nVERSION_ID=3.20.0\n", "apk add"},
-	} {
-		env := data.DetectEnv(noEnv, func(path string) ([]byte, error) {
-			if path != "/etc/os-release" {
-				return nil, errors.New("sem arquivo")
-			}
-			return []byte(c.osRelease), nil
-		})
-		if got := Label(env.Key); got != c.want {
-			t.Errorf("%s (chave %q): veio %q, esperava %q", c.name, env.Key, got, c.want)
+	for target, want := range map[string]string{"debian": "apt install", "alpine": "apk add", "termux": "pkg install"} {
+		env := (&data.Data{Target: target}).Env(noEnv)
+		if got := Label(env.Key); got != want {
+			t.Errorf("%s (chave %q): veio %q, esperava %q", target, env.Key, got, want)
 		}
 	}
 }

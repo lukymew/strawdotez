@@ -182,7 +182,7 @@ func home() int {
 		fmt.Fprintln(os.Stderr, "straw:", err)
 		return 1
 	}
-	env := data.DetectEnv(os.Getenv, os.ReadFile)
+	env := d.Env(os.Getenv)
 	if !cli.IsTTY() {
 		return simple(d, env.Name, false)
 	}
