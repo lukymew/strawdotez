@@ -1,6 +1,9 @@
 package app
 
 import (
+	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -52,6 +55,49 @@ func TestEmoji(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := SetEmoji(home, false); err != nil || Emoji(home) || SetEmoji(home, false) != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTemaEFonteVoltamSeFalhar(t *testing.T) {
+	b, put, get := setup(t)
+	const toml, cores, fonte = ".config/chezmoi/chezmoi.toml", ".termux/colors.properties", ".termux/font.ttf"
+	const antes = "[data]\n    theme = \"default\"\n    lang = \"pt\"\n"
+	put(toml, antes)
+	put(cores, "minhas cores")
+	put(".local/share/strawdotez/themes.tsv", "default\tArgonaut\nnord\tNord\n")
+	put(".local/share/strawdotez/fonts.tsv", "default\tFira\nhack\tHack\n")
+	falha, ran := true, 0
+	c := &Config{Home: b.Home, Env: "termux", Backups: b,
+		Run: func(string, ...string) error {
+			ran++
+			if falha {
+				return errors.New("sem rede")
+			}
+			return nil
+		},
+		Has: func(string) bool { return true }, Install: func(string) error { return nil }}
+	// a fonte não existia: depois de desfazer, continua sem existir
+	err := c.Apply(map[string]string{"theme": "nord", "font": "hack", "lang": "en"})
+	if !errors.Is(err, ErrReverted) {
+		t.Fatal(err)
+	}
+	if get(toml) != antes || get(cores) != "minhas cores" {
+		t.Fatalf("não voltou:\n%s\n%q", get(toml), get(cores))
+	}
+	if _, err := os.Stat(filepath.Join(b.Home, fonte)); !os.IsNotExist(err) {
+		t.Fatal("fonte apareceu", err)
+	}
+	if ran != 2 {
+		t.Fatal("deveria reaplicar a opção antiga", ran)
+	}
+	falha = false
+	if err := c.Apply(map[string]string{"theme": "nord"}); err != nil || c.Get("theme") != "nord" {
+		t.Fatal(err)
+	}
+	// sem tema nem fonte, o comportamento é o de antes
+	falha = true
+	if err := c.Apply(map[string]string{"lang": "en"}); errors.Is(err, ErrReverted) || c.Get("lang") != "en" {
 		t.Fatal(err)
 	}
 }

@@ -4,9 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 )
 
 // Option é um valor possível de uma opção e o nome para mostrar.
@@ -147,6 +149,9 @@ func (c *Config) set(key, value string) error {
 	return restore(c.path(), entry{mode: fi.Mode().Perm(), data: []byte(strings.Join(lines, "\n"))})
 }
 
+// ErrReverted: a troca de tema ou fonte falhou e tudo voltou como estava.
+var ErrReverted = errors.New("nada mudou")
+
 // Apply faz um backup, grava as opções e roda o chezmoi apply uma vez.
 func (c *Config) Apply(changes map[string]string) error {
 	for key, value := range changes { // confere tudo antes de mexer em algo
@@ -157,6 +162,29 @@ func (c *Config) Apply(changes map[string]string) error {
 	if _, err := c.Backups.Create(); err != nil {
 		return err // sem backup, não muda nada
 	}
+	undo, err := c.guard(changes)
+	if err != nil {
+		return err
+	}
+	if undo != nil {
+		// Ctrl+C derruba o chezmoi, não o straw: assim ainda dá para desfazer
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+		defer signal.Stop(sig)
+	}
+	if err := c.applyChanges(changes); err != nil {
+		if undo == nil {
+			return err
+		}
+		if uerr := undo(); uerr != nil {
+			return errors.Join(err, uerr)
+		}
+		return fmt.Errorf("%w: %v", ErrReverted, err)
+	}
+	return nil
+}
+
+func (c *Config) applyChanges(changes map[string]string) error {
 	for _, key := range c.Keys() {
 		if value, ok := changes[key]; ok {
 			if err := c.change(key, value); err != nil {
@@ -165,6 +193,56 @@ func (c *Config) Apply(changes map[string]string) error {
 		}
 	}
 	return c.Run("chezmoi", "apply")
+}
+
+// termuxFiles são os arquivos apagados antes do apply, por opção.
+var termuxFiles = map[string]string{"theme": ".termux/colors.properties", "font": ".termux/font.ttf"}
+
+// guard guarda o chezmoi.toml e o tema ou a fonte atuais e devolve como voltar a eles.
+// Sem tema nem fonte na mudança, devolve nil.
+func (c *Config) guard(changes map[string]string) (func() error, error) {
+	var paths []string
+	for _, key := range []string{"theme", "font"} {
+		if _, ok := changes[key]; ok {
+			paths = append(paths, filepath.Join(c.Home, termuxFiles[key]))
+		}
+	}
+	if paths == nil {
+		return nil, nil
+	}
+	saved := map[string]*entry{} // nil = não existia
+	for _, p := range append(paths, c.path()) {
+		fi, err := os.Lstat(p)
+		if errors.Is(err, os.ErrNotExist) {
+			saved[p] = nil
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		e := &entry{mode: fi.Mode().Perm()}
+		if fi.Mode()&os.ModeSymlink != 0 {
+			e.link, err = os.Readlink(p)
+		} else {
+			e.data, err = os.ReadFile(p)
+		}
+		if err != nil {
+			return nil, err
+		}
+		saved[p] = e
+	}
+	return func() error {
+		var failed []error
+		for p, e := range saved {
+			if e != nil {
+				failed = append(failed, restore(p, *e))
+			} else if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
+				failed = append(failed, err)
+			}
+		}
+		c.Run("chezmoi", "apply") // reaplica a opção antiga; se falhar, os arquivos já voltaram
+		return errors.Join(failed...)
+	}, nil
 }
 
 // change grava uma opção e prepara o que o apply precisa.
@@ -188,11 +266,8 @@ func (c *Config) change(key, value string) error {
 		}
 	}
 	// tema e fonte são copiados por um script; sem o arquivo, o chezmoi não pergunta nada
-	switch key {
-	case "theme":
-		os.Remove(filepath.Join(c.Home, ".termux", "colors.properties"))
-	case "font":
-		os.Remove(filepath.Join(c.Home, ".termux", "font.ttf"))
+	if f, ok := termuxFiles[key]; ok {
+		os.Remove(filepath.Join(c.Home, f))
 	}
 	return nil
 }

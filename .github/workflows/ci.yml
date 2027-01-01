@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Mudou o Termux de propósito? Cole aqui o código que o teste mostrar, no mesmo PR.
-      TERMUX_ACEITO: ""
+      TERMUX_ACEITO: "e01de772dfe260ca"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +74,19 @@ jobs:
           echo "# mudança de propósito" >> "$RUNNER_TEMP/estragado/.chezmoitemplates/env_common"
           rc=0; TERMUX_ACEITO="" bash scripts/termux-igual.sh . "$RUNNER_TEMP/estragado" >/dev/null || rc=$?
           [ "$rc" = 1 ] || { echo "o teste devia ter acusado (saída 1) e devolveu $rc"; exit 1; }
+
+  termux-virtual:
+    name: Termux virtual (tema e fonte)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guardar o straw da base, para o controle
+        if: github.event_name == 'pull_request'
+        run: git show "${{ github.event.pull_request.base.sha }}:dot_local/bin/executable_straw" > straw-antigo
+      - name: Instalar e trocar tema e fonte no termux-docker
+        run: docker run --rm --security-opt seccomp:unconfined -v "$PWD:/src:ro" termux/termux-docker:x86_64 bash /src/scripts/termux-virtual.sh
 
   containers:
     name: Instalador em ${{ matrix.image }}
