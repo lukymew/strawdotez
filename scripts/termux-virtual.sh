@@ -15,6 +15,10 @@ pkg update </dev/null || falha "pkg update"
 pkg upgrade -y -o Dpkg::Options::=--force-confnew </dev/null >/dev/null || falha "pkg upgrade"
 pkg install -y chezmoi git </dev/null >/dev/null || falha "pkg install"
 
+# o contêiner não tem os certificados do Android, que o chezmoi (Go) usa no celular
+export SSL_CERT_FILE="$PREFIX/etc/tls/cert.pem"
+[ -s "$SSL_CERT_FILE" ] || falha "sem certificados em $SSL_CERT_FILE"
+
 passo "instalador num Termux com .bashrc que já existia"
 git config --global --add safe.directory '*'
 echo "meu bashrc" >"$HOME/.bashrc"
