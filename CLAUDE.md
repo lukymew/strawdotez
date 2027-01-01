@@ -140,7 +140,7 @@ Regra do dono (2027-01-01). Vale para qualquer assistente de IA.
 - Um PR por vez. Em mudança arriscada, mostre o plano antes de alterar.
 - Dotfiles novos precisam funcionar com o binário antigo (`straw update` puxa o `main`; o binário vem da última release).
 - Avise o dono quando ele precisar testar no aparelho.
-- Nada novo em Python e sem reescrever em outra linguagem.
+- Nada novo em Python e não introduzir linguagem nova; a migração do bash para Go continua como meta.
 - Autonomia: a ordem e a solução de PRs pequenos, dentro da meta e da prioridade acima, são suas (merge e release: regra acima). Pergunte antes de mudar o rumo.
 - O dono usa só o celular e o tablet (Termux). Trabalhe com comandos curtos, um passo por vez, e peça a saída de cada um.
 - Arquivos grandes: envie como arquivo para baixar. Colar heredocs longos no Termux quebra.
