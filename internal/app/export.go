@@ -75,43 +75,51 @@ func (b *Backups) newestExport() string {
 }
 
 // Import coloca o arquivo exportado mais novo na lista, como a cópia mais recente, e
-// devolve de onde ele veio. O arquivo é lido inteiro e conferido antes.
-func (b *Backups) Import() (string, error) {
+// devolve de onde ele veio e
+// quantos arquivos ficaram de fora (ver importable). O arquivo é lido inteiro e conferido antes.
+func (b *Backups) Import() (string, int, error) {
 	src := b.newestExport()
 	if src == "" {
-		return "", ErrNoExport
+		return "", 0, ErrNoExport
 	}
 	f, err := os.Open(src)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	defer f.Close()
 	if fi, err := f.Stat(); err != nil || fi.Size() > maxImport {
-		return "", fmt.Errorf("arquivo grande demais: %s", b.short(src))
+		return "", 0, fmt.Errorf("arquivo grande demais: %s", b.short(src))
 	}
 	entries, err := decode(io.LimitReader(f, maxImport))
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	if len(entries) == 0 {
-		return "", errors.New("arquivo vazio")
+		return "", 0, errors.New("arquivo vazio")
 	}
 	if err := checkLinks(entries); err != nil {
-		return "", err
+		return "", 0, err
+	}
+	entries, skipped, err := b.importable(entries)
+	if err != nil {
+		return "", 0, err
+	}
+	if len(entries) == 0 {
+		return "", 0, errors.New("nenhum arquivo de backup do strawdotez")
 	}
 	sum := checksum(entries)
 	old, err := b.List()
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 	if slices.ContainsFunc(old, func(k Backup) bool { return k.sum == sum }) {
-		return "", ErrImported
+		return "", 0, ErrImported
 	}
 	if err := b.store(entries, sum); err != nil {
-		return "", err
+		return "", 0, err
 	}
 	b.prune()
-	return b.short(src), nil
+	return b.short(src), skipped, nil
 }
 
 // checkLinks recusa um arquivo que escreveria através de um atalho que ele mesmo

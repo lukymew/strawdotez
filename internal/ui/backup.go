@@ -16,7 +16,7 @@ type Backups interface {
 	Contents(id string) ([]app.BackupFile, error)
 	Read(id, name string) ([]app.DiffRow, []string, error)
 	Export(id string) (string, error)
-	Import() (string, error)
+	Import() (string, int, error)
 }
 
 // backupPane é o estado da aba Backup. Os itens do destaque são: 0 = criar; depois,

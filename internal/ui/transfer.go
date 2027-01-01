@@ -27,7 +27,7 @@ func (a *App) chooseTransfer(i, before int) {
 	p := &a.bkp
 	if i == p.last() { // Importar só acrescenta à lista
 		p.confirm = 0
-		from, err := a.Backups.Import()
+		from, skipped, err := a.Backups.Import()
 		switch {
 		case errors.Is(err, app.ErrNoExport):
 			p.msg = a.D.M("bkp_import_none")
@@ -38,6 +38,9 @@ func (a *App) chooseTransfer(i, before int) {
 		default:
 			p.closeFiles()
 			p.msg = a.D.M("bkp_imported", from)
+			if skipped > 0 {
+				p.msg += " " + a.D.M("bkp_import_skipped", skipped)
+			}
 			a.reloadBackups()
 			p.cursor = 1 // o Restaurar da cópia que chegou
 		}
