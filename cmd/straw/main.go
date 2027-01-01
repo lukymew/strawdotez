@@ -190,14 +190,7 @@ func home() int {
 		return simple(d, env.Name, true)
 	}
 	th := ui.Theme{Color: os.Getenv("NO_COLOR") == "", Plain: cli.Plain(), Palette: cli.Palette()}
-	manager := "pkg install"
-	switch {
-	case strings.Contains(env.Key, "alpine"):
-		manager = "apk add"
-	case strings.Contains(env.Key, "debian"), strings.Contains(env.Key, "ubuntu"):
-		manager = "apt install"
-	}
-	info := ui.AppInfo{Env: env.Name, Manager: manager, Version: version}
+	info := ui.AppInfo{Env: env.Name, Manager: pm.Label(env.Key), Version: version}
 	hooks := ui.AppHooks{Backups: backups()}
 	if env.Key != "" {
 		h := cli.Hooks(env.Key)

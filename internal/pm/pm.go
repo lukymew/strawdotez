@@ -22,6 +22,17 @@ func Installed(env, pkg string) bool {
 	return false
 }
 
+// Label é o comando de instalar que as telas mostram. Ambiente desconhecido usa o do Termux.
+func Label(env string) string {
+	switch env {
+	case "apt":
+		return "apt install"
+	case "apk":
+		return "apk add"
+	}
+	return "pkg install"
+}
+
 // Install instala os pacotes mostrando a saída do gerenciador. Fora do Termux
 // usa sudo quando não é root.
 func Install(env string, pkgs []string) error {
