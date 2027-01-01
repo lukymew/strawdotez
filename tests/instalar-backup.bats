@@ -93,6 +93,17 @@ S
     cmp "$T/toml" "$B/arquivos/.config/chezmoi/chezmoi.toml"
 }
 
+@test "backup: sem chezmoi.toml antes, uma segunda tentativa não guarda o do instalador" {
+    printf '#!/bin/sh\nexit 1\n' >"$T/stub/cp"; chmod +x "$T/stub/cp"
+    run instala --defaults
+    [ "$status" -eq 1 ]
+    [ -f "$HOME/.config/chezmoi/chezmoi.toml" ]   # criado pelo init desta tentativa
+    rm "$T/stub/cp"
+    instala --defaults
+    originais_guardados
+    ! grep -q chezmoi.toml "$B/lista.txt"
+}
+
 @test "backup: se a cópia falha, o instalador para antes de aplicar" {
     printf '#!/bin/sh\nexit 1\n' >"$T/stub/cp"; chmod +x "$T/stub/cp"
     run instala --defaults

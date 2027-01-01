@@ -201,14 +201,17 @@ fi
 
 # o init não mexe nos arquivos; o backup vem entre ele e o apply
 cfg_antes=""
-if [ ! -d "$HOME/straw-backup/antes-da-instalacao" ] && [ ! -d "$HOME/.local/share/strawdotez" ] &&
-    [ -f "$HOME/.config/chezmoi/chezmoi.toml" ]; then
-    # fica fora da pasta .parcial para sobreviver a uma interrupção
+if [ ! -d "$HOME/straw-backup/antes-da-instalacao" ] && [ ! -d "$HOME/.local/share/strawdotez" ]; then
+    # fica fora da pasta .parcial para sobreviver a uma interrupção; a marca "nao-existia" evita que
+    # uma segunda tentativa tome por original o arquivo que o próprio instalador criou
     cfg_antes="$HOME/straw-backup/chezmoi.toml.antes"
-    if [ ! -f "$cfg_antes" ]; then
-        (umask 077; mkdir -p "$HOME/straw-backup" && cp -p "$HOME/.config/chezmoi/chezmoi.toml" "$cfg_antes.tmp") &&
-            mv "$cfg_antes.tmp" "$cfg_antes" ||
-            { m "strawdotez: não consegui guardar o chezmoi.toml; nada foi alterado." "strawdotez: could not back up chezmoi.toml; nothing was changed."; exit 1; }
+    if [ ! -f "$cfg_antes" ] && [ ! -f "$cfg_antes.nao-existia" ]; then
+        if [ -f "$HOME/.config/chezmoi/chezmoi.toml" ]; then
+            (umask 077; mkdir -p "$HOME/straw-backup" && cp -p "$HOME/.config/chezmoi/chezmoi.toml" "$cfg_antes.tmp") &&
+                mv "$cfg_antes.tmp" "$cfg_antes"
+        else
+            (umask 077; mkdir -p "$HOME/straw-backup" && : >"$cfg_antes.nao-existia")
+        fi || { m "strawdotez: não consegui preparar o backup; nada foi alterado." "strawdotez: could not prepare the backup; nothing was changed."; exit 1; }
     fi
 fi
 
