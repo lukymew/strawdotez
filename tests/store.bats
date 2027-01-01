@@ -21,9 +21,10 @@ setup() {
     export STRAW_CONFIG="$BATS_TEST_TMPDIR/chezmoi.toml" STRAW_SCRIPTS="$BATS_TEST_TMPDIR/Scripts"
     printf '[data]\n    lang = "en"\n    name = "x"\n    banner = true\n' > "$STRAW_CONFIG"
     unset PREFIX
-    # o straw faz backup antes de mudar; o chezmoi falso diz que há um .bashrc
+    # o straw faz backup antes de mudar; para a lista, o chezmoi falso diz que há um .bashrc
     mkdir -p "$BATS_TEST_TMPDIR/stub"
-    printf '#!/bin/sh\n[ "$1" = managed ] && echo .bashrc\nexit 0\n' > "$BATS_TEST_TMPDIR/stub/chezmoi"
+    # o resto vai para o chezmoi de verdade, que gera o .bashrc em alguns testes
+    printf '#!/bin/sh\n[ "$1" = managed ] && { echo .bashrc; exit 0; }\nexec %s "$@"\n' "$(command -v chezmoi)" > "$BATS_TEST_TMPDIR/stub/chezmoi"
     chmod +x "$BATS_TEST_TMPDIR/stub/chezmoi"
     export PATH="$BATS_TEST_TMPDIR/stub:$PATH"
     echo velho > "$HOME/.bashrc"
