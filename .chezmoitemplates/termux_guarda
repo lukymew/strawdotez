@@ -1,0 +1,15 @@
+# antes de gravar por cima: cópia em ~/straw-backup/copias; editado por você, só com a sua confirmação
+guarda() {
+    local d="$HOME/straw-backup/copias" c
+    (umask 077; mkdir -p "$d")
+    c="$d/${1##*/}.$(date +%Y%m%d-%H%M%S).$$"
+    cp -p "$1" "$c"
+    printf '{{ template "t" (list . "copy_saved") }}\n' "$c"
+}
+pergunta() { # sem terminal, a resposta é não
+    local r
+    [ -t 0 ] && [ -t 1 ] || return 1
+    printf '{{ template "t" (list . "edit_ask") }} ' "$1"
+    read -r r || return 1
+    case "$r" in [sSyY]*) return 0 ;; *) return 1 ;; esac
+}

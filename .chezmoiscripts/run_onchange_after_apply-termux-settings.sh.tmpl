@@ -13,26 +13,39 @@ set -euo pipefail
 profile="$HOME/.termux/termux.properties.{{ .device }}"
 active="$HOME/.termux/termux.properties"
 applied="$HOME/.local/share/strawdotez/properties.applied"
+novo="$HOME/.local/share/strawdotez/termux.properties.novo"
+
+{{ template "termux_guarda" . }}
 if [ -f "$profile" ]; then
-    # Guarda o arquivo ativo só se ele for edição manual: o que nós mesmos gravamos antes
-    # (o último aplicado ou qualquer um dos perfis) não conta.
-    if [ -f "$active" ]; then
+    mkdir -p "$(dirname "$applied")"
+    cp "$profile" "$novo"
+{{- if index . "keyboard" }}
+    # straw config: subir o teclado assim que o Termux abre
+    sed -i 's/^hide-soft-keyboard-on-startup *=.*/hide-soft-keyboard-on-startup = false/' "$novo"
+{{- end }}
+    grava=1
+    if [ -f "$active" ] && ! cmp -s "$novo" "$active"; then
+        # Edição manual: o que nós mesmos gravamos antes (o último aplicado ou qualquer um dos
+        # perfis) não conta, nem o arquivo só com comentários que vem no Termux.
         ours=0
         for p in "$applied" "$HOME/.termux/termux.properties.cell" "$HOME/.termux/termux.properties.tablet"; do
             if [ -f "$p" ] && cmp -s "$p" "$active"; then ours=1; fi
         done
-        if [ "$ours" = 0 ]; then
-            cp "$active" "$active.bak"
-            echo "{{ template "t" (list . "props_backup") }}"
+        if [ "$ours" = 0 ] && grep -qv '^[[:space:]]*\([#!].*\)\{0,1\}$' "$active"; then
+            if pergunta "$active"; then
+                cp "$active" "$active.bak"
+                echo "{{ template "t" (list . "props_backup") }}"
+            else
+                grava=0
+                printf '{{ template "t" (list . "edit_kept") }}\n' "$active" "$novo"
+            fi
         fi
+        [ "$grava" = 0 ] || guarda "$active"
     fi
-    cp "$profile" "$active"
-{{- if index . "keyboard" }}
-    # straw config: subir o teclado assim que o Termux abre
-    sed -i 's/^hide-soft-keyboard-on-startup *=.*/hide-soft-keyboard-on-startup = false/' "$active"
-{{- end }}
-    mkdir -p "$(dirname "$applied")"
-    cp "$active" "$applied"
+    if [ "$grava" = 1 ]; then
+        cp "$novo" "$active"
+        mv -f "$novo" "$applied"
+    fi
 fi
 
 {{- $theme := index . "theme" | default "default" }}
