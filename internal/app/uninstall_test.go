@@ -40,6 +40,36 @@ func TestDesinstalarSoTiraOPrograma(t *testing.T) {
 	}
 }
 
+// O backup feito pelo instalador fica em ~/straw-backup: desinstalar não pode tocar nele.
+func TestDesinstalarNaoApagaBackupDoInstalador(t *testing.T) {
+	home := t.TempDir()
+	saved := []string{"straw-backup/antes-da-instalacao/arquivos/.bashrc", "straw-backup/antes-da-instalacao/lista.txt",
+		"straw-backup/antes-da-instalacao/restaurar.sh", "straw-backup/chezmoi.toml.antes"}
+	for _, f := range append(slices.Clone(saved), ".bashrc") {
+		p := filepath.Join(home, f)
+		os.MkdirAll(filepath.Dir(p), 0o700)
+		os.WriteFile(p, []byte("original de "+f), 0o600)
+	}
+	u := NewUninstaller(home)
+	u.Backups.Files = func() ([]string, error) { return []string{".bashrc"}, nil }
+	// mais cópias que o limite, para a limpeza das antigas rodar
+	for i := range Keep + 2 {
+		os.WriteFile(filepath.Join(home, ".bashrc"), []byte(strings.Repeat("x", i+1)), 0o600)
+		u.Backups.Now = func() time.Time { return time.Date(2027, 1, 1, 0, 0, i, 0, time.Local) }
+		if _, err := u.Backup(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := u.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range saved {
+		if got, err := os.ReadFile(filepath.Join(home, f)); err != nil || string(got) != "original de "+f {
+			t.Error("o backup do instalador mudou:", f, err)
+		}
+	}
+}
+
 // Arquivo novo do programa no repositório precisa entrar na lista.
 func TestListaDoProgramaCompleta(t *testing.T) {
 	root := filepath.Join("..", "..", "dot_local")

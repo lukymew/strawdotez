@@ -47,6 +47,87 @@ get_straw() {
     return 1
 }
 
+# Antes da primeira aplicação, guarda o que o chezmoi vai sobrescrever em ~/straw-backup/antes-da-instalacao.
+# A cópia é montada em .parcial e só ganha o nome final quando está completa; a pasta final nunca é alterada.
+# Devolve 0 se está tudo certo (ou não havia o que fazer) e 1 se não deu para copiar.
+backup_originais() { # [cópia do chezmoi.toml de antes do init]
+    local raiz="$HOME/straw-backup" lista f
+    local fim="$raiz/antes-da-instalacao" parcial="$raiz/antes-da-instalacao.parcial"
+    if [ -d "$fim" ]; then
+        m "strawdotez: o backup original já existe e não muda: $fim" "strawdotez: the original backup already exists and stays as it is: $fim"
+        return 0
+    fi
+    # já instalado: os arquivos de agora não são mais os originais
+    if [ -d "$HOME/.local/share/strawdotez" ]; then
+        m "strawdotez: já instalado, não crio backup dos originais." "strawdotez: already installed, not creating a backup of the originals."
+        return 0
+    fi
+    lista="$(chezmoi managed --include=files,symlinks --exclude=externals)" || return 1
+    rm -rf "$parcial"   # sobra de uma cópia interrompida: nada foi aplicado ainda, então refaz
+    (umask 077; mkdir -p "$parcial/arquivos") || return 1
+    chmod 700 "$raiz" || return 1
+    : >"$parcial/lista.txt" || return 1
+    # o termux.properties não está na lista do chezmoi, mas um script dele o regrava
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        [ -e "$HOME/$f" ] || [ -L "$HOME/$f" ] || continue
+        [ -d "$HOME/$f" ] && [ ! -L "$HOME/$f" ] && continue
+        (umask 077; mkdir -p "$parcial/arquivos/$(dirname "$f")") || return 1
+        cp -P -p "$HOME/$f" "$parcial/arquivos/$f" || return 1
+        printf '%s\n' "$f" >>"$parcial/lista.txt" || return 1
+    done <<EOF
+$lista
+.termux/termux.properties
+EOF
+    # o init regrava o chezmoi.toml: a versão de antes vem de fora
+    if [ -n "${1:-}" ] && [ -f "$1" ]; then
+        f=.config/chezmoi/chezmoi.toml
+        (umask 077; mkdir -p "$parcial/arquivos/.config/chezmoi") || return 1
+        cp -p "$1" "$parcial/arquivos/$f" || return 1
+        grep -qxF "$f" "$parcial/lista.txt" || printf '%s\n' "$f" >>"$parcial/lista.txt" || return 1
+    fi
+    script_restaurar >"$parcial/restaurar.sh" || return 1
+    mv "$parcial" "$fim" || return 1
+    m "strawdotez: seus arquivos de antes foram guardados em $fim" "strawdotez: your previous files were saved in $fim"
+    m "  Para voltar: bash $fim/restaurar.sh" "  To bring them back: bash $fim/restaurar.sh"
+}
+
+# o restaurar.sh que vai junto do backup
+script_restaurar() {
+    cat <<'RESTAURAR'
+#!/usr/bin/env bash
+# strawdotez: devolve os arquivos que existiam antes da instalação / restores the files from before the install.
+#   bash restaurar.sh          (pede confirmação / asks first)
+#   bash restaurar.sh --sim    (sem perguntar / no question)
+# Não apaga o que o strawdotez criou. / Does not delete files strawdotez created.
+set -eu
+d="$(cd "$(dirname "$0")" && pwd)"
+case "${LC_ALL:-${LANG:-}}" in pt*) L=pt ;; *) L=en ;; esac
+m() { if [ "$L" = pt ]; then printf '%s\n' "$1"; else printf '%s\n' "$2"; fi; }
+if [ "${1:-}" != --sim ]; then
+    sed 's/^/  ~\//' "$d/lista.txt"
+    m "Devolver estes arquivos? [s/N]" "Restore these files? [y/N]"
+    read -r r || r=n
+    case "$r" in [sSyY]*) ;; *) m "Nada mudou." "Nothing changed."; exit 0 ;; esac
+fi
+atual="$(mktemp -d "$HOME/straw-backup/antes-de-restaurar-XXXXXX")"
+while IFS= read -r f; do
+    orig="$d/arquivos/$f" dest="$HOME/$f"
+    [ -e "$orig" ] || [ -L "$orig" ] || continue
+    if [ -d "$dest" ] && [ ! -L "$dest" ]; then m "pulei (agora é uma pasta): $f" "skipped (now a folder): $f"; continue; fi
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+        mkdir -p "$atual/$(dirname "$f")"
+        cp -P -p "$dest" "$atual/$f"
+    fi
+    mkdir -p "$(dirname "$dest")"
+    rm -f "$dest"
+    cp -P -p "$orig" "$dest"
+done <"$d/lista.txt"
+m "Restaurado. O que estava antes ficou em $atual" "Restored. What was there is in $atual"
+m "Um 'straw update' pode perguntar se deve sobrescrever estes arquivos." "A 'straw update' may ask whether to overwrite these files."
+RESTAURAR
+}
+
 # alvo: Termux, Debian/Ubuntu ou Alpine (proot-distro ou nativo)
 TARGET="${STRAW_TARGET:-}"
 if [ -z "$TARGET" ]; then
@@ -118,17 +199,40 @@ else
     fi
 fi
 
-args=(init --apply)
+# o init não mexe nos arquivos; o backup vem entre ele e o apply
+cfg_antes=""
+if [ ! -d "$HOME/straw-backup/antes-da-instalacao" ] && [ ! -d "$HOME/.local/share/strawdotez" ] &&
+    [ -f "$HOME/.config/chezmoi/chezmoi.toml" ]; then
+    # fica fora da pasta .parcial para sobreviver a uma interrupção
+    cfg_antes="$HOME/straw-backup/chezmoi.toml.antes"
+    if [ ! -f "$cfg_antes" ]; then
+        (umask 077; mkdir -p "$HOME/straw-backup" && cp -p "$HOME/.config/chezmoi/chezmoi.toml" "$cfg_antes.tmp") &&
+            mv "$cfg_antes.tmp" "$cfg_antes" ||
+            { m "strawdotez: não consegui guardar o chezmoi.toml; nada foi alterado." "strawdotez: could not back up chezmoi.toml; nothing was changed."; exit 1; }
+    fi
+fi
+
+args=(init)
 [ -n "$ver" ] && args+=(--branch "$ver")
 if [ "$defaults" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
     # sem terminal ou pedido --defaults: usa os padrões, mantendo o idioma do sistema
     args+=(--promptDefaults --promptChoice "Idioma / Language (pt or en)=$L")
     m "strawdotez: usando as respostas padrão." "strawdotez: using default answers."
     chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}"
+    com_tty=0
 else
     # curl | bash ocupa o stdin: as perguntas são lidas do terminal
     chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}" </dev/tty
+    com_tty=1
 fi
+
+if ! backup_originais "$cfg_antes"; then
+    m "strawdotez: o backup falhou; nenhum arquivo foi aplicado. Libere espaço e rode de novo." \
+        "strawdotez: the backup failed; no file was applied. Free some space and run it again."
+    exit 1
+fi
+
+if [ "$com_tty" = 1 ]; then chezmoi apply </dev/tty; else chezmoi apply; fi
 
 rc=0; get_straw || rc=$?
 if [ "$rc" = 0 ]; then
