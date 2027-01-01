@@ -1,10 +1,19 @@
 {{- if eq (index . "target" | default "termux") "debian" -}}
 #!/bin/bash
 # strawdotez: instala o básico no Debian/Ubuntu (lista em .chezmoidata/packages.yaml)
+{{- /* falhou da última vez: o conteúdo muda e o chezmoi roda o script de novo */}}
+{{- $pend := joinPath .chezmoi.homeDir ".cache/strawdotez/pkg-failed" }}
+{{- if stat $pend }}
+# pendentes: {{ include $pend | sha256sum }}
+{{- end }}
+# lista do que não instalou; o install.sh lê
+pend="$HOME/.cache/strawdotez/pkg-failed"
+rm -f "$pend"
 pkgs=({{ join " " .packages.debian }})
 sudo=""
 [ "$(id -u)" != 0 ] && command -v sudo >/dev/null 2>&1 && sudo=sudo
 
+falhou=()
 faltando=()
 for p in "${pkgs[@]}"; do
     [ "$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null)" = "install ok installed" ] || faltando+=("$p")
@@ -14,17 +23,32 @@ if [ "${#faltando[@]}" -gt 0 ]; then
     export DEBIAN_FRONTEND=noninteractive
     $sudo apt-get update -qq >/dev/null 2>&1 || true
     for p in "${faltando[@]}"; do
-        $sudo apt-get install -y -qq "$p" >/dev/null 2>&1 || printf '  - %s\n' "$p"
+        $sudo apt-get install -y -qq "$p" >/dev/null 2>&1 || falhou+=("$p")
     done
+fi
+if [ "${#falhou[@]}" -gt 0 ]; then
+    printf '{{ template "t" (list . "pkg_failed") }}\n' "${#falhou[@]}"
+    printf '  - %s\n' "${falhou[@]}"
+    mkdir -p "${pend%/*}"
+    { date +%s%N; printf '%s\n' "${falhou[@]}"; } >"$pend"
 fi
 exit 0
 {{- else if eq (index . "target" | default "termux") "alpine" -}}
 #!/bin/bash
 # strawdotez: instala o básico no Alpine (lista em .chezmoidata/packages.yaml)
+{{- /* falhou da última vez: o conteúdo muda e o chezmoi roda o script de novo */}}
+{{- $pend := joinPath .chezmoi.homeDir ".cache/strawdotez/pkg-failed" }}
+{{- if stat $pend }}
+# pendentes: {{ include $pend | sha256sum }}
+{{- end }}
+# lista do que não instalou; o install.sh lê
+pend="$HOME/.cache/strawdotez/pkg-failed"
+rm -f "$pend"
 pkgs=({{ join " " .packages.alpine }})
 sudo=""
 [ "$(id -u)" != 0 ] && command -v sudo >/dev/null 2>&1 && sudo=sudo
 
+falhou=()
 faltando=()
 for p in "${pkgs[@]}"; do
     apk info -e "$p" >/dev/null 2>&1 || faltando+=("$p")
@@ -33,13 +57,27 @@ if [ "${#faltando[@]}" -gt 0 ]; then
     printf '{{ template "t" (list . "pkg_installing") }}\n' "${#faltando[@]}"
     $sudo apk update -q >/dev/null 2>&1 || true
     for p in "${faltando[@]}"; do
-        $sudo apk add -q --no-cache "$p" >/dev/null 2>&1 || printf '  - %s\n' "$p"
+        $sudo apk add -q --no-cache "$p" >/dev/null 2>&1 || falhou+=("$p")
     done
+fi
+if [ "${#falhou[@]}" -gt 0 ]; then
+    printf '{{ template "t" (list . "pkg_failed") }}\n' "${#falhou[@]}"
+    printf '  - %s\n' "${falhou[@]}"
+    mkdir -p "${pend%/*}"
+    { date +%s%N; printf '%s\n' "${falhou[@]}"; } >"$pend"
 fi
 exit 0
 {{- else -}}
 #!{{ env "PREFIX" }}/bin/bash
 # strawdotez: instala os pacotes do Termux (lista em .chezmoidata/packages.yaml)
+{{- /* falhou da última vez: o conteúdo muda e o chezmoi roda o script de novo */}}
+{{- $pend := joinPath .chezmoi.homeDir ".cache/strawdotez/pkg-failed" }}
+{{- if stat $pend }}
+# pendentes: {{ include $pend | sha256sum }}
+{{- end }}
+# lista do que não instalou; o install.sh lê
+pend="$HOME/.cache/strawdotez/pkg-failed"
+rm -f "$pend"
 pkgs=({{ join " " .packages.termux }})
 
 # só conta como instalado o pacote no estado "install ok installed" (dpkg -s também aceita removidos com configuração)
@@ -66,6 +104,8 @@ if [ "${#falhou[@]}" -gt 0 ]; then
     printf '\n\033[33m{{ template "t" (list . "pkg_failed") }}\033[0m\n' "${#falhou[@]}"
     printf '  - %s\n' "${falhou[@]}"
     printf '{{ template "t" (list . "pkg_hint") }}\n\n'
+    mkdir -p "${pend%/*}"
+    { date +%s%N; printf '%s\n' "${falhou[@]}"; } >"$pend"
 fi
 exit 0
 {{- end }}

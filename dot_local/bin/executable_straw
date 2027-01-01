@@ -80,9 +80,9 @@ install_pkgs() {
     if [ "${#falhou[@]}" -gt 0 ]; then
         printf '\n\033[33m%s\033[0m\n' "$M_failed"
         printf '  - %s\n' "${falhou[@]}"
-    else
-        say "$M_done"
+        return 1
     fi
+    say "$M_done"
 }
 
 col() { # arquivo id coluna
@@ -135,8 +135,10 @@ menu_tools() {
         # shellcheck disable=SC2206
         pkgs+=($m)
     done <<< "$sel"
-    install_pkgs "${pkgs[@]}"
+    local rc=0
+    install_pkgs "${pkgs[@]}" || rc=$?
     pause
+    return "$rc"
 }
 
 profiles_project() {
@@ -156,8 +158,10 @@ profiles_project() {
         pkgs+=($mp)
     done
     if [ "${#pkgs[@]}" -eq 0 ]; then say "$M_nothing_to_install"; pause; return 0; fi
-    install_pkgs "${pkgs[@]}"
+    local rc=0
+    install_pkgs "${pkgs[@]}" || rc=$?
     pause
+    return "$rc"
 }
 
 # ---- perfis seus: arquivos NOME.txt em PROFILES_DIR (um pacote por linha; @modulo usa um módulo do projeto)

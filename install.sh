@@ -258,8 +258,15 @@ fi
 # o que ficou instalado e o que fazer depois (lido da configuração que o chezmoi gravou)
 cfgval() { sed -n "s/^[[:space:]]*$1 = \"\(.*\)\"[[:space:]]*$/\1/p" "$HOME/.config/chezmoi/chezmoi.toml" 2>/dev/null | head -n 1; }
 c_dev="$(cfgval device)"; c_shell="$(cfgval shell)"
+pend="$HOME/.cache/strawdotez/pkg-failed"
 printf '\n'
-m "strawdotez: pronto!" "strawdotez: done!"
+if [ -f "$pend" ]; then
+    m "strawdotez: terminou, mas estes pacotes NÃO instalaram:" "strawdotez: finished, but these packages did NOT install:"
+    sed '1d;s/^/  - /' "$pend"
+    m "  Rode o instalador de novo para tentar outra vez." "  Run the installer again to retry."
+else
+    m "strawdotez: pronto!" "strawdotez: done!"
+fi
 if [ -n "$c_dev" ] || [ -n "$c_shell" ]; then
     m "  Perfil: ${c_dev:-cell}  |  Shell: ${c_shell:-bash}" "  Profile: ${c_dev:-cell}  |  Shell: ${c_shell:-bash}"
 fi
@@ -273,3 +280,4 @@ fi
 m "  2. Rode 'straw' para escolher ferramentas, perfis e scripts." "  2. Run 'straw' to pick tools, profiles and scripts."
 m "  3. 'straw config' muda tema, fonte, prompt e idioma." "  3. 'straw config' changes theme, font, prompt and language."
 m "  4. 'straw doctor' confere se está tudo certo." "  4. 'straw doctor' checks that everything is fine."
+[ ! -f "$pend" ] || exit 1
