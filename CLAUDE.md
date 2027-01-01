@@ -3,9 +3,11 @@
 Antes de mudar algo, leia `docs/dev/GUIA-IA.md`, `docs/dev/DECISOES.md` e `docs/dev/CODIGO.md`.
 
 ## Objetivo
-Configuração completa do **Termux** (celular e tablet) gerenciada com chezmoi.
-Quem clonar o repo instala tudo com um comando e personaliza na instalação.
-O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são suportados. PC com dotfiles completos é outro projeto.
+**Meta:** dotfiles para Termux (celular e tablet), fáceis para quem nunca usou, bonitos, confiáveis e mantíveis por anos por uma pessoa só. Gerenciados com chezmoi, instalados com um comando.
+
+**Suporte:** o Termux é a prioridade. Debian, Ubuntu e Alpine (proot ou servidor) são secundários e continuam. PC completo é outro projeto.
+
+**Prioridade**, nesta ordem: 1) não perder nem quebrar nada do usuário; 2) lógica e scripts testados e sem duplicação; 3) interface simples e bonita; 4) novidades.
 
 ## Princípios
 1. Instalação em um comando, rápida e idempotente (rodar de novo não quebra nada).
@@ -41,7 +43,7 @@ O alvo principal é o Termux; o Debian e o Ubuntu (proot-distro) também são su
 - Depois de mudar `.chezmoi.toml.tmpl`, rode `chezmoi init` para regenerar a configuração.
 
 ## Regras de edição
-- Plataforma: a detecção fica só em `.chezmoi.toml.tmpl` (variável `.target`: `termux` ou `debian`). Nos templates use `index . "target" | default "termux"`, porque instalações antigas não têm a chave. O que só vale no Termux (`.termux/`, fonte, tema, scripts que usam `$PREFIX` ou `termux-*`) fica atrás desse teste, e o `.chezmoiignore` cobre os arquivos. Não crie outras condicionais de plataforma.
+- Plataforma: a detecção fica só em `.chezmoi.toml.tmpl` (variável `.target`: `termux`, `debian` ou `alpine`). Nos templates use `index . "target" | default "termux"`, porque instalações antigas não têm a chave. O que só vale no Termux (`.termux/`, fonte, tema, scripts que usam `$PREFIX` ou `termux-*`) fica atrás desse teste, e o `.chezmoiignore` cobre os arquivos. Não crie outras condicionais de plataforma.
 - Alpine: alvo `alpine` (pacotes por `apk` em `packages.yaml`, bash instalado antes pelo `install.sh`). Usa o mesmo `bashrc_linux` do Debian. Foi escrito sem aparelho para testar: o CI (job `containers`) é a validação.
 - Os scripts do `straw` usam o shebang do Termux; no Debian/Ubuntu o `.bashrc` define a função `straw` que chama `bash ~/.local/bin/straw`.
 - Pacotes só em `.chezmoidata/packages.yaml`, com o nome real do pacote do Termux (confira com `pkg search`).
@@ -109,9 +111,9 @@ Ver a seção "Inspirações" do README.
 - Texto de pergunta não pode ter vírgula nem `=` (as flags `--promptString` usam o texto como chave).
 - README.md é em inglês e README.pt-BR.md em português: ao mudar um, mude o outro.
 
-## Estado atual (2026-12-24)
+## Estado atual (2027-01-01)
 
-- Última release: v1.11.5, com o menu enxuto. O protótipo em `docs/prototipo/` é a referência visual, não a lista de recursos. O straw-ui foi aposentado.
+- Última release: v1.12.0. A ordem do que vem está em `docs/dev/ROADMAP.md`. O protótipo em `docs/prototipo/` é a referência visual, não a lista de recursos. O straw-ui foi aposentado.
 - O menu está descrito em `docs/MENU.md`; o que falta está em `docs/dev/ROADMAP.md` e `docs/dev/ROADMAP-interface.md`.
 - Alvos: Termux, Debian/Ubuntu e Alpine (variável `.target`, que o `.chezmoi.toml.tmpl` grava; `STRAW_TARGET` força um valor nos testes). O Ubuntu foi testado à mão no proot-distro; o Alpine só no CI.
 - Ajustes de quem usa: `~/.config/strawdotez/{addons,profiles}`, `~/Scripts` e `~/.config/strawdotez/local.sh` (nunca sobrescrito).
@@ -135,7 +137,12 @@ Regra do dono (2027-01-01). Vale para qualquer assistente de IA.
 
 ## Como trabalhar neste projeto
 
-- O dono usa só o celular (Termux). Trabalhe com comandos curtos, um passo por vez, e peça a saída de cada um.
+- Um PR por vez. Em mudança arriscada, mostre o plano antes de alterar.
+- Dotfiles novos precisam funcionar com o binário antigo (`straw update` puxa o `main`; o binário vem da última release).
+- Avise o dono quando ele precisar testar no aparelho.
+- Nada novo em Python e não introduzir linguagem nova; a migração do bash para Go continua como meta.
+- Autonomia: a ordem e a solução de PRs pequenos, dentro da meta e da prioridade acima, são suas (merge e release: regra acima). Pergunte antes de mudar o rumo.
+- O dono usa só o celular e o tablet (Termux). Trabalhe com comandos curtos, um passo por vez, e peça a saída de cada um.
 - Arquivos grandes: envie como arquivo para baixar. Colar heredocs longos no Termux quebra.
 - O repo de desenvolvimento fica em `~/strawdotez`: sempre `chezmoi -S ~/strawdotez ...`. A pasta `~/.local/share/chezmoi` é a cópia instalada pelo `install.sh`.
 - Mudou uma chave em `.chezmoi.toml.tmpl` ou em `.chezmoidata/`? Rode `chezmoi init -S ~/strawdotez` (senão `missingkey=error`).

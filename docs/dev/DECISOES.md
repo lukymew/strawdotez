@@ -6,8 +6,10 @@ O que já foi decidido. Não desfaça nem proponha de novo sem o dono pedir. O d
 
 | Decisão | Motivo |
 |---|---|
-| Foco no Termux; Debian, Ubuntu e Alpine são extras | o dono usa só o celular |
+| Foco no Termux; Debian, Ubuntu e Alpine são extras | o dono usa só o celular e o tablet |
 | Dotfiles de PC são outro projeto | manter este enxuto |
+| Sem Fedora (2027-01-01) | fora do suporte definido |
+| Não dividir tudo por sistema: só os dados e o que existe num sistema só | proteger o Termux |
 | Sem nome, e-mail ou segredo no repositório | é público |
 | `allow-external-apps = false` | impede outros apps de rodar comandos |
 | Nunca tela cheia e sem beep | preferência do dono; há teste |
