@@ -146,6 +146,16 @@ atualiza_fonte() { # pasta
           "strawdotez: you have changes in $d. Nothing was changed: save them (git stash -u) and run again."
         return 1
     fi
+    # commits que só existem aqui se perderiam numa troca de versão. Conferido antes do fetch: um
+    # histórico reescrito no repositório não conta como commit seu.
+    local head
+    head="$(git -C "$d" rev-parse HEAD)" || return 1
+    if [ -z "$(git -C "$d" for-each-ref --count=1 --contains HEAD refs/remotes refs/tags)" ] &&
+        ! git -C "$d" ls-remote origin 2>/dev/null | grep -q "^$head"; then
+        m "strawdotez: há commits seus em $d que não estão no repositório. Não mexi em nada." \
+          "strawdotez: $d has commits that are not in the repository. Nothing was changed."
+        return 1
+    fi
     if ! git -C "$d" fetch -q --tags origin; then
         [ -z "$ver" ] || git -C "$d" rev-parse -q --verify "refs/tags/$ver" >/dev/null || {
             m "strawdotez: não consegui baixar a versão $ver (sem internet?)." "strawdotez: could not download version $ver (offline?)."
@@ -153,12 +163,6 @@ atualiza_fonte() { # pasta
         }
         m "strawdotez: não consegui atualizar (sem internet?); sigo com o que já está baixado." \
           "strawdotez: could not update (offline?); going on with what is already downloaded."
-    fi
-    # commits que só existem aqui se perderiam numa troca de versão
-    if [ -z "$(git -C "$d" for-each-ref --count=1 --contains HEAD refs/remotes refs/tags)" ]; then
-        m "strawdotez: há commits seus em $d que não estão no repositório. Não mexi em nada." \
-          "strawdotez: $d has commits that are not in the repository. Nothing was changed."
-        return 1
     fi
     antes="$(git -C "$d" symbolic-ref -q --short HEAD || git -C "$d" rev-parse HEAD)"
     if [ -n "$ver" ]; then
@@ -170,6 +174,8 @@ atualiza_fonte() { # pasta
     else
         padrao="$(git -C "$d" symbolic-ref -q --short refs/remotes/origin/HEAD)" || padrao=origin/main
         padrao="${padrao#origin/}"
+        # sem o branch (origem sem branches) não há para onde atualizar
+        git -C "$d" rev-parse -q --verify "refs/remotes/origin/$padrao" >/dev/null || return 0
         if git -C "$d" rev-parse -q --verify "refs/heads/$padrao" >/dev/null; then
             git -C "$d" checkout -q "$padrao" || return 1
         else

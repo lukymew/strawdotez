@@ -117,3 +117,13 @@ instala() { setsid --wait bash "$REPO/install.sh" --defaults "$@" </dev/null; }
     grep -q "without asking" "$T/log"
     [ "$(git -C "$F" symbolic-ref --short HEAD)" = main ]   # voltou para onde estava
 }
+
+@test "atualizar: origem em HEAD solto, sem branch (como no CI), não vira 'commit seu'" {
+    git -C "$O" checkout -q --detach && git -C "$O" commit -q --allow-empty -m solto && git -C "$O" branch -q -D main
+    git -C "$O" tag -d v0.0.1
+    instala
+    run instala
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [ "$(cat "$HOME/.marca")" = um ]
+}
