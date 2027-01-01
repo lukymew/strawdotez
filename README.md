@@ -50,6 +50,8 @@ curl -fsSL https://raw.githubusercontent.com/lukymew/strawdotez/main/install.sh 
 
 Add `-s -- --defaults` after `bash` to skip the questions and use the defaults.
 
+On the first install, existing files that would be overwritten are saved in `~/straw-backup/antes-da-instalacao/`. To bring them back: `bash ~/straw-backup/antes-da-instalacao/restaurar.sh`.
+
 ### Debian, Ubuntu and Alpine (proot-distro or native)
 
 In Termux, create the distro once with `proot-distro install ubuntu` and enter it with `proot-distro login ubuntu`. Then, inside Debian or Ubuntu:

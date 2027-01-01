@@ -143,7 +143,7 @@ Telas:
 ## Testes, scripts e release
 
 - `*_test.go`: telas testadas sem terminal, com dependências falsas.
-- `tests/*.bats`, um por assunto: `config`, `functions`, `install`, `logo`, `profiles`, `properties`, `scripts`, `store`, `straw`, `targets` e `update`.
+- `tests/*.bats`, um por assunto: `config`, `functions`, `install`, `instalar-backup`, `logo`, `profiles`, `properties`, `scripts`, `store`, `straw`, `targets` e `update`.
 - `scripts/simular.sh` (com `simular-menu.py`): instala numa pasta temporária e usa o menu.
 - `scripts/setup-dev.sh`: prepara o clone de desenvolvimento. `check-fonts.py`: confere fontes e temas.
 - `scripts/testar.sh`: formatação, vet, testes e medidas. `ci-check.sh`: renderiza os templates. `check-i18n.py`: pt e en iguais. `bench.sh`: abertura do shell.
