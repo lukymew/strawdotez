@@ -77,11 +77,13 @@ O backup leva também a pasta `~/.config/strawdotez` (addons, perfis, logo e `lo
 
 No fim da aba Backup:
 
-1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em Downloads (rode `termux-setup-storage` uma vez; sem isso, fica na HOME).
-2. Mande o arquivo para o outro aparelho como preferir e deixe-o em Downloads.
-3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. Só entram os arquivos gerenciados e as escolhas; os outros são ignorados, inclusive `~/Scripts` e `~/.config/strawdotez` (ao trocar de aparelho, copie-os à parte), e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
+1. No aparelho de origem, **Exportar** (pede um segundo toque). A cópia mais recente vira um arquivo `strawdotez-backup-DATA.tar.gz` em `~/straw-backup`, que só o seu usuário lê.
+2. Copie o arquivo para fora (por exemplo, para Downloads, depois de `termux-setup-storage`), mande para o outro aparelho e deixe-o lá em Downloads, na HOME ou em `~/straw-backup`:
 
-O arquivo tem seus dotfiles (inclusive nome e e-mail do git), `~/Scripts` e `~/.config/strawdotez`, que podem ter senhas: apague-o de Downloads depois. Se passar de 20 MB, o menu avisa e exporta sem essas duas pastas. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
+       cp ~/straw-backup/strawdotez-backup-*.tar.gz ~/storage/downloads/
+3. Lá, **Importar** põe o arquivo na lista de cópias. Nada muda até você tocar em **Restaurar**. A importação pega o arquivo mais novo que não seja uma cópia deste aparelho. Só entram os arquivos gerenciados e as escolhas; os outros são ignorados, inclusive `~/Scripts` e `~/.config/strawdotez` (ao trocar de aparelho, copie-os à parte), e o perfil celular ou tablet continua o do aparelho. Importe apenas arquivos que você mesmo exportou.
+
+O arquivo tem seus dotfiles (inclusive nome e e-mail do git), `~/Scripts` e `~/.config/strawdotez`, que podem ter senhas: se copiou para Downloads, apague de lá depois (outros apps leem essa pasta). Se passar de 20 MB, o menu avisa e exporta sem essas duas pastas. A cópia leva também o perfil (celular ou tablet); ajuste na Config se o outro aparelho for diferente.
 
 ## Tela larga
 

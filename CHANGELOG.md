@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- Export now writes to `~/straw-backup`, readable only by you, instead of Downloads. Import looks there, in Downloads and in HOME, and skips exports of this device's own copies.
+
 ### Fixed
 - Backups now include `~/.config/strawdotez` (with `local.sh`) and `~/Scripts`. Export warns and leaves them out when the copy is over 20 MB.
 - `straw config` in the terminal makes a backup before changing an option; without a backup nothing changes.

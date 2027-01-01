@@ -105,7 +105,7 @@ func TestExportarEImportar(t *testing.T) {
 	downloads := filepath.Join(a.Home, "storage", "downloads")
 	os.MkdirAll(downloads, 0o755)
 	to, err := a.Export(list[0].ID)
-	if err != nil || !strings.HasPrefix(to, "~/storage/downloads/strawdotez-backup-") {
+	if err != nil || !strings.HasPrefix(to, "~/straw-backup/strawdotez-backup-") {
 		t.Fatal(to, err)
 	}
 	if _, _, err := a.Import(); !errors.Is(err, ErrImported) {
@@ -117,7 +117,7 @@ func TestExportarEImportar(t *testing.T) {
 	if _, _, err := b.Import(); !errors.Is(err, ErrNoExport) {
 		t.Fatal(err)
 	}
-	data, _ := os.ReadFile(filepath.Join(downloads, filepath.Base(to)))
+	data, _ := os.ReadFile(filepath.Join(a.Home, BackupDir, filepath.Base(to)))
 	put(filepath.Base(to), string(data))
 	put(".bashrc", "do tablet")
 	if _, _, err := b.Import(); err != nil {

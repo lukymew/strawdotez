@@ -12,9 +12,9 @@ import (
 	"strings"
 )
 
-// Levar uma cópia para outro aparelho: exportar gera um arquivo só, na pasta de
-// downloads; importar coloca esse arquivo na lista de cópias. Importar não muda
-// nenhum arquivo da HOME: isso só acontece no Restaurar.
+// Levar uma cópia para outro aparelho: exportar gera um arquivo só, em ~/straw-backup,
+// que só o usuário lê; importar coloca um arquivo desses na lista de cópias. Importar não
+// muda nenhum arquivo da HOME: isso só acontece no Restaurar.
 
 const (
 	exportPrefix = "strawdotez-backup-"
@@ -32,17 +32,38 @@ var (
 	ErrExportTooBig = errors.New("cópia grande demais para exportar")
 )
 
-// exportDir é a pasta de downloads do Android, quando o Termux tem acesso a ela
-// (termux-setup-storage); senão, a HOME.
-func (b *Backups) exportDir() string {
-	d := filepath.Join(b.Home, "storage", "downloads")
-	if fi, err := os.Stat(d); err == nil && fi.IsDir() {
-		return d
-	}
-	return b.Home
+// importDirs são onde procurar um arquivo exportado: a pasta das exportações, os downloads
+// do Android (quando o Termux tem acesso) e a HOME, para os que vêm de outro aparelho.
+func (b *Backups) importDirs() []string {
+	return []string{filepath.Join(b.Home, BackupDir), filepath.Join(b.Home, "storage", "downloads"), b.Home}
 }
 
-// Export copia a cópia id para a pasta de downloads e devolve onde ficou. Um arquivo
+// writeExport grava o arquivo com permissão só do usuário, mesmo que a pasta já existisse.
+func (b *Backups) writeExport(name string, data []byte) (string, error) {
+	dir := filepath.Join(b.Home, BackupDir)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return "", err
+	}
+	tmp, err := os.CreateTemp(dir, "tmp-*") // nasce 0600
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(tmp.Name())
+	_, err = tmp.Write(data)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return "", err
+	}
+	p := filepath.Join(dir, name)
+	return p, os.Rename(tmp.Name(), p)
+}
+
+// Export copia a cópia id para ~/straw-backup e devolve onde ficou. Um arquivo
 // que Import recusaria pelo tamanho não é gravado: vai sem os arquivos do usuário
 // (ErrExportPartial, com o caminho) ou não vai (ErrExportTooBig).
 func (b *Backups) Export(id string) (string, error) {
@@ -58,8 +79,8 @@ func (b *Backups) Export(id string) (string, error) {
 		partial = ErrExportPartial
 	}
 	when, _, _ := strings.Cut(id, "_")
-	p := filepath.Join(b.exportDir(), exportPrefix+when+suffix)
-	if err := os.WriteFile(p, data, 0o600); err != nil {
+	p, err := b.writeExport(exportPrefix+when+suffix, data)
+	if err != nil {
 		return "", err
 	}
 	return b.short(p), partial
@@ -88,68 +109,94 @@ func (b *Backups) short(p string) string {
 	return p
 }
 
-// newestExport procura nos downloads e na HOME o arquivo exportado mais novo (o nome
-// leva a data).
-func (b *Backups) newestExport() string {
+// exports são os arquivos exportados que há, do mais novo para o mais antigo (o nome leva
+// a data).
+func (b *Backups) exports() []string {
 	var found []string
-	for _, d := range []string{b.exportDir(), b.Home} {
+	for _, d := range b.importDirs() {
 		m, _ := filepath.Glob(filepath.Join(d, exportPrefix+"*"+suffix))
 		found = append(found, m...)
 	}
-	if len(found) == 0 {
-		return ""
-	}
-	return slices.MaxFunc(found, func(x, y string) int {
-		return strings.Compare(filepath.Base(x), filepath.Base(y))
+	slices.SortStableFunc(found, func(x, y string) int {
+		return strings.Compare(filepath.Base(y), filepath.Base(x))
 	})
+	return found
 }
 
-// Import coloca o arquivo exportado mais novo na lista, como a cópia mais recente, e
-// devolve de onde ele veio e
-// quantos arquivos ficaram de fora (ver importable). O arquivo é lido inteiro e conferido antes.
-func (b *Backups) Import() (string, int, error) {
-	src := b.newestExport()
-	if src == "" {
-		return "", 0, ErrNoExport
+// ownSums identifica o conteúdo das cópias deste aparelho, com e sem os arquivos do
+// usuário: um arquivo igual é exportação daqui, não há o que importar.
+func (b *Backups) ownSums(list []Backup) map[string]bool {
+	own := map[string]bool{}
+	for _, k := range list {
+		entries, err := b.load(k.ID)
+		if err != nil {
+			continue
+		}
+		own[checksum(entries)] = true
+		own[checksum(slices.DeleteFunc(entries, func(e entry) bool { return isUserFile(e.name) }))] = true
 	}
+	return own
+}
+
+// readExport lê o arquivo inteiro e confere antes de qualquer coisa.
+func (b *Backups) readExport(src string) ([]entry, error) {
 	f, err := os.Open(src)
 	if err != nil {
-		return "", 0, err
+		return nil, err
 	}
 	defer f.Close()
 	if fi, err := f.Stat(); err != nil || fi.Size() > maxImport {
-		return "", 0, fmt.Errorf("arquivo grande demais: %s", b.short(src))
+		return nil, fmt.Errorf("arquivo grande demais: %s", b.short(src))
 	}
 	entries, err := decode(io.LimitReader(f, maxImport))
 	if err != nil {
-		return "", 0, err
+		return nil, err
 	}
 	if len(entries) == 0 {
-		return "", 0, errors.New("arquivo vazio")
+		return nil, errors.New("arquivo vazio")
 	}
-	if err := checkLinks(entries); err != nil {
-		return "", 0, err
+	return entries, checkLinks(entries)
+}
+
+// Import coloca o arquivo exportado mais novo que não seja deste aparelho na lista, como a
+// cópia mais recente, e devolve de onde ele veio e quantos arquivos ficaram de fora (ver
+// importable).
+func (b *Backups) Import() (string, int, error) {
+	found := b.exports()
+	if len(found) == 0 {
+		return "", 0, ErrNoExport
 	}
-	entries, skipped, err := b.importable(entries)
-	if err != nil {
-		return "", 0, err
-	}
-	if len(entries) == 0 {
-		return "", 0, errors.New("nenhum arquivo de backup do strawdotez")
-	}
-	sum := checksum(entries)
 	old, err := b.List()
 	if err != nil {
 		return "", 0, err
 	}
-	if slices.ContainsFunc(old, func(k Backup) bool { return k.sum == sum }) {
-		return "", 0, ErrImported
+	own := b.ownSums(old)
+	for _, src := range found {
+		entries, err := b.readExport(src)
+		if err != nil {
+			return "", 0, err
+		}
+		if own[checksum(entries)] {
+			continue
+		}
+		entries, skipped, err := b.importable(entries)
+		if err != nil {
+			return "", 0, err
+		}
+		if len(entries) == 0 {
+			return "", 0, errors.New("nenhum arquivo de backup do strawdotez")
+		}
+		sum := checksum(entries)
+		if slices.ContainsFunc(old, func(k Backup) bool { return k.sum == sum }) {
+			return "", 0, ErrImported
+		}
+		if err := b.store(entries, sum); err != nil {
+			return "", 0, err
+		}
+		b.prune()
+		return b.short(src), skipped, nil
 	}
-	if err := b.store(entries, sum); err != nil {
-		return "", 0, err
-	}
-	b.prune()
-	return b.short(src), skipped, nil
+	return "", 0, ErrImported
 }
 
 // checkLinks recusa um arquivo que escreveria através de um atalho que ele mesmo
