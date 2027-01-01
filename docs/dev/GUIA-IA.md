@@ -11,7 +11,7 @@ Dotfiles do Termux (celular e tablet), gerenciados com chezmoi, que também func
 ## O dono
 
 - Fala português informal, às vezes com erros de digitação, por texto ou voz.
-- Só usa o celular (Termux, Gboard).
+- Só usa o celular e o tablet (Termux, Gboard).
 - Quer respostas curtas, um passo por vez.
 - Quando faz uma pergunta ou pede opinião, **responda; não implemente**.
 - Confirme antes de qualquer coisa destrutiva e faça backup antes de mudar arquivos.
@@ -72,16 +72,16 @@ E siga o [CHECKLIST.md](CHECKLIST.md). Teste o patch num clone limpo.
 - **Termux:** nunca tela cheia e sem beep. Mudar `termux.properties`, mesmo um comentário, faz o script do chezmoi copiá-lo de novo por cima do do usuário (guardando um `.bak`).
 - **Releases:** o `straw update` baixa o binário da última release. Um binário compilado à mão é substituído se a release tiver outro.
 
-## Estado em 2026-12-24
+## Estado em 2027-01-01
 
-- Última release: **v1.11.5**, com o menu enxuto: 8 abas, sem ferramentas do GitHub, sem a tela de comandos e sem os projetos da Loja.
+- Última release: **v1.12.0**, com o menu enxuto: 8 abas, sem ferramentas do GitHub, sem a tela de comandos e sem os projetos da Loja.
 - O menu não foi conferido por completo no aparelho.
 - O "Teclado ao abrir" e os templates alterados não foram testados com um chezmoi real no ambiente de desenvolvimento.
 - O PR #14 ("Guardar no meu GitHub") ficou sem juntar, por decisão do dono. Não juntar.
 
 ## Pendências conhecidas
 
-- Próximos, na ordem combinada: Atualizar e Aplicar com script dentro do menu; modo somente leitura.
+- A ordem do que vem está no [ROADMAP](ROADMAP.md#ordem-atual).
 - Status trava um pouco: `loadFiles` roda o chezmoi na própria tela ("Carregar antes" ajuda).
 - Scripts, perfis e addons ainda são executados pelo bash.
-- A desinstalação não recupera os arquivos de antes da instalação, porque eles não são guardados.
+- O instalador guarda os arquivos originais em `~/straw-backup/antes-da-instalacao` (`restaurar.sh`); a desinstalação não os devolve sozinha.

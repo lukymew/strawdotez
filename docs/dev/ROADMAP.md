@@ -2,6 +2,32 @@
 
 Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e dentro de cada uma os itens também.
 
+## Ordem atual
+
+Atualizada em 2027-01-01, pela prioridade do `CLAUDE.md`.
+
+Feito:
+- [x] Teste no CI: a saída do Termux antes e depois (#19)
+- [x] Comando certo de instalar na Loja do Linux (#20)
+- [x] Regra de merge e release para assistentes (#21)
+- [x] Backup dos arquivos existentes antes da primeira instalação (#22)
+- [x] Tema e fonte sem internet não apagam o que estava; teste no `termux-docker` (#23). A parte em Go depende de release
+
+A fazer:
+1. [ ] Importar backup: aceitar só os arquivos que o backup deve ter
+2. [ ] Instalador: avisar certo quando um download falha
+3. [ ] Backup antes de mudar uma opção também no `straw` em bash
+4. [ ] Backup e exportação com os arquivos do usuário (`~/.config/strawdotez`, `~/Scripts`)
+5. [ ] Não perder edições no `bash.bashrc`; nome com `#` no git; desinstalação que o `chezmoi apply` desfaz
+6. [ ] Falha de pacote não pode passar como sucesso
+7. [ ] Rodar o instalador de novo atualizar ou trocar de versão
+8. [ ] Tirar do Linux o que é só do Termux
+9. [ ] Juntar os dados dos gerenciadores de pacote
+10. [ ] Separar o script de pacotes, com o Termux igual
+11. [ ] Renomear os `*_termux` que valem nos dois (antes, testar se o chezmoi roda de novo um script renomeado)
+
+Depois (interface): Atualizar e Aplicar com script dentro do menu; modo somente leitura.
+
 ## Fase 0: base (concluída)
 - [x] Repo só Termux, gerenciado com chezmoi
 - [x] Instalação em um comando e idempotente
@@ -26,7 +52,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 ## Fase 2: qualidade e automação
 - [x] CI no GitHub: renderizar todos os templates em cada push
 - [x] CI: `bash -n`, `zsh -n` e `shellcheck` nos scripts e nas peças
-- [ ] CI: teste de instalação em um contêiner do Termux
+- [x] CI: teste de instalação em um contêiner do Termux
 - [x] Script de medição de abertura no repo (`scripts/bench.sh`) com orçamento de tempo
 - [x] Verificação de segredos antes de cada commit (gitleaks ou semelhante)
 - [x] Testes do comando `straw` com bats (`tests/straw.bats`)
@@ -73,7 +99,7 @@ Legenda: `[x]` feito, `[ ]` planejado. As fases estão em ordem de prioridade, e
 - [x] Instalar pelo navegador em Go (`straw tools`: busca ao vivo, marcar várias, instalar; interface própria sem dependências)
 - [ ] Seção "Ferramentas específicas" com descrição por ferramenta
 - [x] Desinstalação pelo menu, mantendo as configurações
-- [ ] Volta ao estado anterior à instalação (guardar os arquivos substituídos)
+- [x] Volta ao estado anterior à instalação (guardar os arquivos substituídos)
 - [ ] Mensagem final da instalação dizendo o que foi instalado e o que fazer depois
 - [x] Mensagens e documentação em português e inglês
 

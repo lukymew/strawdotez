@@ -6,10 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- The installer saves your existing files to `~/straw-backup/antes-da-instalacao` before the first apply, with a `restaurar.sh` to bring them back.
+
+### Fixed
+- Changing theme or font without internet no longer deletes the current one: the change is undone.
+
+## [1.12.0] - 2026-12-24
+
+### Added
 - Search by name in the Status and Files lists.
 - Export and Import on the Backup tab, to move a backup to another device as a single file, without GitHub.
-- Changing theme or font without internet no longer deletes the current one: the change is undone.
-- The installer saves your existing files to `~/straw-backup/antes-da-instalacao` before the first apply, with a `restaurar.sh` to bring them back.
 
 ### Changed
 - Documentation updated to match the current menu, with the architecture and a file-by-file map.
