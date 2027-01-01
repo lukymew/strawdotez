@@ -49,7 +49,8 @@ get_straw() {
 
 # Antes da primeira aplicação, guarda o que o chezmoi vai sobrescrever em ~/straw-backup/antes-da-instalacao.
 # A cópia é montada em .parcial e só ganha o nome final quando está completa; a pasta final nunca é alterada.
-# Devolve 0 se está tudo certo (ou não havia o que fazer) e 1 se não deu para copiar.
+# Devolve 0 se está tudo certo (ou não havia o que fazer), 1 se não deu para copiar e 2 se o chezmoi
+# não conseguiu listar os arquivos (para listar, ele baixa os externos: sem internet, falha).
 backup_originais() { # [cópia do chezmoi.toml de antes do init]
     local raiz="$HOME/straw-backup" lista f
     local fim="$raiz/antes-da-instalacao" parcial="$raiz/antes-da-instalacao.parcial"
@@ -62,7 +63,7 @@ backup_originais() { # [cópia do chezmoi.toml de antes do init]
         m "strawdotez: já instalado, não crio backup dos originais." "strawdotez: already installed, not creating a backup of the originals."
         return 0
     fi
-    lista="$(chezmoi managed --include=files,symlinks --exclude=externals)" || return 1
+    lista="$(chezmoi managed --include=files,symlinks --exclude=externals)" || return 2
     rm -rf "$parcial"   # sobra de uma cópia interrompida: nada foi aplicado ainda, então refaz
     (umask 077; mkdir -p "$parcial/arquivos") || return 1
     chmod 700 "$raiz" || return 1
@@ -229,7 +230,13 @@ else
     com_tty=1
 fi
 
-if ! backup_originais "$cfg_antes"; then
+rc=0
+backup_originais "$cfg_antes" || rc=$?
+if [ "$rc" = 2 ]; then
+    m "strawdotez: não consegui baixar o que falta (sem internet?); nenhum arquivo foi aplicado. Veja o erro acima e rode de novo." \
+        "strawdotez: could not download what is missing (offline?); no file was applied. See the error above and run it again."
+    exit 1
+elif [ "$rc" != 0 ]; then
     m "strawdotez: o backup falhou; nenhum arquivo foi aplicado. Libere espaço e rode de novo." \
         "strawdotez: the backup failed; no file was applied. Free some space and run it again."
     exit 1

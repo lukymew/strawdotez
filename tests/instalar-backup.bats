@@ -114,6 +114,20 @@ S
     [ ! -e "$B" ]
 }
 
+@test "backup: sem internet, o aviso fala em download, não em espaço, e a próxima vez funciona" {
+    export https_proxy=http://127.0.0.1:1 HTTPS_PROXY=http://127.0.0.1:1 NO_PROXY= no_proxy=
+    run instala --defaults
+    echo "$output"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"could not download"* ]]
+    [[ "$output" != *"Free some space"* ]]
+    cmp "$T/antes/.bashrc" "$HOME/.bashrc"
+    [ ! -e "$B" ]
+    unset https_proxy HTTPS_PROXY NO_PROXY no_proxy
+    instala --defaults
+    originais_guardados
+}
+
 @test "backup: restaurar.sh devolve os originais, inclusive o link" {
     instala --defaults
     echo "depois" >>"$HOME/.bashrc"
