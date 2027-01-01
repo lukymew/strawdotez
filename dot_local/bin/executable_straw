@@ -489,6 +489,23 @@ cfg_desfaz() {
     say "${M_cfg_reverted:-Could not apply; nothing changed. / Não consegui aplicar; nada mudou.}" >&2
 }
 
+# nome e e-mail ficam no ~/.gitconfig-local: o chezmoi só o cria (create_), nunca regrava
+cfg_git() { # name|email valor
+    local f="$HOME/.gitconfig-local" rc=0 agora
+    command -v git >/dev/null 2>&1 || return 1
+    [ -f "$f" ] || (umask 077; : >"$f") || return 1
+    if [ -n "$2" ]; then
+        git config -f "$f" --replace-all "user.$1" "$2" || return 1
+    else
+        git config -f "$f" --unset-all "user.$1" || rc=$?
+        [ "$rc" = 0 ] || [ "$rc" = 5 ] || return 1   # 5: já não existia
+    fi
+    # outro arquivo pode valer mais (um [user] no ~/.gitconfig, por exemplo): avisa
+    agora="$(git config --global --includes --get "user.$1" 2>/dev/null)"
+    [ "$agora" = "$2" ] || fmt "$M_cfg_git_other" "${agora:--}" >&2
+    return 0
+}
+
 cfg_change() { # chave valor: grava e aplica
     cfg_valid "$1" "$2" || return
     # sem backup, não muda nada
@@ -500,6 +517,9 @@ cfg_change() { # chave valor: grava e aplica
     fi
     cfg_set "$1" "$2" || { local rc=$?; cfg_solta; return "$rc"; }
     [ -z "${CFG_ARQ:-}" ] || trap 'cfg_desfaz; exit 130' INT TERM HUP
+    case "$1" in
+        name|email) cfg_git "$1" "$2" || { say "$M_cfg_git_fail" >&2; return 1; } ;;
+    esac
     [ -n "${CFG_ARQ:-}" ] || fmt "$M_cfg_saved" "$1=$2"   # tema e fonte: só depois de aplicar
     if [ "$1" = prompt ] && [ "$2" = starship ] && ! command -v starship >/dev/null 2>&1; then
         fmt "$M_installing" starship

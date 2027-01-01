@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - `straw config` in the terminal makes a backup before changing an option; without a backup nothing changes.
 - After uninstalling from the menu, `chezmoi apply` no longer brings the program back.
 - A git name or e-mail with `#` or `;` is no longer cut.
+- `straw config set name` and `email` now change what git uses.
 
 ## [1.13.0] - 2027-01-01
 
