@@ -9,6 +9,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - Export now writes to `~/straw-backup`, readable only by you, instead of Downloads. Import looks there, in Downloads and in HOME, and skips exports of this device's own copies.
 
 ### Fixed
+- A package that fails to install is no longer reported as success: the installer and `straw install` exit with an error, and the next apply tries again.
+- Before writing over `bash.bashrc` or `termux.properties`, a copy goes to `~/straw-backup/copias`; if you edited the file, you are asked first, and without a terminal it is left as it is.
+- Running the installer again now updates the installed copy, or switches to `--version`. Local changes in that copy are never discarded.
+- On Linux without root, changing the default shell no longer waits for a hidden password.
+- `straw` (bash and Go) no longer detects the system on its own: it reads what chezmoi detected.
 - Backups now include `~/.config/strawdotez` (with `local.sh`) and `~/Scripts`. Export warns and leaves them out when the copy is over 20 MB.
 - `straw config` in the terminal makes a backup before changing an option; without a backup nothing changes.
 - After uninstalling from the menu, `chezmoi apply` no longer brings the program back.

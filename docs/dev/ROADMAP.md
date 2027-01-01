@@ -19,13 +19,15 @@ Feito:
 A fazer:
 1. [x] Backup antes de mudar uma opção também no `straw` em bash
 2. [x] Backup e exportação com os arquivos do usuário (`~/.config/strawdotez`, `~/Scripts`). A parte em Go depende de release
-3. [ ] Não perder edições no `bash.bashrc`. Já feito: nome com `#` no git; mudar nome e e-mail no `straw config`; desinstalação que o `chezmoi apply` desfazia (depende de release)
-4. [ ] Falha de pacote não pode passar como sucesso
-5. [ ] Rodar o instalador de novo atualizar ou trocar de versão
+3. [x] Não perder edições no `bash.bashrc` e no `termux.properties`. Já feito: cópia e pergunta antes de gravar por cima; nome com `#` no git; mudar nome e e-mail no `straw config`; desinstalação que o `chezmoi apply` desfazia (depende de release)
+4. [x] Falha de pacote não pode passar como sucesso
+5. [x] Rodar o instalador de novo atualizar ou trocar de versão
 6. [ ] Tirar do Linux o que é só do Termux
 7. [ ] Juntar os dados dos gerenciadores de pacote
 8. [ ] Separar o script de pacotes, com o Termux igual
 9. [ ] Renomear os `*_termux` que valem nos dois (antes, testar se o chezmoi roda de novo um script renomeado)
+
+Já feito fora da lista: `chsh` sem root não trava; o `straw` lê o sistema detectado pelo chezmoi (a parte em Go depende de release).
 
 Pendência: traduzir para o inglês o README e os documentos mudados desde 2027-01-01 (pausado para economizar).
 
