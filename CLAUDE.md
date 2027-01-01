@@ -130,7 +130,7 @@ Regra do dono (2027-01-01). Vale para qualquer assistente de IA.
   - altera o CI ou os próprios testes para fazer passar;
   - apaga arquivos do usuário, ou você não tem certeza do risco.
 - Nunca crie release sem o dono pedir.
-- Para esperar o CI, não use `sleep` longo: use `gh pr checks <número> --watch`.
+- Para esperar o CI, não use `sleep` longo: use `gh pr checks <número> --watch`. Se o ambiente bloquear esse comando (GraphQL), use `gh run watch <id> --exit-status`.
 - Depois do merge, diga ao dono em 3 linhas o que entrou no `main`.
 
 ## Como trabalhar neste projeto
