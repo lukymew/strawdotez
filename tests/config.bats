@@ -155,7 +155,8 @@ T
     unset STRAW_NO_APPLY
     mkdir -p "$HOME/.termux" "$BATS_TEST_TMPDIR/bin"
     echo velho > "$HOME/.termux/colors.properties"
-    printf '#!/bin/sh\nif [ -e "$HOME/.termux/colors.properties" ]; then echo ainda-existe > "$HOME/visto"; else echo apagado > "$HOME/visto"; fi\n' > "$BATS_TEST_TMPDIR/bin/chezmoi"
+    echo velho > "$HOME/.bashrc"
+    printf '#!/bin/sh\n[ "$1" = managed ] && { echo .bashrc; exit 0; }\nif [ -e "$HOME/.termux/colors.properties" ]; then echo ainda-existe > "$HOME/visto"; else echo apagado > "$HOME/visto"; fi\n' > "$BATS_TEST_TMPDIR/bin/chezmoi"
     chmod +x "$BATS_TEST_TMPDIR/bin/chezmoi"
     PATH="$BATS_TEST_TMPDIR/bin:$PATH" run bash "$STRAW" config set theme default
     [ "$status" -eq 0 ]
