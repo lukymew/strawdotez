@@ -129,6 +129,81 @@ m "Um 'straw update' pode perguntar se deve sobrescrever estes arquivos." "A 'st
 RESTAURAR
 }
 
+# Já havia instalação: traz a versão pedida para a cópia do chezmoi. Nunca descarta alteração local.
+# Usa $ver e $ORIGEM. Devolve 1 se não dá para continuar (e já explicou por quê).
+atualiza_fonte() { # pasta
+    local d="$1" url padrao antes
+    url="$(git -C "$d" remote get-url origin 2>/dev/null)" || url=""
+    url="${url%/}"; url="${url%.git}"
+    case "$url" in
+        "${ORIGEM%.git}"|*github.com[:/]"$ORIGEM") ;;
+        *) m "strawdotez: $d é de outro repositório (${url:-sem origin}). Não mexi em nada." \
+             "strawdotez: $d belongs to another repository (${url:-no origin}). Nothing was changed."
+           return 1 ;;
+    esac
+    if [ -n "$(git -C "$d" status --porcelain)" ]; then
+        m "strawdotez: há alterações suas em $d. Não mexi em nada: guarde-as (git stash -u) e rode de novo." \
+          "strawdotez: you have changes in $d. Nothing was changed: save them (git stash -u) and run again."
+        return 1
+    fi
+    if ! git -C "$d" fetch -q --tags origin; then
+        [ -z "$ver" ] || git -C "$d" rev-parse -q --verify "refs/tags/$ver" >/dev/null || {
+            m "strawdotez: não consegui baixar a versão $ver (sem internet?)." "strawdotez: could not download version $ver (offline?)."
+            return 1
+        }
+        m "strawdotez: não consegui atualizar (sem internet?); sigo com o que já está baixado." \
+          "strawdotez: could not update (offline?); going on with what is already downloaded."
+    fi
+    # commits que só existem aqui se perderiam numa troca de versão
+    if [ -z "$(git -C "$d" for-each-ref --count=1 --contains HEAD refs/remotes refs/tags)" ]; then
+        m "strawdotez: há commits seus em $d que não estão no repositório. Não mexi em nada." \
+          "strawdotez: $d has commits that are not in the repository. Nothing was changed."
+        return 1
+    fi
+    antes="$(git -C "$d" symbolic-ref -q --short HEAD || git -C "$d" rev-parse HEAD)"
+    if [ -n "$ver" ]; then
+        git -C "$d" rev-parse -q --verify "refs/tags/$ver" >/dev/null || {
+            m "strawdotez: a versão $ver não existe." "strawdotez: version $ver does not exist."
+            return 1
+        }
+        git -C "$d" checkout -q --detach "refs/tags/$ver" || return 1
+    else
+        padrao="$(git -C "$d" symbolic-ref -q --short refs/remotes/origin/HEAD)" || padrao=origin/main
+        padrao="${padrao#origin/}"
+        if git -C "$d" rev-parse -q --verify "refs/heads/$padrao" >/dev/null; then
+            git -C "$d" checkout -q "$padrao" || return 1
+        else
+            git -C "$d" checkout -q -b "$padrao" --track "origin/$padrao" || return 1
+        fi
+        git -C "$d" merge -q --ff-only "origin/$padrao" || {
+            m "strawdotez: a cópia em $d tem commits seus. Não atualizei." "strawdotez: the copy in $d has commits of yours. Not updated."
+            return 1
+        }
+    fi
+    # versões antigas gravam por cima do bash.bashrc e do termux.properties sem perguntar
+    if [ "$TARGET" = termux ] && [ ! -f "$d/.chezmoitemplates/termux_guarda" ]; then
+        local r=n
+        m "strawdotez: a versão $ver grava por cima do bash.bashrc e do termux.properties sem perguntar. Continuar? [s/N]" \
+          "strawdotez: version $ver overwrites bash.bashrc and termux.properties without asking. Go on? [y/N]"
+        if { : </dev/tty; } 2>/dev/null; then read -r r </dev/tty || r=n; fi
+        case "$r" in
+            [sSyY]*) guarda_termux || { git -C "$d" checkout -q "$antes"; return 1; } ;;
+            *) git -C "$d" checkout -q "$antes"
+               m "strawdotez: não troquei de versão." "strawdotez: the version was not changed."
+               return 1 ;;
+        esac
+    fi
+}
+
+guarda_termux() {
+    local c="$HOME/straw-backup/copias" f
+    (umask 077; mkdir -p "$c") || return 1
+    for f in "${PREFIX:-}/etc/bash.bashrc" "$HOME/.termux/termux.properties"; do
+        [ -f "$f" ] || continue
+        cp -p "$f" "$c/${f##*/}.$(date +%Y%m%d-%H%M%S).$$" || return 1
+    done
+}
+
 # alvo: Termux, Debian/Ubuntu ou Alpine (proot-distro ou nativo)
 TARGET="${STRAW_TARGET:-}"
 if [ -z "$TARGET" ]; then
@@ -216,17 +291,25 @@ if [ ! -d "$HOME/straw-backup/antes-da-instalacao" ] && [ ! -d "$HOME/.local/sha
     fi
 fi
 
+ORIGEM="${STRAW_SRC:-$REPO}"
 args=(init)
-[ -n "$ver" ] && args+=(--branch "$ver")
+fonte="$(chezmoi source-path 2>/dev/null)" || fonte=""
+if [ -n "$fonte" ] && [ -d "$fonte/.git" ]; then
+    atualiza_fonte "$fonte" || exit 1
+    repo=()   # a cópia já está na versão certa
+else
+    [ -n "$ver" ] && args+=(--branch "$ver")
+    repo=("$ORIGEM")
+fi
 if [ "$defaults" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
     # sem terminal ou pedido --defaults: usa os padrões, mantendo o idioma do sistema
     args+=(--promptDefaults --promptChoice "Idioma / Language (pt or en)=$L")
     m "strawdotez: usando as respostas padrão." "strawdotez: using default answers."
-    chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}"
+    chezmoi "${args[@]}" ${repo[@]+"${repo[@]}"}
     com_tty=0
 else
     # curl | bash ocupa o stdin: as perguntas são lidas do terminal
-    chezmoi "${args[@]}" "${STRAW_SRC:-$REPO}" </dev/tty
+    chezmoi "${args[@]}" ${repo[@]+"${repo[@]}"} </dev/tty
     com_tty=1
 fi
 
@@ -245,7 +328,13 @@ fi
 # rodar o instalador é querer o programa de volta, mesmo depois de desinstalar pelo menu
 rm -f "$HOME/.config/strawdotez/uninstalled"
 
-if [ "$com_tty" = 1 ]; then chezmoi apply </dev/tty; else chezmoi apply; fi
+rc=0
+if [ "$com_tty" = 1 ]; then chezmoi apply </dev/tty || rc=$?; else chezmoi apply || rc=$?; fi
+if [ "$rc" != 0 ]; then
+    m "strawdotez: a aplicação parou. Se você editou um arquivo, ele não foi sobrescrito: rode o instalador num terminal para escolher." \
+      "strawdotez: applying stopped. If you edited a file, it was not overwritten: run the installer in a terminal to choose."
+    exit "$rc"
+fi
 
 rc=0; get_straw || rc=$?
 if [ "$rc" = 0 ]; then
