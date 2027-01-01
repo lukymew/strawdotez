@@ -12,9 +12,10 @@ Feito:
 - [x] Regra de merge e release para assistentes (#21)
 - [x] Backup dos arquivos existentes antes da primeira instalação (#22)
 - [x] Tema e fonte sem internet não apagam o que estava; teste no `termux-docker` (#23). A parte em Go depende de release
+- [x] Importar backup aceita só os arquivos que um backup deve ter (#26). Depende de release
 
 A fazer:
-1. [ ] Importar backup: aceitar só os arquivos que o backup deve ter
+1. [ ] **Antes da próxima release:** o dono testa a importação no tablet
 2. [ ] Instalador: avisar certo quando um download falha
 3. [ ] Backup antes de mudar uma opção também no `straw` em bash
 4. [ ] Backup e exportação com os arquivos do usuário (`~/.config/strawdotez`, `~/Scripts`)
@@ -25,6 +26,8 @@ A fazer:
 9. [ ] Juntar os dados dos gerenciadores de pacote
 10. [ ] Separar o script de pacotes, com o Termux igual
 11. [ ] Renomear os `*_termux` que valem nos dois (antes, testar se o chezmoi roda de novo um script renomeado)
+
+A decidir: ao importar em outro aparelho, os arquivos incluídos com "Adicionar arquivo" ficam de fora, porque o chezmoi de lá não os gerencia.
 
 Depois (interface): Atualizar e Aplicar com script dentro do menu; modo somente leitura.
 
