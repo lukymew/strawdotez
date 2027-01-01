@@ -119,6 +119,20 @@ Ver a seção "Inspirações" do README.
 - Documentação: índice em `docs/README.md`. Na raiz ficam README (pt e en), LICENSE, CHANGELOG, CLAUDE.md e `install.sh`.
 - Pendências menores: validar o Alpine em um aparelho; o navegador `cheznav` que o dono quer usar (conferir se existe pacote no Termux).
 
+## Merge e release
+
+Regra do dono (2027-01-01). Vale para qualquer assistente de IA.
+
+- Pode fazer o merge sozinho, sem perguntar, quando o CI estiver verde e o PR não se encaixar em nenhuma exceção.
+- **Pare e pergunte ao dono** se o PR:
+  - muda algo no Termux (o teste `termux` acusou mudança ou você usou `TERMUX_ACEITO`);
+  - mexe em `install.sh`, desinstalação, backup, restauração ou `.chezmoiscripts/`;
+  - altera o CI ou os próprios testes para fazer passar;
+  - apaga arquivos do usuário, ou você não tem certeza do risco.
+- Nunca crie release sem o dono pedir.
+- Para esperar o CI, não use `sleep` longo: use `gh pr checks <número> --watch`. Se o ambiente bloquear esse comando (GraphQL), use `gh run watch <id> --exit-status`.
+- Depois do merge, diga ao dono em 3 linhas o que entrou no `main`.
+
 ## Como trabalhar neste projeto
 
 - O dono usa só o celular (Termux). Trabalhe com comandos curtos, um passo por vez, e peça a saída de cada um.
