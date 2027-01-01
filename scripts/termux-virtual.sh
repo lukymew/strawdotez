@@ -10,8 +10,10 @@ falha() { echo "FALHOU: $*" >&2; exit 1; }
 [ -f /.dockerenv ] || falha "só roda dentro de um contêiner"
 
 passo "pacotes base"
-yes | pkg update >/dev/null 2>&1 || falha "pkg update"
-pkg install -y chezmoi git >/dev/null || falha "pkg install"
+pkg update </dev/null || falha "pkg update"
+# a imagem pode estar atrás do repositório: atualiza antes, senão os binários novos não ligam
+pkg upgrade -y -o Dpkg::Options::=--force-confnew </dev/null >/dev/null || falha "pkg upgrade"
+pkg install -y chezmoi git </dev/null >/dev/null || falha "pkg install"
 
 passo "instalador num Termux com .bashrc que já existia"
 git config --global --add safe.directory '*'
